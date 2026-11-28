@@ -2133,7 +2133,11 @@ function openStockEdit(type, appId){
     }
     if(type === 'embarque') document.getElementById('stock-edit-statut').value = item.statut || 'en_stock';
     deleteBtn.style.display = 'block';
+    const trBtn = document.getElementById('stock-edit-transfer-btn');
+    trBtn.style.display = 'block';
+    trBtn.textContent = type === 'embarque' ? '↔️ Déplacer vers le stock pièces commandées' : '↔️ Déplacer vers le stock embarqué';
   } else {
+    document.getElementById('stock-edit-transfer-btn').style.display = 'none';
     document.getElementById('stock-edit-title').textContent = type === 'embarque' ? 'Ajouter au stock embarqué' : 'Ajouter au stock pièces';
     document.getElementById('stock-edit-nom').value = '';
     document.getElementById('stock-edit-ref').value = '';
@@ -2206,6 +2210,58 @@ document.getElementById('stock-edit-save-btn').addEventListener('click', async (
   }
   btn.disabled = false;
   btn.textContent = 'Enregistrer';
+});
+
+// Déplace une pièce d'un stock à l'autre (stock embarqué <-> pièces commandées) en cas d'erreur de saisie
+document.getElementById('stock-edit-transfer-btn').addEventListener('click', async () => {
+  if(!editingStockAppId) return;
+  const depuisEmbarque = editingStockType === 'embarque';
+  const tableSource = depuisEmbarque ? 'stock_embarque' : 'stock_pieces';
+  const tableCible = depuisEmbarque ? 'stock_pieces' : 'stock_embarque';
+  const nomCible = depuisEmbarque ? 'stock pièces commandées' : 'stock embarqué';
+  const qteActuelle = parseInt(document.getElementById('stock-edit-quantite').value, 10) || 0;
+  if(qteActuelle < 1){ showToast('Quantité à 0 : rien à déplacer', true); return; }
+  let qte = qteActuelle;
+  if(qteActuelle > 1){
+    const saisie = prompt(`Combien d'exemplaires déplacer vers le ${nomCible} ? (1 à ${qteActuelle})`, String(qteActuelle));
+    if(saisie === null) return;
+    qte = Math.min(qteActuelle, Math.max(1, parseInt(saisie, 10) || 0));
+    if(!qte){ showToast('Quantité invalide', true); return; }
+  } else if(!confirm(`Déplacer cette pièce vers le ${nomCible} ?`)) return;
+
+  const garantieSelect = document.getElementById('stock-edit-garantie').value;
+  const garantie = garantieSelect === 'autre' ? (document.getElementById('stock-edit-garantie-autre').value.trim() || '3 mois') : garantieSelect;
+  const row = {
+    app_id: 'stk_' + Date.now(),
+    nom: document.getElementById('stock-edit-nom').value.trim(),
+    ref: document.getElementById('stock-edit-ref').value.trim(),
+    quantite: qte,
+    prix_vente: document.getElementById('stock-edit-prix').value,
+    garantie
+  };
+  if(!depuisEmbarque) row.statut = 'en_stock';
+  if(!row.nom){ showToast('Le nom de la pièce est requis', true); return; }
+  try{
+    const { error: errIns } = await sb.from(tableCible).insert(row);
+    if(errIns) throw errIns;
+    // Retire de la source (supprime si tout est déplacé, sinon diminue la quantité)
+    if(qte >= qteActuelle){
+      const { error } = await sb.from(tableSource).delete().eq('app_id', editingStockAppId);
+      if(error) throw error;
+    } else {
+      const maj = { quantite: qteActuelle - qte };
+      if(depuisEmbarque) maj.statut = 'en_stock';
+      const { error } = await sb.from(tableSource).update(maj).eq('app_id', editingStockAppId);
+      if(error) throw error;
+    }
+    showToast(`Pièce déplacée vers le ${nomCible} ✓`);
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(editingStockReturnView).classList.add('active');
+    renderStock();
+  }catch(e){
+    console.error('Erreur déplacement stock :', e);
+    showToast('Échec du déplacement', true);
+  }
 });
 
 document.getElementById('stock-edit-delete-btn').addEventListener('click', async () => {
