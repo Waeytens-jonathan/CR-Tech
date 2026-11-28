@@ -256,9 +256,20 @@ async function envoyerRelanceImpaye(r){
   if(btn){ btn.disabled = false; btn.textContent = '📧 Envoyer la relance (48h pour régulariser)'; }
 }
 
+// ---------- Prestations complémentaires (ex : réparation de carte électronique) ----------
+// Facturées en plus du forfait de main-d'œuvre, jamais comme une pièce. Chaque prestation : { libelle, prix, cout }
+// (cout = coût des composants utilisés, interne : compté dans les stats, jamais affiché au client).
+var prestationRows = [];
+function prestationsDe(r){
+  if(r && Array.isArray(r.prestations)) return r.prestations.filter(p => p && ((parseFloat(p.prix) || 0) > 0));
+  return [];
+}
+function totalPrestations(r){ return prestationsDe(r).reduce((sum, p) => sum + (parseFloat(p.prix) || 0), 0); }
+function coutPrestations(r){ return prestationsDe(r).reduce((sum, p) => sum + (parseFloat(p.cout) || 0), 0); }
+
 // Montant réellement encaissé sur un dossier (remise et reste à encaisser déduits, remboursement soustrait)
 function caEncaisseRapport(r){
-  const mo = parseFloat(r['cout-mo']) || 0;
+  const mo = (parseFloat(r['cout-mo']) || 0) + totalPrestations(r);
   const pieces = parseFloat(r['cout-pieces']) || 0;
   const depl = parseFloat(r['cout-deplacement']) || 0;
   const montantLigne = mo + pieces + depl;
@@ -302,7 +313,7 @@ function calculerMeilleureJournee(rapports){
 function calculerMontantRemise(r){
   const remiseValeur = parseFloat(r['remise-valeur']) || 0;
   if(remiseValeur <= 0) return 0;
-  const sousTotal = (parseFloat(r['cout-mo'])||0) + (parseFloat(r['cout-pieces'])||0) + (parseFloat(r['cout-deplacement'])||0);
+  const sousTotal = (parseFloat(r['cout-mo'])||0) + totalPrestations(r) + (parseFloat(r['cout-pieces'])||0) + (parseFloat(r['cout-deplacement'])||0);
   const montant = r['remise-type'] === 'pct' ? sousTotal * (remiseValeur/100) : remiseValeur;
   return Math.min(sousTotal, montant);
 }
@@ -322,7 +333,7 @@ function reportToRow(r){
   // pièce, bien après la date de l'intervention) — comparé au montant restant avant cette sauvegarde,
   // pour que les stats "Aujourd'hui" reflètent quand l'argent est vraiment rentré, pas la date du CR.
   const ancienReport = reports.find(rep => rep.id === r.id);
-  const totalActuelPourEncaissement = (parseFloat(r['cout-mo'])||0) + (parseFloat(r['cout-pieces'])||0) + (parseFloat(r['cout-deplacement'])||0);
+  const totalActuelPourEncaissement = (parseFloat(r['cout-mo'])||0) + totalPrestations(r) + (parseFloat(r['cout-pieces'])||0) + (parseFloat(r['cout-deplacement'])||0);
   const ancienReste = ancienReport ? (parseFloat(ancienReport['reste-encaisser']) || 0) : totalActuelPourEncaissement;
   const nouveauReste = parseFloat(r['reste-encaisser']) || 0;
   if(nouveauReste < ancienReste - 0.01){
@@ -416,6 +427,7 @@ function reportToRow(r){
   if(r['livraison']) extra.livraison = r['livraison'];
   if(r['acompte-montant']) extra.acompte_montant = r['acompte-montant'];
   if(r['devis-a-faire']) extra.devis_a_faire = true;
+  if(Array.isArray(r.prestations) && r.prestations.length) extra.prestations = r.prestations;
   if(Array.isArray(r.complements) && r.complements.length) extra.complements = r.complements;
   if(r._draftStep !== undefined) extra._draftStep = r._draftStep;
   if(r.sav_probleme) extra.sav_probleme = r.sav_probleme;
@@ -495,6 +507,7 @@ function rowToReport(row){
     'acompte-montant': extra.acompte_montant || '',
     'devis-a-faire': !!extra.devis_a_faire,
     complements: Array.isArray(extra.complements) ? extra.complements : [],
+    prestations: Array.isArray(extra.prestations) ? extra.prestations : [],
     documents_envoyes: row.documents_envoyes != null ? !!row.documents_envoyes : !!extra.documents_envoyes,
     sav_probleme: extra.sav_probleme || '',
     sav_resolution: extra.sav_resolution || '',
@@ -1146,7 +1159,7 @@ async function renderStats(){
   const marqueCount = {};
   window._diagCout = [];
   filtered.forEach(r => {
-    const mo = parseFloat(r['cout-mo']) || 0;
+    const mo = (parseFloat(r['cout-mo']) || 0) + totalPrestations(r);
     const pieces = parseFloat(r['cout-pieces']) || 0;
     const depl = parseFloat(r['cout-deplacement']) || 0;
     const montantLigne = mo + pieces + depl;
@@ -1189,6 +1202,7 @@ async function renderStats(){
       if(r['piece-suivi-statut'] === 'annulee' || toutesRefusees || devisMort || pieces <= 0 || ((devisNonAccepte || montantLigne <= 0) && !pieceArrivee)) prixFournisseur = 0;
     }
     totalFournisseur += prixFournisseur * ratioEncaisse;
+    totalFournisseur += coutPrestations(r) * ratioEncaisse;
     if(prixFournisseur > 0){
       (window._diagCout = window._diagCout || []).push({ r, cout: prixFournisseur * ratioEncaisse, facture: piecesEncaisse, ratio: ratioEncaisse });
     }
@@ -1249,7 +1263,7 @@ async function renderStats(){
   let prevCa = null;
   if(prevFiltered){
     prevCa = prevFiltered.reduce((sum, r) => {
-      const mo = parseFloat(r['cout-mo']) || 0;
+      const mo = (parseFloat(r['cout-mo']) || 0) + totalPrestations(r);
       const pieces = parseFloat(r['cout-pieces']) || 0;
       const depl = parseFloat(r['cout-deplacement']) || 0;
       const montantLigne = mo + pieces + depl;
@@ -3177,6 +3191,11 @@ function buildFactureLignes(r){
     const descMo = [r.appareil||'', marqueModele].filter(Boolean).join(' — ');
     lignes.push({ designation: 'Main d\'œuvre', description: descMo, quantite: 1, prix_unitaire: mo, total: mo });
   }
+  // Prestations complémentaires (ex : réparation de carte) : lignes à part, en plus du forfait, jamais en « Pièce »
+  prestationsDe(r).forEach(p => {
+    const px = parseFloat(p.prix) || 0;
+    lignes.push({ designation: 'Prestation', description: (p.libelle || '').trim() || 'Prestation complémentaire', quantite: 1, prix_unitaire: px, total: px });
+  });
   const pieces = (Array.isArray(r.piecesPosees) && r.piecesPosees.length)
     ? r.piecesPosees
     : (r.pieceDeposeNom
@@ -4749,7 +4768,7 @@ async function ajouterPiecesDevisAuStock(devisAppId){
     let lignes = [];
     try{ lignes = JSON.parse(data.lignes || '[]'); }catch(e){}
     const estPiece = l => /pi[eè]ce/i.test(l.titre || '');
-    const estAutre = l => /main d|d[ée]placement|livraison|diagnostic|forfait|frais/i.test(l.titre || '');
+    const estAutre = l => /main d|d[ée]placement|livraison|diagnostic|forfait|frais|prestation/i.test(l.titre || '');
     // Les frais de livraison ne sont jamais une pièce : on les intègre au prix de la pièce
     const estLivraison = l => /livraison|port\b|exp[ée]dition/i.test((l.titre || '') + ' ' + (l.description || ''));
     const livraisonTotale = lignes.filter(estLivraison).reduce((sum, l) => sum + (parseFloat(l.total) || ((parseFloat(l.prix_unitaire) || 0) * (parseInt(l.quantite, 10) || 1))), 0);
@@ -6753,7 +6772,7 @@ function calculerTotalAvecRemise(){
   const mo = parseFloat(document.getElementById('f-cout-mo').value) || 0;
   const pieces = parseFloat(document.getElementById('f-cout-pieces').value) || 0;
   const depl = parseFloat(document.getElementById('f-cout-deplacement').value) || 0;
-  const sousTotal = mo + pieces + depl;
+  const sousTotal = mo + pieces + depl + prestationRows.reduce((sum, p) => sum + (parseFloat(p.prix) || 0), 0);
   const remiseValeur = parseFloat(document.getElementById('f-remise-valeur').value) || 0;
   const remiseType = document.getElementById('f-remise-type').value;
   const remiseMontant = remiseValeur > 0 ? Math.min(sousTotal, remiseType === 'pct' ? sousTotal * (remiseValeur/100) : remiseValeur) : 0;
@@ -6779,6 +6798,29 @@ function recalcTotal(){
   document.getElementById('f-cout-total').value = calculerTotalAvecRemise().toFixed(2);
   updateResteAEncaisser();
 }
+
+function renderPrestationRows(){
+  const c = document.getElementById('prestations-rows');
+  if(!c) return;
+  const st = 'padding:0.5rem 0.5rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:0.85rem;box-sizing:border-box;';
+  c.innerHTML = prestationRows.map((p, i) => `
+    <div style="display:grid;grid-template-columns:1fr;gap:0.35rem;border:1px solid var(--border);border-radius:10px;padding:0.6rem;margin-bottom:0.5rem;">
+      <input type="text" class="prest-libelle" data-i="${i}" placeholder="ex : Réparation carte électronique" value="${escapeHtml(p.libelle || '')}" style="${st}">
+      <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:0.4rem;">
+        <input type="number" class="prest-prix" data-i="${i}" placeholder="Prix facturé (€)" step="0.01" min="0" value="${p.prix === '' || p.prix == null ? '' : p.prix}" style="${st}">
+        <input type="number" class="prest-cout" data-i="${i}" placeholder="Coût composants (€)" step="0.01" min="0" value="${p.cout === '' || p.cout == null ? '' : p.cout}" style="${st}">
+        <button type="button" class="btn btn-outline prest-del" data-i="${i}" style="padding:0.4rem 0.6rem;color:var(--red,#e05252);">✕</button>
+      </div>
+    </div>`).join('');
+  c.querySelectorAll('.prest-libelle').forEach(el => el.addEventListener('input', () => { prestationRows[+el.dataset.i].libelle = el.value; }));
+  c.querySelectorAll('.prest-prix').forEach(el => el.addEventListener('input', () => { prestationRows[+el.dataset.i].prix = el.value; recalcTotal(); }));
+  c.querySelectorAll('.prest-cout').forEach(el => el.addEventListener('input', () => { prestationRows[+el.dataset.i].cout = el.value; }));
+  c.querySelectorAll('.prest-del').forEach(el => el.addEventListener('click', () => { prestationRows.splice(+el.dataset.i, 1); renderPrestationRows(); recalcTotal(); }));
+}
+document.getElementById('prestation-add-btn').addEventListener('click', () => {
+  prestationRows.push({ libelle: '', prix: '', cout: '' });
+  renderPrestationRows();
+});
 
 // ---------- Barème de marge automatique sur prix fournisseur ----------
 const BAREME_MARGE = [
@@ -7676,6 +7718,8 @@ function resetForm(){
   renderStockPiecesSelectedList();
   commandePieceRows = [];
   renderCommandePieceRows();
+  prestationRows = [];
+  renderPrestationRows();
   currentId = null;
   document.getElementById('ref-display').textContent = generateRef();
   applyTerminerStyle(document.getElementById('email-btn'), { documents_envoyes: false });
@@ -7714,6 +7758,8 @@ async function loadIntoForm(report){
     commandePieceRows = [];
   }
   renderCommandePieceRows();
+  prestationRows = prestationsDe(report).map(p => ({ libelle: p.libelle || '', prix: p.prix, cout: p.cout || '' }));
+  renderPrestationRows();
   document.getElementById('acompte-field').style.display = (report['paiement-statut'] === 'Acompte') ? 'block' : 'none';
   document.getElementById('paiement-mixte-fields').style.display = (report['paiement-moyen'] === 'Mixte') ? 'grid' : 'none';
   // delete-btn supprimé
@@ -7762,6 +7808,7 @@ function collectFormData(){
   data.plaquePhoto = plaquePhoto;
   data.signature = signatureData || null;
   data.stockPieces = selectedStockPieces.slice();
+  data.prestations = prestationRows.filter(p => (parseFloat(p.prix) || 0) > 0).map(p => ({ libelle: (p.libelle || '').trim(), prix: parseFloat(p.prix) || 0, cout: parseFloat(p.cout) || 0 }));
   // Reconstituer le tableau structuré des pièces commandées en mémoire dès maintenant
   // (sinon il ne se recompose qu'après un rechargement depuis Supabase, et un devis/facture
   // généré dans la foulée retombe sur le texte combiné en une seule ligne).
@@ -8241,8 +8288,8 @@ function exclurePiecesCommandeesDuDevis(r, motif, opts){
   r['piece-cout'] = '';
   r['cout-pieces'] = '';
   // Devis refusé : le déplacement n'est plus facturé non plus (retiré du dossier et donc de la facture)
-  if(retirerDeplacement) r['cout-deplacement'] = '';
-  const mo = parseFloat(r['cout-mo']) || 0;
+  if(retirerDeplacement){ r['cout-deplacement'] = ''; r.prestations = []; }
+  const mo = (parseFloat(r['cout-mo']) || 0) + totalPrestations(r);
   const depl = parseFloat(r['cout-deplacement']) || 0;
   r['cout-total'] = (mo + depl).toFixed(2);
   const dejaVerse = r['paiement-statut'] === 'Acompte' ? (parseFloat(r['acompte-montant']) || 0) : 0;
@@ -8710,6 +8757,7 @@ function renderDetailContent(r, container){
 
   html += '<div style="background:rgba(255,255,255,0.03);border-radius:10px;padding:0.6rem 0.9rem;margin-bottom:0.8rem;">';
   html += dRow('Main d\'œuvre', r['cout-mo'] ? parseFloat(r['cout-mo']).toFixed(2) + ' €' : '—');
+  prestationsDe(r).forEach(p => { html += dRow('Prestation : ' + escapeHtml(p.libelle || ''), (parseFloat(p.prix) || 0).toFixed(2) + ' €'); });
   html += dRow('Pièces facturées', r['cout-pieces'] ? parseFloat(r['cout-pieces']).toFixed(2) + ' €' : '—');
   html += dRow('Déplacement', r['cout-deplacement'] ? parseFloat(r['cout-deplacement']).toFixed(2) + ' €' : '—');
   html += `<div class="detail-row" style="border-top:1px solid var(--border);border-bottom:none;padding-top:0.5rem;margin-top:0.2rem;"><span class="dlabel" style="font-weight:600;">Total</span><span class="dvalue" style="font-size:1.1rem;font-weight:700;">${r['cout-total'] ? parseFloat(r['cout-total']).toFixed(2) + ' €' : '—'}</span></div>`;
@@ -9546,6 +9594,7 @@ async function generatePdfFor(data, mode){
   // Facturation
   section('Facturation');
   line('Main d\'œuvre', data['cout-mo'] ? data['cout-mo'] + ' €' : '—');
+  prestationsDe(data).forEach(p => line('Prestation : ' + (p.libelle || ''), (parseFloat(p.prix) || 0).toFixed(2) + ' €'));
   line('Pièces facturées', data['cout-pieces'] ? data['cout-pieces'] + ' €' : '—');
   line('Déplacement', data['cout-deplacement'] ? data['cout-deplacement'] + ' €' : '—');
   doc.setFont('helvetica','bold');
