@@ -1894,6 +1894,7 @@ function openStockAtelierEdit(appId, categorieIdPreremplie){
   }
 
   document.getElementById('stock-atelier-delete-btn').style.display = item ? 'block' : 'none';
+  document.getElementById('stock-atelier-transfer-btn').style.display = item ? 'block' : 'none';
 
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.getElementById('view-stock-atelier-edit').classList.add('active');
@@ -2135,7 +2136,7 @@ function openStockEdit(type, appId){
     deleteBtn.style.display = 'block';
     const trBtn = document.getElementById('stock-edit-transfer-btn');
     trBtn.style.display = 'block';
-    trBtn.textContent = type === 'embarque' ? '↔️ Déplacer vers le stock pièces commandées' : '↔️ Déplacer vers le stock embarqué';
+    trBtn.textContent = '↔️ Déplacer vers un autre stock';
   } else {
     document.getElementById('stock-edit-transfer-btn').style.display = 'none';
     document.getElementById('stock-edit-title').textContent = type === 'embarque' ? 'Ajouter au stock embarqué' : 'Ajouter au stock pièces';
@@ -2212,56 +2213,105 @@ document.getElementById('stock-edit-save-btn').addEventListener('click', async (
   btn.textContent = 'Enregistrer';
 });
 
-// Déplace une pièce d'un stock à l'autre (stock embarqué <-> pièces commandées) en cas d'erreur de saisie
-document.getElementById('stock-edit-transfer-btn').addEventListener('click', async () => {
-  if(!editingStockAppId) return;
-  const depuisEmbarque = editingStockType === 'embarque';
-  const tableSource = depuisEmbarque ? 'stock_embarque' : 'stock_pieces';
-  const tableCible = depuisEmbarque ? 'stock_pieces' : 'stock_embarque';
-  const nomCible = depuisEmbarque ? 'stock pièces commandées' : 'stock embarqué';
-  const qteActuelle = parseInt(document.getElementById('stock-edit-quantite').value, 10) || 0;
-  if(qteActuelle < 1){ showToast('Quantité à 0 : rien à déplacer', true); return; }
-  let qte = qteActuelle;
-  if(qteActuelle > 1){
-    const saisie = prompt(`Combien d'exemplaires déplacer vers le ${nomCible} ? (1 à ${qteActuelle})`, String(qteActuelle));
-    if(saisie === null) return;
-    qte = Math.min(qteActuelle, Math.max(1, parseInt(saisie, 10) || 0));
-    if(!qte){ showToast('Quantité invalide', true); return; }
-  } else if(!confirm(`Déplacer cette pièce vers le ${nomCible} ?`)) return;
+// Déplace une pièce d'un stock à un autre (embarqué / pièces commandées / atelier) en cas d'erreur ou de changement d'usage
+const STOCK_LABELS_DEPLACEMENT = { embarque: 'Stock embarqué', pieces: 'Stock pièces commandées', atelier: 'Stock atelier' };
+const STOCK_TABLES_DEPLACEMENT = { embarque: 'stock_embarque', pieces: 'stock_pieces', atelier: 'stock_atelier' };
 
+function ouvrirDeplacementStock(src){
+  if(src.qte < 1){ showToast('Quantité à 0 : rien à déplacer', true); return; }
+  const cibles = Object.keys(STOCK_LABELS_DEPLACEMENT).filter(k => k !== src.table);
+  const inp = 'width:100%;padding:0.55rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:0.95rem;box-sizing:border-box;margin-bottom:0.6rem;';
+  const ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:1rem;';
+  ov.innerHTML = `<div style="background:var(--card-bg);border:1px solid var(--border);border-radius:12px;padding:1.2rem;max-width:420px;width:100%;">
+    <h3 style="margin:0 0 0.4rem;">↔️ Déplacer « ${escapeHtml(src.nom)} »</h3>
+    <label>Vers quel stock ?</label>
+    <select id="dpl-cible" style="${inp}">${cibles.map(k => `<option value="${k}">${STOCK_LABELS_DEPLACEMENT[k]}</option>`).join('')}</select>
+    <div id="dpl-atelier" style="display:none;">
+      <label>Catégorie (boîte)</label>
+      <select id="dpl-cat" style="${inp}"><option value="">Aucune catégorie</option>${stockAtelierCategories.map(c => `<option value="${escapeHtml(c.app_id)}">${escapeHtml(c.nom)}</option>`).join('')}</select>
+      <label>Type</label>
+      <select id="dpl-type" style="${inp}"><option value="achetee">Pièce achetée en avance</option><option value="reemploi">Pièce de réemploi</option><option value="consommable">Consommable</option></select>
+    </div>
+    <label>Quantité à déplacer (max ${src.qte})</label>
+    <input id="dpl-qte" type="number" min="1" max="${src.qte}" step="1" value="${src.qte}" style="${inp}">
+    <div style="display:flex;gap:0.5rem;justify-content:flex-end;"><button class="btn btn-outline" id="dpl-cancel">Annuler</button><button class="btn btn-primary" id="dpl-ok">Déplacer</button></div>
+  </div>`;
+  document.body.appendChild(ov);
+  const majAtelier = () => { ov.querySelector('#dpl-atelier').style.display = ov.querySelector('#dpl-cible').value === 'atelier' ? 'block' : 'none'; };
+  ov.querySelector('#dpl-cible').addEventListener('change', majAtelier); majAtelier();
+  ov.querySelector('#dpl-cancel').onclick = () => ov.remove();
+  ov.querySelector('#dpl-ok').onclick = async () => {
+    const cible = ov.querySelector('#dpl-cible').value;
+    const qte = Math.min(src.qte, Math.max(1, parseInt(ov.querySelector('#dpl-qte').value, 10) || 0));
+    const prixNum = parseFloat(src.prix);
+    let row;
+    if(cible === 'atelier'){
+      row = { app_id: 'sta_' + Date.now(), nom: src.nom, precision: src.ref || null, type: ov.querySelector('#dpl-type').value,
+        categorie_id: ov.querySelector('#dpl-cat').value || null, quantite: qte, seuil_alerte: 2, prix: isNaN(prixNum) ? null : prixNum };
+    } else {
+      row = { app_id: 'stk_' + Date.now(), nom: src.nom, ref: src.ref || '', quantite: qte, prix_vente: isNaN(prixNum) ? '' : String(prixNum), garantie: src.garantie || '3 mois' };
+      if(cible === 'embarque') row.statut = 'en_stock';
+    }
+    const btn = ov.querySelector('#dpl-ok'); btn.disabled = true; btn.textContent = 'Déplacement…';
+    try{
+      const { error: errIns } = await sb.from(STOCK_TABLES_DEPLACEMENT[cible]).insert(row);
+      if(errIns) throw errIns;
+      const tableSrc = STOCK_TABLES_DEPLACEMENT[src.table];
+      if(qte >= src.qte){
+        const { error } = await sb.from(tableSrc).delete().eq('app_id', src.appId);
+        if(error) throw error;
+      } else {
+        const maj = { quantite: src.qte - qte };
+        if(src.table === 'embarque') maj.statut = 'en_stock';
+        const { error } = await sb.from(tableSrc).update(maj).eq('app_id', src.appId);
+        if(error) throw error;
+      }
+      ov.remove();
+      showToast(`Pièce déplacée vers : ${STOCK_LABELS_DEPLACEMENT[cible]} ✓`);
+      stockAtelier = await loadStockAtelier();
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      if(src.table === 'atelier'){
+        document.getElementById('view-stock-atelier').classList.add('active');
+        renderStockAtelierCategoriesGrid();
+      } else {
+        document.getElementById(editingStockReturnView).classList.add('active');
+      }
+      renderStock();
+    }catch(e){
+      console.error('Erreur déplacement stock :', e);
+      showToast('Échec du déplacement', true);
+      btn.disabled = false; btn.textContent = 'Déplacer';
+    }
+  };
+}
+
+document.getElementById('stock-edit-transfer-btn').addEventListener('click', () => {
+  if(!editingStockAppId) return;
   const garantieSelect = document.getElementById('stock-edit-garantie').value;
-  const garantie = garantieSelect === 'autre' ? (document.getElementById('stock-edit-garantie-autre').value.trim() || '3 mois') : garantieSelect;
-  const row = {
-    app_id: 'stk_' + Date.now(),
+  ouvrirDeplacementStock({
+    table: editingStockType, appId: editingStockAppId,
     nom: document.getElementById('stock-edit-nom').value.trim(),
     ref: document.getElementById('stock-edit-ref').value.trim(),
-    quantite: qte,
-    prix_vente: document.getElementById('stock-edit-prix').value,
-    garantie
-  };
-  if(!depuisEmbarque) row.statut = 'en_stock';
-  if(!row.nom){ showToast('Le nom de la pièce est requis', true); return; }
-  try{
-    const { error: errIns } = await sb.from(tableCible).insert(row);
-    if(errIns) throw errIns;
-    // Retire de la source (supprime si tout est déplacé, sinon diminue la quantité)
-    if(qte >= qteActuelle){
-      const { error } = await sb.from(tableSource).delete().eq('app_id', editingStockAppId);
-      if(error) throw error;
-    } else {
-      const maj = { quantite: qteActuelle - qte };
-      if(depuisEmbarque) maj.statut = 'en_stock';
-      const { error } = await sb.from(tableSource).update(maj).eq('app_id', editingStockAppId);
-      if(error) throw error;
-    }
-    showToast(`Pièce déplacée vers le ${nomCible} ✓`);
-    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-    document.getElementById(editingStockReturnView).classList.add('active');
-    renderStock();
-  }catch(e){
-    console.error('Erreur déplacement stock :', e);
-    showToast('Échec du déplacement', true);
-  }
+    prix: document.getElementById('stock-edit-prix').value,
+    qte: parseInt(document.getElementById('stock-edit-quantite').value, 10) || 0,
+    garantie: garantieSelect === 'autre' ? (document.getElementById('stock-edit-garantie-autre').value.trim() || '3 mois') : garantieSelect
+  });
+});
+
+document.getElementById('stock-atelier-transfer-btn').addEventListener('click', () => {
+  if(!editingStockAtelierAppId) return;
+  const estComposant = document.getElementById('sae-nature').value === 'composant';
+  const ref = estComposant
+    ? [document.getElementById('sae-valeur').value.trim(), document.getElementById('sae-tension').value.trim()].filter(Boolean).join(' / ')
+    : document.getElementById('sae-precision').value.trim();
+  ouvrirDeplacementStock({
+    table: 'atelier', appId: editingStockAtelierAppId,
+    nom: document.getElementById('sae-nom').value.trim(), ref,
+    prix: document.getElementById('sae-prix').value,
+    qte: parseInt(document.getElementById('sae-quantite').value, 10) || 0,
+    garantie: '3 mois'
+  });
 });
 
 document.getElementById('stock-edit-delete-btn').addEventListener('click', async () => {
