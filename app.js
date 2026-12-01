@@ -1069,6 +1069,15 @@ function initAgendaSwipe(){
 // ---------- Statistiques ----------
 const URSSAF_TAUX = 0.20;
 
+// Mois choisi dans le sélecteur de stats : [année, mois 0-11] (mois en cours si vide)
+function statsMoisChoisi(){
+  const v = (document.getElementById('stats-month') || {}).value || '';
+  const mt = /^(\d{4})-(\d{2})$/.exec(v);
+  if(mt) return [parseInt(mt[1], 10), parseInt(mt[2], 10) - 1];
+  const now = new Date();
+  return [now.getFullYear(), now.getMonth()];
+}
+
 function getStatsDateRange(period){
   const now = new Date();
   let start, end;
@@ -1081,6 +1090,10 @@ function getStatsDateRange(period){
   } else if(period === 'year'){
     start = new Date(now.getFullYear(), 0, 1);
     end = new Date(now.getFullYear(), 11, 31);
+  } else if(period === 'pick'){
+    const [y, m] = statsMoisChoisi();
+    start = new Date(y, m, 1);
+    end = new Date(y, m + 1, 0);
   } else {
     return null; // 'all'
   }
@@ -1100,6 +1113,10 @@ function getPreviousStatsRange(period){
   } else if(period === 'year'){
     start = new Date(now.getFullYear() - 1, 0, 1);
     end = new Date(now.getFullYear() - 1, 11, 31);
+  } else if(period === 'pick'){
+    const [y, m] = statsMoisChoisi();
+    start = new Date(y, m - 1, 1);
+    end = new Date(y, m, 0);
   } else {
     return null; // 'all' -> pas de comparaison possible
   }
@@ -1459,6 +1476,17 @@ async function renderStatsHeatmap(filtered){
 }
 
 document.getElementById('stats-period').addEventListener('change', () => {
+  const pick = document.getElementById('stats-period').value === 'pick';
+  const mi = document.getElementById('stats-month');
+  mi.style.display = pick ? 'inline-block' : 'none';
+  if(pick && !mi.value){
+    const now = new Date();
+    mi.value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+  }
+  statsHeatMapDejaCentree = false;
+  renderStats();
+});
+document.getElementById('stats-month').addEventListener('change', () => {
   statsHeatMapDejaCentree = false;
   renderStats();
 });
