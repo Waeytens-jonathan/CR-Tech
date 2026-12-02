@@ -10140,6 +10140,93 @@ document.getElementById('pose-piece-save-btn').addEventListener('click', async (
 
 // ==================== PARAMÈTRES AGENDA (Supabase) ====================
 
+// ---------- Thème du site : événements, dates automatiques ----------
+const THEME_EVENEMENTS = [
+  { slug: 'noel',      nom: '🎄 Noël',       msg: "🎄 La société Technik-Home vous souhaite de bonnes fêtes de fin d'année." },
+  { slug: 'nouvelan',  nom: '✨ Nouvel an',  msg: '✨ Bonne année ! Technik-Home vous souhaite le meilleur pour cette nouvelle année.' },
+  { slug: 'paques',    nom: '🐣 Pâques',     msg: '🐣 Joyeuses Pâques de la part de Technik-Home !' },
+  { slug: 'halloween', nom: '🎃 Halloween',  msg: '🎃 Joyeux Halloween ! Pas de panique, Technik-Home répare même les appareils hantés.' }
+];
+function themeIso(d){ return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function themePaquesDe(an){
+  const a = an % 19, b = Math.floor(an / 100), c = an % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+        g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
+        l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+        mois = Math.floor((h + l - 7 * m + 114) / 31), jour = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(an, mois - 1, jour);
+}
+function themePlageParDefaut(ev, an){
+  if(ev === 'noel') return [an + '-12-01', an + '-12-26'];
+  if(ev === 'nouvelan') return [an + '-12-27', (an + 1) + '-01-05'];
+  if(ev === 'halloween') return [an + '-10-20', an + '-10-31'];
+  const p = themePaquesDe(an), d = new Date(p), f = new Date(p);
+  d.setDate(d.getDate() - 7); f.setDate(f.getDate() + 3);
+  return [themeIso(d), themeIso(f)];
+}
+function themeFmtCourt(isoStr){
+  return new Date(isoStr + 'T00:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+}
+function remplirThemeEvenements(cfg){
+  const box = document.getElementById('p-theme-events');
+  if(!box) return;
+  const an = new Date().getFullYear();
+  const st = 'width:100%;padding:0.45rem 0.6rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;';
+  box.innerHTML = THEME_EVENEMENTS.map(ev => {
+    const c = cfg[ev.slug] || {};
+    const pl = themePlageParDefaut(ev.slug, an);
+    return `<div style="border:1px solid var(--border);border-radius:10px;padding:0.7rem;margin-bottom:0.6rem;">
+      <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
+        <input type="checkbox" id="p-theme-${ev.slug}-actif" ${c.actif === false ? '' : 'checked'} style="width:1.05rem;height:1.05rem;">
+        <label for="p-theme-${ev.slug}-actif" style="font-weight:600;font-size:0.9rem;">${ev.nom}</label>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-bottom:0.4rem;">
+        <div><label style="font-size:0.75rem;display:block;margin-bottom:0.2rem;">Du</label><input type="date" id="p-theme-${ev.slug}-debut" value="${escapeHtml(c.debut || '')}" style="${st}"></div>
+        <div><label style="font-size:0.75rem;display:block;margin-bottom:0.2rem;">Au</label><input type="date" id="p-theme-${ev.slug}-fin" value="${escapeHtml(c.fin || '')}" style="${st}"></div>
+      </div>
+      <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:0.4rem;">Par défaut : du ${themeFmtCourt(pl[0])} au ${themeFmtCourt(pl[1])}</div>
+      <label style="font-size:0.75rem;display:block;margin-bottom:0.2rem;">Message du bandeau</label>
+      <input type="text" id="p-theme-${ev.slug}-message" value="${escapeHtml(c.message || '')}" placeholder="${escapeHtml(ev.msg)}" style="${st}">
+    </div>`;
+  }).join('');
+  const cur = document.getElementById('p-theme-curseur');
+  if(cur) cur.checked = cfg.curseur !== false;
+  majThemeStatut();
+}
+function lireThemeEvenements(){
+  const cfg = { curseur: !!(document.getElementById('p-theme-curseur') || {}).checked };
+  THEME_EVENEMENTS.forEach(ev => {
+    const g = id => document.getElementById(`p-theme-${ev.slug}-${id}`);
+    if(!g('actif')) return;
+    cfg[ev.slug] = { actif: g('actif').checked, debut: g('debut').value || '', fin: g('fin').value || '', message: g('message').value.trim() };
+  });
+  return cfg;
+}
+function majThemeStatut(){
+  const el = document.getElementById('p-theme-statut');
+  if(!el || !document.getElementById('p-theme-noel-actif')) return;
+  const mode = document.getElementById('p-theme-site').value;
+  const cfg = lireThemeEvenements();
+  const auj = themeIso(new Date()), an = new Date().getFullYear();
+  let actif = null;
+  if(THEME_EVENEMENTS.some(e => e.slug === mode)) actif = mode;
+  else if(mode === 'auto'){
+    for(const ev of THEME_EVENEMENTS){
+      const c = cfg[ev.slug];
+      if(c.actif === false) continue;
+      if(c.debut && c.fin){ if(auj >= c.debut && auj <= c.fin){ actif = ev.slug; break; } continue; }
+      for(let y = an - 1; y <= an + 1; y++){
+        const pl = themePlageParDefaut(ev.slug, y);
+        if(auj >= pl[0] && auj <= pl[1]){ actif = ev.slug; break; }
+      }
+      if(actif) break;
+    }
+  }
+  const nom = actif ? THEME_EVENEMENTS.find(e => e.slug === actif).nom : null;
+  el.textContent = nom ? `Actuellement sur le site : ${nom}` : 'Actuellement sur le site : aucun thème (site normal)';
+}
+document.getElementById('params-panel-theme')?.addEventListener('input', majThemeStatut);
+document.getElementById('params-panel-theme')?.addEventListener('change', majThemeStatut);
+
 // Accordéon des sections de Paramètres
 const PARAMS_SECTIONS = [
   { slug: 'agenda', titre: 'Agenda', icone: '📅' },
@@ -10214,8 +10301,8 @@ document.getElementById('tab-parametres') && document.getElementById('tab-parame
   document.getElementById('p-quota-matin-sam').value = params.quotaMatinSam ?? 2;
   document.getElementById('p-quota-am-sam').value    = params.quotaAMSam   ?? 2;
   // Banniere fermeture
-  document.getElementById('p-theme-site').value = params.themeSite || 'aucun';
-  document.getElementById('p-theme-message').value = params.themeMessage || '';
+  document.getElementById('p-theme-site').value = params.themeSite || 'auto';
+  remplirThemeEvenements(params.themeConfig || {});
   document.getElementById('p-banniere-active').checked    = params.banniereActive || false;
   document.getElementById('p-banniere-message').value     = params.banniereMessage || '';
   document.getElementById('p-banniere-date-debut').value  = params.banniereDateDebut || '';
@@ -10337,8 +10424,8 @@ document.getElementById('p-save-btn') && document.getElementById('p-save-btn').a
     quotaAM:        quotaSaisi('p-quota-am', 4),
     quotaMatinSam:  quotaSaisi('p-quota-matin-sam', 2),
     quotaAMSam:     quotaSaisi('p-quota-am-sam', 2),
-    themeSite:          document.getElementById('p-theme-site').value || 'aucun',
-    themeMessage:       document.getElementById('p-theme-message').value.trim(),
+    themeSite:          document.getElementById('p-theme-site').value || 'auto',
+    themeConfig:        lireThemeEvenements(),
     banniereActive:     document.getElementById('p-banniere-active').checked,
     banniereMessage:    document.getElementById('p-banniere-message').value.trim(),
     banniereDateDebut:  document.getElementById('p-banniere-date-debut').value || null,
@@ -10394,8 +10481,8 @@ async function getAgendaParams(){
       quotaAM:       data.quota_am       ?? 4,
       quotaMatinSam: data.quota_matin_sam ?? 2,
       quotaAMSam:    data.quota_am_sam   ?? 2,
-      themeSite:          data.theme_site          ?? 'aucun',
-      themeMessage:       data.theme_message       ?? '',
+      themeSite:          data.theme_site          ?? 'auto',
+      themeConfig:        (() => { try{ return data.theme_config ? JSON.parse(data.theme_config) : {}; }catch(e){ return {}; } })(),
       banniereActive:     data.banniere_active     ?? false,
       banniereMessage:    data.banniere_message    ?? '',
       banniereDateDebut:  data.banniere_date_debut ?? '',
@@ -10451,8 +10538,8 @@ async function saveAgendaParams(params){
     quota_am:        params.quotaAM,
     quota_matin_sam: params.quotaMatinSam,
     quota_am_sam:      params.quotaAMSam,
-    theme_site:           params.themeSite || 'aucun',
-    theme_message:        params.themeMessage || null,
+    theme_site:           params.themeSite || 'auto',
+    theme_config:         JSON.stringify(params.themeConfig || {}),
     banniere_active:      params.banniereActive     ?? false,
     banniere_message:     params.banniereMessage    || null,
     banniere_date_debut:  params.banniereDateDebut  || null,
