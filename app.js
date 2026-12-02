@@ -10144,6 +10144,7 @@ document.getElementById('pose-piece-save-btn').addEventListener('click', async (
 const PARAMS_SECTIONS = [
   { slug: 'agenda', titre: 'Agenda', icone: '📅' },
   { slug: 'banniere', titre: 'Bannière de fermeture', icone: '📢' },
+  { slug: 'theme', titre: 'Thème du site', icone: '🎨' },
   { slug: 'avis-clients', titre: 'Avis clients', icone: '⭐' },
   { slug: 'message-avis', titre: "Message d'avis", icone: '⭐' },
   { slug: 'charges', titre: 'Charges', icone: '💼' },
