@@ -10145,7 +10145,7 @@ const THEME_EVENEMENTS = [
   { slug: 'noel',      nom: '🎄 Noël',       msg: "🎄 La société Technik-Home vous souhaite de bonnes fêtes de fin d'année." },
   { slug: 'nouvelan',  nom: '✨ Nouvel an',  msg: '✨ Bonne année ! Technik-Home vous souhaite le meilleur pour cette nouvelle année.' },
   { slug: 'paques',    nom: '🐣 Pâques',     msg: '🐣 Joyeuses Pâques de la part de Technik-Home !' },
-  { slug: 'halloween', nom: '🎃 Halloween',  msg: '🎃 Joyeux Halloween ! Pas de panique, Technik-Home répare même les appareils hantés.' }
+  { slug: 'halloween', nom: '🎃 Halloween',  msg: '🎃 Joyeux Halloween de la part de Technik-Home !' }
 ];
 function themeIso(d){ return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function themePaquesDe(an){
