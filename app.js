@@ -10213,6 +10213,8 @@ document.getElementById('tab-parametres') && document.getElementById('tab-parame
   document.getElementById('p-quota-matin-sam').value = params.quotaMatinSam ?? 2;
   document.getElementById('p-quota-am-sam').value    = params.quotaAMSam   ?? 2;
   // Banniere fermeture
+  document.getElementById('p-theme-site').value = params.themeSite || 'aucun';
+  document.getElementById('p-theme-message').value = params.themeMessage || '';
   document.getElementById('p-banniere-active').checked    = params.banniereActive || false;
   document.getElementById('p-banniere-message').value     = params.banniereMessage || '';
   document.getElementById('p-banniere-date-debut').value  = params.banniereDateDebut || '';
@@ -10334,6 +10336,8 @@ document.getElementById('p-save-btn') && document.getElementById('p-save-btn').a
     quotaAM:        quotaSaisi('p-quota-am', 4),
     quotaMatinSam:  quotaSaisi('p-quota-matin-sam', 2),
     quotaAMSam:     quotaSaisi('p-quota-am-sam', 2),
+    themeSite:          document.getElementById('p-theme-site').value || 'aucun',
+    themeMessage:       document.getElementById('p-theme-message').value.trim(),
     banniereActive:     document.getElementById('p-banniere-active').checked,
     banniereMessage:    document.getElementById('p-banniere-message').value.trim(),
     banniereDateDebut:  document.getElementById('p-banniere-date-debut').value || null,
@@ -10389,6 +10393,8 @@ async function getAgendaParams(){
       quotaAM:       data.quota_am       ?? 4,
       quotaMatinSam: data.quota_matin_sam ?? 2,
       quotaAMSam:    data.quota_am_sam   ?? 2,
+      themeSite:          data.theme_site          ?? 'aucun',
+      themeMessage:       data.theme_message       ?? '',
       banniereActive:     data.banniere_active     ?? false,
       banniereMessage:    data.banniere_message    ?? '',
       banniereDateDebut:  data.banniere_date_debut ?? '',
@@ -10444,6 +10450,8 @@ async function saveAgendaParams(params){
     quota_am:        params.quotaAM,
     quota_matin_sam: params.quotaMatinSam,
     quota_am_sam:      params.quotaAMSam,
+    theme_site:           params.themeSite || 'aucun',
+    theme_message:        params.themeMessage || null,
     banniere_active:      params.banniereActive     ?? false,
     banniere_message:     params.banniereMessage    || null,
     banniere_date_debut:  params.banniereDateDebut  || null,
