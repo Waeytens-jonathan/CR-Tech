@@ -12701,12 +12701,12 @@ async function cdInit(root, opts){
   const chip = (txt, actif, attr) => '<button type="button" ' + attr + ' style="flex:0 0 auto;padding:0.28rem 0.75rem;border-radius:16px;border:1px solid ' + (actif ? 'var(--orange)' : 'var(--border)') + ';background:' + (actif ? 'var(--orange)' : 'transparent') + ';color:' + (actif ? '#fff' : 'inherit') + ';font-size:0.82rem;cursor:pointer;">' + txt + '</button>';
   const ligne = h => '<div style="display:flex;gap:0.4rem;overflow-x:auto;padding-bottom:0.35rem;margin-bottom:0.4rem;">' + h + '</div>';
   root.innerHTML =
-    '<div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.6rem;">' +
-      '<input type="search" class="cd-q" placeholder="Filtrer (ex : E24, pompe…)" style="flex:1 1 200px;display:none;" autocomplete="off">' +
-      '<button type="button" class="btn btn-primary cd-add" style="flex:0 0 auto;margin-left:auto;">➕ Ajouter</button>' +
+    '<div style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:flex-start;margin-bottom:0.6rem;">' +
+      '<div class="cd-chips-a" style="flex:1 1 190px;"></div><div class="cd-chips-m" style="flex:1 1 190px;"></div>' +
+      '<button type="button" class="btn btn-primary cd-add" style="flex:0 0 auto;">➕ Ajouter</button>' +
     '</div>' +
+    '<input type="search" class="cd-q" placeholder="Filtrer les codes (ex : E24, pompe…)" style="width:100%;display:none;margin-bottom:0.6rem;" autocomplete="off">' +
     '<div class="cd-form" style="display:none;border:1px solid var(--orange);border-radius:10px;padding:0.8rem;margin-bottom:0.8rem;"></div>' +
-    '<div class="cd-chips-a"></div><div class="cd-chips-m"></div>' +
     '<div class="cd-info" style="font-size:0.82rem;color:var(--text-muted);margin:0.2rem 0 0.6rem;"></div>' +
     '<div class="cd-extra"></div><div class="cd-res"></div>';
   const q = root.querySelector('.cd-q'), form = root.querySelector('.cd-form');
@@ -12715,31 +12715,49 @@ async function cdInit(root, opts){
   const badge = (t, c) => '<span style="display:inline-block;font-size:0.7rem;padding:1px 7px;border-radius:10px;background:' + c + ';color:#fff;margin-left:0.3rem;">' + t + '</span>';
   const bloc = (titre, txt) => txt ? '<div style="margin-top:0.35rem;"><span style="color:var(--text-muted);font-size:0.78rem;">' + titre + '</span><div style="white-space:pre-wrap;">' + escapeHtml(txt) + '</div></div>' : '';
 
-  const grille = h => '<div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-bottom:0.6rem;">' + h + '</div>';
-  const titre = t => '<div style="font-size:0.8rem;color:var(--text-muted);margin:0.2rem 0 0.4rem;">' + t + '</div>';
-  function chips(){
+  function combo(host, o){
+    host.innerHTML = '<div style="position:relative;"><input class="cb-i" type="text" autocomplete="off" placeholder="' + escapeHtml(o.ph) + '" style="width:100%;padding-right:2rem;' + (o.value ? 'font-weight:600;color:var(--orange);' : '') + '"' + (o.disabled ? ' disabled' : '') + '>' +
+      '<span class="cb-x" style="position:absolute;right:0.6rem;top:50%;transform:translateY(-50%);cursor:pointer;color:var(--text-muted);user-select:none;">' + (o.value ? '✕' : '▾') + '</span>' +
+      '<div class="cb-l" style="display:none;position:absolute;left:0;right:0;top:100%;margin-top:4px;max-height:280px;overflow-y:auto;background:var(--card-bg);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.45);z-index:20;"></div></div>';
+    const inp = host.querySelector('.cb-i'), lst = host.querySelector('.cb-l'), x = host.querySelector('.cb-x');
+    inp.value = o.value || '';
+    let vis = [];
+    function liste(filtre){
+      const f = cdNorm(filtre || '');
+      vis = o.items.filter(it => !f || cdNorm(it.label).includes(f));
+      lst.innerHTML = vis.map((it, k) => '<div class="cb-o" data-k="' + k + '" style="padding:0.5rem 0.8rem;cursor:pointer;display:flex;justify-content:space-between;gap:0.5rem;border-bottom:1px solid var(--border);"><span>' + escapeHtml(it.label) + '</span><span style="color:var(--text-muted);font-size:0.78rem;">' + escapeHtml(it.sub || '') + '</span></div>').join('') || '<div style="padding:0.6rem 0.8rem;color:var(--text-muted);">Aucun résultat</div>';
+      lst.querySelectorAll('.cb-o').forEach(el => {
+        el.addEventListener('mouseenter', () => { el.style.background = 'rgba(255,140,0,0.15)'; });
+        el.addEventListener('mouseleave', () => { el.style.background = ''; });
+        el.addEventListener('mousedown', ev => { ev.preventDefault(); choisir(vis[+el.dataset.k]); });
+      });
+      lst.style.display = 'block';
+    }
+    function choisir(it){ if(it){ lst.style.display = 'none'; o.onPick(it.v); } }
+    inp.addEventListener('focus', () => { inp.select(); liste(''); });
+    inp.addEventListener('input', () => liste(inp.value));
+    inp.addEventListener('blur', () => { lst.style.display = 'none'; inp.value = o.value || ''; });
+    inp.addEventListener('keydown', ev => {
+      if(ev.key === 'Enter'){ ev.preventDefault(); if(vis.length) choisir(vis[0]); }
+      if(ev.key === 'Escape') inp.blur();
+    });
+    x.addEventListener('mousedown', ev => { ev.preventDefault(); if(o.value) o.onPick(''); else if(!o.disabled) inp.focus(); });
+    if(o.autoOpen) setTimeout(() => inp.focus(), 0);
+  }
+  function chips(prise){
     const all = tous();
-    if(!fa){
-      const apps = [...new Set(all.map(c => c.a))].sort(tri);
-      ca.innerHTML = titre('1. Choisis le type d\'appareil') + grille(apps.map(a => chip(escapeHtml(a), false, 'data-a="' + escapeHtml(a) + '"')).join(''));
-    } else {
-      ca.innerHTML = grille(chip('📦 ' + escapeHtml(fa) + ' ✕', true, 'data-a=""'));
-    }
-    if(!fa){
-      cm.innerHTML = '';
-    } else if(!fm){
-      const ms = [...new Set(all.filter(c => c.a === fa).map(c => c.m))].sort(tri);
-      cm.innerHTML = titre('2. Choisis la marque') + grille(ms.map(m => chip(escapeHtml(m) + ' (' + all.filter(c => c.a === fa && c.m === m).length + ')', false, 'data-m="' + escapeHtml(m) + '"')).join(''));
-    } else {
-      cm.innerHTML = grille(chip('🏷️ ' + escapeHtml(fm) + ' ✕', true, 'data-m=""'));
-    }
+    const apps = [...new Set(all.map(c => c.a))].sort(tri);
+    const ms = fa ? [...new Set(all.filter(c => c.a === fa).map(c => c.m))].sort(tri) : [];
+    combo(ca, { ph: '1. Type d\'appareil', value: fa, items: apps.map(a => ({ v: a, label: a, sub: all.filter(c => c.a === a).length + ' codes' })),
+      autoOpen: prise === 'a', onPick: v => { fa = v; fm = ''; q.value = ''; chips(v ? 'm' : ''); rendre(); } });
+    combo(cm, { ph: fa ? '2. Marque' : '2. Marque (choisis d\'abord le type)', value: fm, disabled: !fa,
+      items: ms.map(m => ({ v: m, label: m, sub: all.filter(c => c.a === fa && c.m === m).length + ' codes' })),
+      autoOpen: prise === 'm', onPick: v => { fm = v; q.value = ''; chips(); rendre(); } });
     q.style.display = (fa && fm) ? '' : 'none';
-    ca.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => { fa = b.dataset.a; fm = ''; q.value = ''; chips(); rendre(); }));
-    cm.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => { fm = b.dataset.m; q.value = ''; chips(); rendre(); }));
   }
 
   function rendre(){
-    if(!fa || !fm){ info.textContent = ''; res.innerHTML = ''; extra.innerHTML = ''; return; }
+    if(!fa || !fm){ info.textContent = fa ? 'Choisis maintenant la marque.' : 'Choisis un type d\'appareil, puis une marque.'; res.innerHTML = ''; extra.innerHTML = ''; return; }
     const mots = cdNorm(q.value).split(' ').filter(Boolean);
     const trouves = tous().filter(c => {
       if(fa && c.a !== fa) return false;
