@@ -90,6 +90,9 @@
       <button class="tab-btn tab-tile" data-tile="stats" data-view="stats" id="tab-stats">
         <span class="tile-icon">📊</span><span>Stats</span>
       </button>
+      <button class="tab-btn tab-tile" data-tile="codes" data-view="codes" id="tab-codes">
+        <span class="tile-icon">🔍</span><span>Codes défauts</span>
+      </button>
     </div>
   </div>
 
@@ -485,6 +488,13 @@
   </div>
 
   <!-- ===================== VUE STOCK ===================== -->
+  <div class="view" id="view-codes">
+    <div class="card">
+      <h2>🔍 Codes défauts</h2>
+      <div id="codes-root"></div>
+    </div>
+  </div>
+
   <div class="view" id="view-stock">
     <div class="card">
       <h2 style="margin:0 0 1rem;">📦 Stock</h2>
@@ -906,6 +916,16 @@
   </div>
 
   <!-- Panneau "Documents" (facture / devis) -->
+  <div id="codes-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:10002;align-items:center;justify-content:center;padding:1rem;">
+    <div style="background:var(--card-bg);border-radius:16px;padding:1.2rem;max-width:760px;width:100%;max-height:92vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,0.5);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;">
+        <h3 style="margin:0;color:var(--orange);">🔍 Codes défauts</h3>
+        <button id="codes-modal-close" class="btn btn-outline" style="padding:0.3rem 0.7rem;">✕</button>
+      </div>
+      <div id="codes-modal-root"></div>
+    </div>
+  </div>
+
   <div id="documents-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:10001;align-items:center;justify-content:center;padding:1.2rem;">
     <div style="background:var(--card-bg);border-radius:16px;padding:1.5rem;max-width:400px;width:100%;box-shadow:0 8px 32px rgba(0,0,0,0.5);">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
@@ -1081,7 +1101,8 @@
           <textarea id="f-panne" placeholder="Description de la panne signalée"></textarea>
         </div>
         <div class="field full">
-          <label>Diagnostic technicien</label>
+          <label style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">Diagnostic technicien
+            <button type="button" class="btn btn-outline" id="f-codes-btn" style="padding:0.25rem 0.7rem;font-size:0.8rem;">🔍 Code défaut</button></label>
           <textarea id="f-diagnostic" placeholder="Diagnostic posé après examen"></textarea>
         </div>
         <div class="field full">

@@ -6508,6 +6508,7 @@ document.querySelectorAll('.tab-btn[data-view]').forEach(btn => {
     if(btn.dataset.view === 'stats') renderStats();
     if(btn.dataset.view === 'stock') renderStock();
     if(btn.dataset.view === 'depot') renderDepots();
+    if(btn.dataset.view === 'codes') cdInit(document.getElementById('codes-root'), {});
   });
 });
 
@@ -12637,3 +12638,222 @@ function checkDraft(){
 }
 
 
+
+
+// ===================== CODES DÉFAUTS =====================
+const CD_VERSION = '20261129'; // à changer quand codes-defauts.json est régénéré
+let _cdData = null, _cdPromise = null;
+function cdCharger(){
+  if(_cdData) return Promise.resolve(_cdData);
+  if(!_cdPromise){
+    _cdPromise = fetch('codes-defauts.json?v=' + CD_VERSION).then(r => {
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(d => { _cdData = d; return d; }).catch(e => { _cdPromise = null; throw e; });
+  }
+  return _cdPromise;
+}
+function cdNorm(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim(); }
+function cdAppareilDe(nom){
+  const n = cdNorm(nom);
+  if(!n) return '';
+  if(/refrigerateur|congelateur|frigo|cave a vin|combine/.test(n)) return 'Froid';
+  if(/lave linge/.test(n)) return 'Lave-linge';
+  if(/lave vaisselle/.test(n)) return 'Lave-vaisselle';
+  if(/seche linge/.test(n)) return 'Sèche-linge';
+  if(/lavante/.test(n)) return 'Lavante-séchante';
+  if(/plaque/.test(n)) return 'Plaque de cuisson';
+  if(/micro/.test(n)) return 'Micro-ondes';
+  if(/^four|four /.test(n)) return 'Four';
+  return '';
+}
+// --- codes personnels (agenda_config.codes_perso, repli localStorage) ---
+let _cdPerso = null;
+async function cdChargerPerso(){
+  if(_cdPerso) return _cdPerso;
+  let l = null;
+  try{
+    const { data, error } = await sb.from(AGENDA_CONFIG_TABLE).select('codes_perso').eq('id',1).maybeSingle();
+    if(!error && data && data.codes_perso) l = JSON.parse(data.codes_perso);
+    else if(error) throw error;
+  }catch(e){
+    try{ l = JSON.parse(localStorage.getItem('cd_perso') || 'null'); }catch(_){}
+  }
+  _cdPerso = Array.isArray(l) ? l : [];
+  return _cdPerso;
+}
+async function cdSauverPerso(){
+  try{ localStorage.setItem('cd_perso', JSON.stringify(_cdPerso)); }catch(_){}
+  const { error } = await sb.from(AGENDA_CONFIG_TABLE).update({ codes_perso: JSON.stringify(_cdPerso) }).eq('id',1);
+  if(error){ console.error(error); showToast('Enregistré sur cet appareil seulement (colonne codes_perso manquante ?)', true); return false; }
+  return true;
+}
+async function cdInit(root, opts){
+  if(!root) return;
+  opts = opts || {};
+  root.innerHTML = '<div style="color:var(--text-muted);padding:0.5rem;">Chargement…</div>';
+  let d, perso;
+  try{ d = await cdCharger(); perso = await cdChargerPerso(); }
+  catch(e){ root.innerHTML = '<div style="color:var(--red,#e0584f);padding:0.5rem;">Impossible de charger codes-defauts.json (' + escapeHtml(e.message) + '). Vérifie qu\'il est déployé à côté de index.html.</div>'; return; }
+  const tous = () => d.codes.concat(perso);
+  const tri = (a,b) => a.localeCompare(b,'fr');
+  let fa = '', fm = '', edit = null;
+  const chip = (txt, actif, attr) => '<button type="button" ' + attr + ' style="flex:0 0 auto;padding:0.28rem 0.75rem;border-radius:16px;border:1px solid ' + (actif ? 'var(--orange)' : 'var(--border)') + ';background:' + (actif ? 'var(--orange)' : 'transparent') + ';color:' + (actif ? '#fff' : 'inherit') + ';font-size:0.82rem;cursor:pointer;">' + txt + '</button>';
+  const ligne = h => '<div style="display:flex;gap:0.4rem;overflow-x:auto;padding-bottom:0.35rem;margin-bottom:0.4rem;">' + h + '</div>';
+  root.innerHTML =
+    '<div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.6rem;">' +
+      '<input type="search" class="cd-q" placeholder="Code ou mot (ex : E24, pompe…)" style="flex:1 1 200px;" autocomplete="off">' +
+      '<select class="cd-t" style="flex:0 0 auto;"><option value="pert">Tri : pertinence</option><option value="code">Tri : code</option><option value="marque">Tri : marque</option><option value="appareil">Tri : appareil</option></select>' +
+      '<button type="button" class="btn btn-primary cd-add" style="flex:0 0 auto;">➕ Ajouter</button>' +
+    '</div>' +
+    '<div class="cd-form" style="display:none;border:1px solid var(--orange);border-radius:10px;padding:0.8rem;margin-bottom:0.8rem;"></div>' +
+    '<div class="cd-chips-a"></div><div class="cd-chips-m"></div>' +
+    '<div class="cd-info" style="font-size:0.82rem;color:var(--text-muted);margin:0.2rem 0 0.6rem;"></div>' +
+    '<div class="cd-extra"></div><div class="cd-res"></div>';
+  const q = root.querySelector('.cd-q'), tr = root.querySelector('.cd-t'), form = root.querySelector('.cd-form');
+  const ca = root.querySelector('.cd-chips-a'), cm = root.querySelector('.cd-chips-m');
+  const info = root.querySelector('.cd-info'), extra = root.querySelector('.cd-extra'), res = root.querySelector('.cd-res');
+  const badge = (t, c) => '<span style="display:inline-block;font-size:0.7rem;padding:1px 7px;border-radius:10px;background:' + c + ';color:#fff;margin-left:0.3rem;">' + t + '</span>';
+  const bloc = (titre, txt) => txt ? '<div style="margin-top:0.35rem;"><span style="color:var(--text-muted);font-size:0.78rem;">' + titre + '</span><div style="white-space:pre-wrap;">' + escapeHtml(txt) + '</div></div>' : '';
+
+  function chips(){
+    const all = tous();
+    const apps = [...new Set(all.map(c => c.a))].sort(tri);
+    ca.innerHTML = ligne(chip('Tous appareils', !fa, 'data-a=""') + apps.map(a => chip(escapeHtml(a), fa === a, 'data-a="' + escapeHtml(a) + '"')).join(''));
+    const ms = [...new Set(all.filter(c => !fa || c.a === fa).map(c => c.m))].sort(tri);
+    if(fm && !ms.includes(fm)) fm = '';
+    cm.innerHTML = ligne(chip('Toutes marques', !fm, 'data-m=""') + ms.map(m => chip(escapeHtml(m), fm === m, 'data-m="' + escapeHtml(m) + '"')).join(''));
+    ca.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => { fa = b.dataset.a; chips(); rendre(); }));
+    cm.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => { fm = b.dataset.m; chips(); rendre(); }));
+  }
+
+  function rendre(){
+    const mots = cdNorm(q.value).split(' ').filter(Boolean);
+    const trouves = tous().filter(c => {
+      if(fa && c.a !== fa) return false;
+      if(fm && c.m !== fm) return false;
+      if(!mots.length) return true;
+      const hay = cdNorm(c.c + ' ' + c.s + ' ' + c.k + ' ' + c.f + ' ' + c.m);
+      const code = cdNorm(c.c).replace(/ /g,'');
+      return mots.every(w => hay.includes(w) || code.includes(w));
+    });
+    const qn = cdNorm(q.value).replace(/ /g,'');
+    const exact = c => cdNorm(c.c).replace(/ /g,'') === qn ? 1 : 0;
+    const nat = (x,y) => x.localeCompare(y,'fr',{numeric:true});
+    const mode = tr.value;
+    trouves.sort((x,y) => {
+      if(mode === 'pert' && qn){ const r = exact(y) - exact(x); if(r) return r; }
+      if(mode === 'marque') return nat(x.m,y.m) || nat(x.a,y.a) || nat(x.c,y.c);
+      if(mode === 'appareil') return nat(x.a,y.a) || nat(x.m,y.m) || nat(x.c,y.c);
+      return nat(x.c,y.c) || nat(x.m,y.m);
+    });
+    const aff = trouves.slice(0, 80);
+    info.textContent = trouves.length + ' résultat' + (trouves.length > 1 ? 's' : '') + (trouves.length > 80 ? ' (80 premiers affichés, affine la recherche)' : '');
+    res.innerHTML = aff.map((c, i) =>
+      '<div style="border:1px solid var(--border);border-radius:10px;padding:0.6rem 0.8rem;margin-bottom:0.5rem;">' +
+        '<div style="display:flex;justify-content:space-between;gap:0.5rem;align-items:flex-start;flex-wrap:wrap;">' +
+          '<div><strong style="color:var(--orange);font-size:1.05rem;">' + escapeHtml(c.c) + '</strong> ' +
+            '<span style="font-size:0.8rem;color:var(--text-muted);">' + escapeHtml(c.m) + ' · ' + escapeHtml(c.a) + '</span>' +
+            (c.p ? badge('perso', '#4a8fd6') : '') + (c.v ? badge('à confirmer', '#c9a227') : '') + '</div>' +
+          '<div style="display:flex;gap:0.3rem;">' +
+            (opts.inserer ? '<button type="button" class="btn btn-outline cd-ins" data-i="' + i + '" style="padding:0.2rem 0.6rem;font-size:0.78rem;">➕ Insérer</button>' : '') +
+            (c.p ? '<button type="button" class="btn btn-outline cd-ed" data-i="' + i + '" style="padding:0.2rem 0.6rem;font-size:0.78rem;">✏️</button><button type="button" class="btn btn-outline cd-del" data-i="' + i + '" style="padding:0.2rem 0.6rem;font-size:0.78rem;">🗑️</button>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div style="margin-top:0.3rem;">' + escapeHtml(c.s) + '</div>' +
+        bloc('À contrôler', c.k) +
+        '<div style="font-size:0.74rem;color:var(--text-muted);margin-top:0.35rem;">' + escapeHtml(c.f || '') + (c.r ? ' · ' + escapeHtml(c.r) : '') + '</div>' +
+      '</div>').join('') || '<div style="color:var(--text-muted);padding:0.5rem;">Aucun code trouvé.</div>';
+    res.querySelectorAll('.cd-ins').forEach(b => b.addEventListener('click', () => opts.inserer(aff[+b.dataset.i])));
+    res.querySelectorAll('.cd-ed').forEach(b => b.addEventListener('click', () => ouvrirForm(aff[+b.dataset.i])));
+    res.querySelectorAll('.cd-del').forEach(b => b.addEventListener('click', async () => {
+      const c = aff[+b.dataset.i];
+      if(!confirm('Supprimer le code ' + c.c + ' (' + c.m + ') ?')) return;
+      perso.splice(perso.indexOf(c), 1);
+      await cdSauverPerso(); chips(); rendre();
+    }));
+    let h = '';
+    if(fa || fm){
+      const ts = d.tests.filter(t => (!fa || t.a === fa) && (!fm || t.m === fm));
+      const ns = d.notes.filter(n => (!fa || n.a === fa) && (!fm || n.m === fm));
+      if(ts.length || ns.length){
+        h = '<details style="margin-bottom:0.8rem;"><summary style="cursor:pointer;color:var(--orange);font-weight:600;">🧪 Modes test et notes (' + (ts.length + ns.length) + ')</summary>' +
+          ts.map(t => '<div style="border:1px solid var(--border);border-radius:10px;padding:0.6rem 0.8rem;margin-top:0.5rem;"><strong>' + escapeHtml(t.m) + ' · ' + escapeHtml(t.a) + '</strong>' + (t.v ? badge('à confirmer', '#c9a227') : '') +
+            ' <span style="font-size:0.8rem;color:var(--text-muted);">' + escapeHtml(t.p) + '</span>' +
+            bloc('Entrée', t.e) + bloc('Détail', t.x) + bloc('Étapes', t.d) + bloc('Sortie', t.o) + bloc('Infos', t.i) + '</div>').join('') +
+          ns.map(n => '<div style="border:1px solid var(--border);border-radius:10px;padding:0.6rem 0.8rem;margin-top:0.5rem;"><strong>📝 ' + escapeHtml(n.m) + ' · ' + escapeHtml(n.a) + '</strong><div style="white-space:pre-wrap;">' + escapeHtml(n.n) + '</div></div>').join('') +
+          '</details>';
+      }
+    }
+    extra.innerHTML = h;
+  }
+
+  function ouvrirForm(c){
+    edit = c || null;
+    const all = tous();
+    const opt = arr => arr.map(x => '<option value="' + escapeHtml(x) + '">').join('');
+    const apps = [...new Set(all.map(x => x.a))].sort(tri), ms = [...new Set(all.map(x => x.m))].sort(tri);
+    const v = k => escapeHtml(c ? (c[k] || '') : '');
+    form.style.display = 'block';
+    form.innerHTML =
+      '<div style="font-weight:600;color:var(--orange);margin-bottom:0.5rem;">' + (c ? 'Modifier le code' : 'Nouveau code') + ' <span style="font-weight:400;font-size:0.78rem;color:var(--text-muted);">(tape un nouvel appareil ou une nouvelle marque pour la créer)</span></div>' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0.5rem;">' +
+        '<input class="cf-a" list="cf-apps" placeholder="Type d\'appareil" value="' + (c ? v('a') : escapeHtml(fa)) + '"><datalist id="cf-apps">' + opt(apps) + '</datalist>' +
+        '<input class="cf-m" list="cf-ms" placeholder="Marque" value="' + (c ? v('m') : escapeHtml(fm)) + '"><datalist id="cf-ms">' + opt(ms) + '</datalist>' +
+        '<input class="cf-c" placeholder="Code (ex : E24)" value="' + v('c') + '">' +
+      '</div>' +
+      '<input class="cf-s" placeholder="Signification" style="width:100%;margin-top:0.5rem;" value="' + v('s') + '">' +
+      '<textarea class="cf-k" placeholder="À contrôler (optionnel)" style="width:100%;margin-top:0.5rem;min-height:60px;">' + v('k') + '</textarea>' +
+      '<div style="display:flex;gap:0.5rem;margin-top:0.5rem;"><button type="button" class="btn btn-primary cf-ok">Enregistrer</button><button type="button" class="btn btn-outline cf-no">Annuler</button></div>';
+    form.querySelector('.cf-no').addEventListener('click', () => { form.style.display = 'none'; edit = null; });
+    form.querySelector('.cf-ok').addEventListener('click', async () => {
+      const g = k => form.querySelector('.cf-' + k).value.trim();
+      if(!g('a') || !g('m') || !g('c') || !g('s')){ showToast('Appareil, marque, code et signification sont requis', true); return; }
+      const nom = (val, liste) => liste.find(x => cdNorm(x) === cdNorm(val)) || val; // réutilise l'orthographe existante
+      const a = nom(g('a'), [...new Set(tous().map(x => x.a))]), m = nom(g('m'), [...new Set(tous().map(x => x.m))]);
+      const e = { a, m, c: g('c'), s: g('s'), k: g('k'), f: 'Perso', r: 'Perso', v: 0, p: 1 };
+      if(edit && perso.includes(edit)) perso[perso.indexOf(edit)] = e; else perso.push(e);
+      form.style.display = 'none'; edit = null;
+      fa = a; fm = m; q.value = '';
+      await cdSauverPerso();
+      chips(); rendre(); showToast('Code enregistré ✓');
+    });
+    form.querySelector(c ? '.cf-s' : '.cf-' + (fa ? (fm ? 'c' : 'm') : 'a')).focus();
+  }
+
+  root.querySelector('.cd-add').addEventListener('click', () => ouvrirForm(null));
+  tr.addEventListener('change', rendre);
+  q.addEventListener('input', rendre);
+  if(opts.appareil){ const ap = cdAppareilDe(opts.appareil); if(ap) fa = ap; }
+  if(opts.marque){
+    const mn = cdNorm(opts.marque);
+    const o = tous().find(x => cdNorm(x.m) === mn && (!fa || x.a === fa));
+    if(o) fm = o.m;
+  }
+  chips(); rendre();
+  if(!opts.inserer) q.focus();
+}
+
+(function(){
+  const btn = document.getElementById('f-codes-btn');
+  const modal = document.getElementById('codes-modal');
+  if(!btn || !modal) return;
+  const fermer = () => { modal.style.display = 'none'; };
+  document.getElementById('codes-modal-close').addEventListener('click', fermer);
+  modal.addEventListener('click', e => { if(e.target === modal) fermer(); });
+  btn.addEventListener('click', () => {
+    modal.style.display = 'flex';
+    cdInit(document.getElementById('codes-modal-root'), {
+      appareil: document.getElementById('f-appareil').value,
+      marque: document.getElementById('f-marque').value,
+      inserer: c => {
+        const ta = document.getElementById('f-diagnostic');
+        let t = 'Code défaut ' + c.c + ' : ' + c.s + '.';
+        if(c.k) t += ' À contrôler : ' + c.k;
+        ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + t;
+        ta.dispatchEvent(new Event('input', { bubbles: true }));
+        fermer();
+      }
+    });
+  });
+})();
