@@ -12702,32 +12702,44 @@ async function cdInit(root, opts){
   const ligne = h => '<div style="display:flex;gap:0.4rem;overflow-x:auto;padding-bottom:0.35rem;margin-bottom:0.4rem;">' + h + '</div>';
   root.innerHTML =
     '<div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.6rem;">' +
-      '<input type="search" class="cd-q" placeholder="Code ou mot (ex : E24, pompe…)" style="flex:1 1 200px;" autocomplete="off">' +
-      '<select class="cd-t" style="flex:0 0 auto;"><option value="pert">Tri : pertinence</option><option value="code">Tri : code</option><option value="marque">Tri : marque</option><option value="appareil">Tri : appareil</option></select>' +
-      '<button type="button" class="btn btn-primary cd-add" style="flex:0 0 auto;">➕ Ajouter</button>' +
+      '<input type="search" class="cd-q" placeholder="Filtrer (ex : E24, pompe…)" style="flex:1 1 200px;display:none;" autocomplete="off">' +
+      '<button type="button" class="btn btn-primary cd-add" style="flex:0 0 auto;margin-left:auto;">➕ Ajouter</button>' +
     '</div>' +
     '<div class="cd-form" style="display:none;border:1px solid var(--orange);border-radius:10px;padding:0.8rem;margin-bottom:0.8rem;"></div>' +
     '<div class="cd-chips-a"></div><div class="cd-chips-m"></div>' +
     '<div class="cd-info" style="font-size:0.82rem;color:var(--text-muted);margin:0.2rem 0 0.6rem;"></div>' +
     '<div class="cd-extra"></div><div class="cd-res"></div>';
-  const q = root.querySelector('.cd-q'), tr = root.querySelector('.cd-t'), form = root.querySelector('.cd-form');
+  const q = root.querySelector('.cd-q'), form = root.querySelector('.cd-form');
   const ca = root.querySelector('.cd-chips-a'), cm = root.querySelector('.cd-chips-m');
   const info = root.querySelector('.cd-info'), extra = root.querySelector('.cd-extra'), res = root.querySelector('.cd-res');
   const badge = (t, c) => '<span style="display:inline-block;font-size:0.7rem;padding:1px 7px;border-radius:10px;background:' + c + ';color:#fff;margin-left:0.3rem;">' + t + '</span>';
   const bloc = (titre, txt) => txt ? '<div style="margin-top:0.35rem;"><span style="color:var(--text-muted);font-size:0.78rem;">' + titre + '</span><div style="white-space:pre-wrap;">' + escapeHtml(txt) + '</div></div>' : '';
 
+  const grille = h => '<div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-bottom:0.6rem;">' + h + '</div>';
+  const titre = t => '<div style="font-size:0.8rem;color:var(--text-muted);margin:0.2rem 0 0.4rem;">' + t + '</div>';
   function chips(){
     const all = tous();
-    const apps = [...new Set(all.map(c => c.a))].sort(tri);
-    ca.innerHTML = ligne(chip('Tous appareils', !fa, 'data-a=""') + apps.map(a => chip(escapeHtml(a), fa === a, 'data-a="' + escapeHtml(a) + '"')).join(''));
-    const ms = [...new Set(all.filter(c => !fa || c.a === fa).map(c => c.m))].sort(tri);
-    if(fm && !ms.includes(fm)) fm = '';
-    cm.innerHTML = ligne(chip('Toutes marques', !fm, 'data-m=""') + ms.map(m => chip(escapeHtml(m), fm === m, 'data-m="' + escapeHtml(m) + '"')).join(''));
-    ca.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => { fa = b.dataset.a; chips(); rendre(); }));
-    cm.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => { fm = b.dataset.m; chips(); rendre(); }));
+    if(!fa){
+      const apps = [...new Set(all.map(c => c.a))].sort(tri);
+      ca.innerHTML = titre('1. Choisis le type d\'appareil') + grille(apps.map(a => chip(escapeHtml(a), false, 'data-a="' + escapeHtml(a) + '"')).join(''));
+    } else {
+      ca.innerHTML = grille(chip('📦 ' + escapeHtml(fa) + ' ✕', true, 'data-a=""'));
+    }
+    if(!fa){
+      cm.innerHTML = '';
+    } else if(!fm){
+      const ms = [...new Set(all.filter(c => c.a === fa).map(c => c.m))].sort(tri);
+      cm.innerHTML = titre('2. Choisis la marque') + grille(ms.map(m => chip(escapeHtml(m) + ' (' + all.filter(c => c.a === fa && c.m === m).length + ')', false, 'data-m="' + escapeHtml(m) + '"')).join(''));
+    } else {
+      cm.innerHTML = grille(chip('🏷️ ' + escapeHtml(fm) + ' ✕', true, 'data-m=""'));
+    }
+    q.style.display = (fa && fm) ? '' : 'none';
+    ca.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => { fa = b.dataset.a; fm = ''; q.value = ''; chips(); rendre(); }));
+    cm.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => { fm = b.dataset.m; q.value = ''; chips(); rendre(); }));
   }
 
   function rendre(){
+    if(!fa || !fm){ info.textContent = ''; res.innerHTML = ''; extra.innerHTML = ''; return; }
     const mots = cdNorm(q.value).split(' ').filter(Boolean);
     const trouves = tous().filter(c => {
       if(fa && c.a !== fa) return false;
@@ -12740,7 +12752,7 @@ async function cdInit(root, opts){
     const qn = cdNorm(q.value).replace(/ /g,'');
     const exact = c => cdNorm(c.c).replace(/ /g,'') === qn ? 1 : 0;
     const nat = (x,y) => x.localeCompare(y,'fr',{numeric:true});
-    const mode = tr.value;
+    const mode = 'pert';
     trouves.sort((x,y) => {
       if(mode === 'pert' && qn){ const r = exact(y) - exact(x); if(r) return r; }
       if(mode === 'marque') return nat(x.m,y.m) || nat(x.a,y.a) || nat(x.c,y.c);
@@ -12822,7 +12834,6 @@ async function cdInit(root, opts){
   }
 
   root.querySelector('.cd-add').addEventListener('click', () => ouvrirForm(null));
-  tr.addEventListener('change', rendre);
   q.addEventListener('input', rendre);
   if(opts.appareil){ const ap = cdAppareilDe(opts.appareil); if(ap) fa = ap; }
   if(opts.marque){
