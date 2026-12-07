@@ -4603,6 +4603,7 @@ document.getElementById('depot-detail-create-cr').addEventListener('click', () =
     window._creatingSavParentAppId = d.sav_parent_app_id;
     window._creatingSavRaison = d.sav_raison || '';
     window._creatingSavProbleme = extractSavProbleme(d.description);
+    savGarantieParDefaut();
   }
 
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -5230,6 +5231,7 @@ async function demarrerCrDepuisRdv(r, appareilDepart, appareilsRestants, reprise
     window._creatingSavParentAppId = r.sav_parent_app_id;
     window._creatingSavRaison = r.sav_raison || '';
     window._creatingSavProbleme = extractSavProbleme(r.panne);
+    savGarantieParDefaut();
   }
   document.getElementById('f-nom').value = r.nom || '';
   document.getElementById('f-prenom').value = r.prenom || '';
@@ -8558,11 +8560,12 @@ function renderDetailContent(r, container){
       </div>
 
       <button class="btn btn-primary" id="sav-fiche-save-btn" style="width:100%;">Enregistrer la fiche SAV</button>
+      <button class="btn btn-outline" id="sav-planifier-pose-btn" style="width:100%;margin-top:0.5rem;">🔧 Planifier la pose de la pièce (nouveau RDV)</button>
     </div>`;
   }
 
   // ---------- Interventions SAV liées (côté dossier d'origine) ----------
-  const savEnfants = reports.filter(x => x.parent_app_id === (r.app_id || r.id));
+  const savEnfants = reports.filter(x => x.parent_app_id === (r.app_id || r.id)).sort((a,b) => String(a.date||'').localeCompare(String(b.date||'')));
   if(savEnfants.length){
     html += `<div style="background:rgba(224,88,79,0.06);border:1px solid rgba(224,88,79,0.4);border-radius:10px;padding:0.8rem 1rem;margin:0.8rem 0;font-size:0.85rem;">
       <strong style="color:#e0584f;">🛠️ ${savEnfants.length} intervention${savEnfants.length>1?'s':''} SAV liée${savEnfants.length>1?'s':''}</strong>`;
@@ -8570,7 +8573,7 @@ function renderDetailContent(r, container){
       const enfantDateFmt = enfant.date ? new Date(enfant.date).toLocaleDateString('fr-FR') : '';
       const enfantPieceLabel = enfant.sav_piece ? ` · 🔧 ${escapeHtml(enfant.sav_piece.nom||'pièce')}${enfant.sav_piece.facturee ? ' (facturée)' : ' (garantie)'}` : '';
       html += `<div style="margin-top:0.5rem;padding-top:0.5rem;border-top:1px solid rgba(224,88,79,0.25);">
-        <button class="btn btn-outline voir-sav-enfant-btn" data-enfant-id="${escapeHtml(enfant.app_id||enfant.id)}" style="padding:0.2rem 0.6rem;font-size:0.78rem;margin-bottom:0.35rem;">${enfantDateFmt} — ${escapeHtml(enfant.sav_raison||'SAV')}</button>
+        <button class="btn btn-outline voir-sav-enfant-btn" data-enfant-id="${escapeHtml(enfant.app_id||enfant.id)}" style="padding:0.2rem 0.6rem;font-size:0.78rem;margin-bottom:0.35rem;">${enfantDateFmt} — ${escapeHtml(enfant.sav_raison||'SAV')}${enfant.statut && STATUT_LABELS[enfant.statut] ? ' · ' + escapeHtml(STATUT_LABELS[enfant.statut]) : ''}</button>
         ${enfant.sav_probleme ? `<div style="font-size:0.8rem;margin-top:0.2rem;"><span style="color:var(--text-muted);">Problème :</span> ${escapeHtml(enfant.sav_probleme)}</div>` : ''}
         ${enfant.sav_resolution ? `<div style="font-size:0.8rem;margin-top:0.15rem;"><span style="color:var(--text-muted);">Résolution :</span> ${escapeHtml(enfant.sav_resolution)}</div>` : ''}
         ${enfantPieceLabel ? `<div style="font-size:0.8rem;margin-top:0.15rem;">${enfantPieceLabel}</div>` : ''}
@@ -8962,6 +8965,12 @@ function renderDetailContent(r, container){
   }
 
   c.querySelector('#relance-impaye-btn')?.addEventListener('click', () => envoyerRelanceImpaye(r));
+
+  c.querySelector('#sav-planifier-pose-btn')?.addEventListener('click', () => {
+    const origine = reports.find(x => (x.app_id||x.id) === r.parent_app_id) || r;
+    const nomPiece = (r.sav_piece && r.sav_piece.nom) ? ' (' + r.sav_piece.nom + ')' : '';
+    ouvrirRdvSav(origine, 'Pose de la pièce SAV' + nomPiece, 'Suite du contrôle SAV du ' + (r.date ? new Date(r.date).toLocaleDateString('fr-FR') : '') + (r.diagnostic ? ' — ' + r.diagnostic : ''));
+  });
 
   const savFicheSaveBtn = c.querySelector('#sav-fiche-save-btn');
   if(savFicheSaveBtn){
@@ -11019,7 +11028,7 @@ async function archiverCR(r){
 }
 
 async function rouvrirSAV(r){
-  savOriginReport = r;
+  savOriginReport = (r.is_sav && r.parent_app_id && reports.find(x => (x.app_id||x.id) === r.parent_app_id)) || r;
   document.getElementById('sav-motif-select').value = 'piece_defectueuse';
   document.getElementById('sav-motif-autre-field').style.display = 'none';
   document.getElementById('sav-motif-autre').value = '';
@@ -11080,7 +11089,8 @@ let savOriginReport = null;
 
 document.getElementById('detail-rouvrir-sav-btn').addEventListener('click', () => {
   if(!currentDetailReport) return;
-  savOriginReport = currentDetailReport;
+  const cd = currentDetailReport;
+  savOriginReport = (cd.is_sav && cd.parent_app_id && reports.find(x => (x.app_id||x.id) === cd.parent_app_id)) || cd;
   document.getElementById('sav-motif-select').value = 'piece_defectueuse';
   document.getElementById('sav-motif-autre-field').style.display = 'none';
   document.getElementById('sav-motif-autre').value = '';
@@ -11136,11 +11146,15 @@ document.getElementById('sav-choix-depot-btn').addEventListener('click', () => {
 
 document.getElementById('sav-choix-rdv-btn').addEventListener('click', () => {
   if(!savOriginReport) return;
-  const r = savOriginReport;
   const motif = getSavMotifFinal();
   const probleme = document.getElementById('sav-probleme-text').value.trim();
   if(!probleme){ showToast('Merci de décrire le problème signalé par le client', true); return; }
   document.getElementById('sav-modal').style.display = 'none';
+  ouvrirRdvSav(savOriginReport, motif, probleme);
+});
+
+// Ouvre le formulaire de RDV prérempli, lié à l'intervention d'origine (contrôle ou pose SAV)
+function ouvrirRdvSav(r, motif, probleme){
 
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
@@ -11176,7 +11190,13 @@ document.getElementById('sav-choix-rdv-btn').addEventListener('click', () => {
   window._rdvSavParentAppId = r.app_id || r.id;
   window._rdvSavRaison = motif;
   showToast('RDV pré-rempli — motif SAV : ' + motif);
-});
+}
+
+// Tout compte-rendu SAV démarre sous garantie (la garantie reprend celle de la 1re pose) : aucune facture au client
+function savGarantieParDefaut(){
+  const g = document.getElementById('f-garantie');
+  if(g && !g.checked){ g.checked = true; g.dispatchEvent(new Event('change')); }
+}
 
 // Rapport d'intervention SAV : ouvre directement le compte-rendu, lié à l'intervention d'origine
 document.getElementById('sav-choix-rapport-btn').addEventListener('click', () => {
@@ -11205,7 +11225,8 @@ document.getElementById('sav-choix-rapport-btn').addEventListener('click', () =>
   const g = document.getElementById('f-garantie');
   if(g && !g.checked){ g.checked = true; g.dispatchEvent(new Event('change')); }
 
-  window._currentDossierAppId    = r.dossier_id;
+  // Le SAV reste un dossier à part (lié par parent_app_id) : on ne le rattache pas au dossier d'origine,
+  // sinon il compterait comme un 2e appareil du même dossier.
   window._currentDossierClientId = r.client_id;
   window._creatingSavParentAppId = r.app_id || r.id;
   window._creatingSavRaison = motif;
