@@ -9482,7 +9482,7 @@ async function generatePdfFor(data, mode){
   doc.text('165 rue Emile Zola, App. 1, Bât. A, 62300 Lens · 07 59 70 54 97', 14, 21);
   doc.setTextColor(...orange);
   doc.setFont('helvetica','bold');
-  doc.text('Compte-rendu d\'intervention', 196, 14, {align:'right'});
+  doc.text(data.is_sav ? 'Rapport d\'intervention SAV' : 'Compte-rendu d\'intervention', 196, 14, {align:'right'});
   doc.setFont('helvetica','normal');
   doc.setFontSize(10);
   doc.setTextColor(255,255,255);
@@ -9526,6 +9526,22 @@ async function generatePdfFor(data, mode){
   line('Heure d\'intervention', data.heure || '—');
   line('Technicien', data.technicien);
   y += 2;
+
+  // Service après-vente : rappel de l'intervention d'origine
+  if(data.is_sav){
+    const parent = reports.find(x => (x.app_id||x.id) === data.parent_app_id);
+    section('Service après-vente');
+    if(data.sav_raison) line('Motif', data.sav_raison);
+    if(parent){
+      line('Intervention d\'origine', dateFr(parent.date) + (parent.ref ? ' (' + parent.ref + ')' : ''));
+      const pp = (Array.isArray(parent.piecesPosees) ? parent.piecesPosees : []).map(p => cleanNom(p.nom)).filter(Boolean);
+      if(pp.length) line('Pièce posée à l\'origine', pp.join(', '));
+    }
+    if(data.sav_probleme) line('Problème signalé', data.sav_probleme);
+    if(data.sav_resolution) line('Résolution apportée', data.sav_resolution);
+    if(data.sav_piece && data.sav_piece.nom) line('Pièce remplacée', cleanNom(data.sav_piece.nom) + (data.sav_piece.facturee ? '' : ' (garantie)'));
+    y += 2;
+  }
 
   // Client
   section('Client');
@@ -9620,7 +9636,13 @@ async function generatePdfFor(data, mode){
     y += 2;
   }
 
-  // Facturation
+  // Facturation (SAV sous garantie : aucun frais pour le client)
+  const savGratuit = data.is_sav && (data.garantie || data['paiement-statut'] === 'Gratuit');
+  if(savGratuit){
+    section('Facturation');
+    line('Frais', 'Intervention SAV sous garantie — aucun frais pour le client');
+    y += 2;
+  } else {
   section('Facturation');
   line('Main d\'œuvre', data['cout-mo'] ? data['cout-mo'] + ' €' : '—');
   prestationsDe(data).forEach(p => line('Prestation : ' + (p.libelle || ''), (parseFloat(p.prix) || 0).toFixed(2) + ' €'));
@@ -9640,6 +9662,7 @@ async function generatePdfFor(data, mode){
   line('Reste à encaisser', data['reste-encaisser'] ? data['reste-encaisser'] + ' €' : '0.00 €');
   line('Facture créée', data['facture-creee'] ? 'Oui' : 'Non');
   y += 2;
+  }
 
   // Notes
   section('Notes complémentaires');
@@ -11155,6 +11178,41 @@ document.getElementById('sav-choix-rdv-btn').addEventListener('click', () => {
   showToast('RDV pré-rempli — motif SAV : ' + motif);
 });
 
+// Rapport d'intervention SAV : ouvre directement le compte-rendu, lié à l'intervention d'origine
+document.getElementById('sav-choix-rapport-btn').addEventListener('click', () => {
+  if(!savOriginReport) return;
+  const r = savOriginReport;
+  const motif = getSavMotifFinal();
+  const probleme = document.getElementById('sav-probleme-text').value.trim();
+  if(!probleme){ showToast('Merci de décrire le problème signalé par le client', true); return; }
+  document.getElementById('sav-modal').style.display = 'none';
+
+  showView('form');
+  resetForm();
+  clearDraft();
+  goToStep(1);
+  const set = (id, v) => { const el = document.getElementById(id); if(el) el.value = v || ''; };
+  set('f-nom', r.nom); set('f-prenom', r.prenom); set('f-adresse', r.adresse); set('f-cp', r.cp); set('f-ville', r.ville);
+  set('f-tel', r.tel); set('f-email', r.email);
+  set('f-type-client', r['type-client'] || r.type_client || 'particulier');
+  set('f-entreprise-nom', r['entreprise-nom'] || r.entreprise_nom); set('f-entreprise-siret', r['entreprise-siret'] || r.entreprise_siret);
+  setAppareilValue(document.getElementById('f-appareil'), document.getElementById('f-appareil-autre'), r.appareil);
+  set('f-marque', r.marque); set('f-modele', r.modele);
+  if(document.getElementById('f-serie')) set('f-serie', r.serie);
+  set('f-panne', probleme);
+  set('f-date', todayISO());
+  // SAV = sous garantie par défaut (aucune facture au client) ; décochable si hors garantie
+  const g = document.getElementById('f-garantie');
+  if(g && !g.checked){ g.checked = true; g.dispatchEvent(new Event('change')); }
+
+  window._currentDossierAppId    = r.dossier_id;
+  window._currentDossierClientId = r.client_id;
+  window._creatingSavParentAppId = r.app_id || r.id;
+  window._creatingSavRaison = motif;
+  window._creatingSavProbleme = probleme;
+  showToast('Rapport SAV pré-rempli — lié à l\'intervention d\'origine');
+});
+
 // Archivage automatique au chargement : dossier Terminé/Non_reparable, facturé et payé,
 // depuis plus longtemps que le délai réglé dans Paramètres (48h par défaut)
 async function autoArchiveOldReports(){
@@ -12641,7 +12699,7 @@ function checkDraft(){
 
 
 // ===================== CODES DÉFAUTS =====================
-const CD_VERSION = '20261129'; // à changer quand codes-defauts.json est régénéré
+const CD_VERSION = '20261205'; // à changer quand codes-defauts.json est régénéré
 let _cdData = null, _cdPromise = null;
 function cdCharger(){
   if(_cdData) return Promise.resolve(_cdData);
@@ -12695,7 +12753,11 @@ async function cdInit(root, opts){
   let d, perso;
   try{ d = await cdCharger(); perso = await cdChargerPerso(); }
   catch(e){ root.innerHTML = '<div style="color:var(--red,#e0584f);padding:0.5rem;">Impossible de charger codes-defauts.json (' + escapeHtml(e.message) + '). Vérifie qu\'il est déployé à côté de index.html.</div>'; return; }
-  const tous = () => d.codes.concat(perso);
+  const cle = c => cdNorm(c.a) + '|' + cdNorm(c.m) + '|' + cdNorm(c.c) + '|' + cdNorm(c.s);
+  const tous = () => {
+    const masques = new Set(perso.filter(x => x.o).map(x => x.o));
+    return d.codes.filter(c => !masques.has(cle(c))).concat(perso.filter(x => !x.h));
+  };
   const tri = (a,b) => a.localeCompare(b,'fr');
   let fa = '', fm = '', edit = null;
   const chip = (txt, actif, attr) => '<button type="button" ' + attr + ' style="flex:0 0 auto;padding:0.28rem 0.75rem;border-radius:16px;border:1px solid ' + (actif ? 'var(--orange)' : 'var(--border)') + ';background:' + (actif ? 'var(--orange)' : 'transparent') + ';color:' + (actif ? '#fff' : 'inherit') + ';font-size:0.82rem;cursor:pointer;">' + txt + '</button>';
@@ -12784,10 +12846,11 @@ async function cdInit(root, opts){
         '<div style="display:flex;justify-content:space-between;gap:0.5rem;align-items:flex-start;flex-wrap:wrap;">' +
           '<div><strong style="color:var(--orange);font-size:1.05rem;">' + escapeHtml(c.c) + '</strong> ' +
             '<span style="font-size:0.8rem;color:var(--text-muted);">' + escapeHtml(c.m) + ' · ' + escapeHtml(c.a) + '</span>' +
-            (c.p ? badge('perso', '#4a8fd6') : '') + (c.v ? badge('à confirmer', '#c9a227') : '') + '</div>' +
+            (c.p ? badge(c.o ? 'modifié' : 'perso', '#4a8fd6') : '') + (c.v ? badge('à confirmer', '#c9a227') : '') + '</div>' +
           '<div style="display:flex;gap:0.3rem;">' +
             (opts.inserer ? '<button type="button" class="btn btn-outline cd-ins" data-i="' + i + '" style="padding:0.2rem 0.6rem;font-size:0.78rem;">➕ Insérer</button>' : '') +
-            (c.p ? '<button type="button" class="btn btn-outline cd-ed" data-i="' + i + '" style="padding:0.2rem 0.6rem;font-size:0.78rem;">✏️</button><button type="button" class="btn btn-outline cd-del" data-i="' + i + '" style="padding:0.2rem 0.6rem;font-size:0.78rem;">🗑️</button>' : '') +
+            '<button type="button" class="btn btn-outline cd-ed" data-i="' + i + '" style="padding:0.2rem 0.6rem;font-size:0.78rem;">✏️</button>' +
+            '<button type="button" class="btn btn-outline cd-del" data-i="' + i + '" title="' + (c.o ? 'Rétablir l\'original' : 'Supprimer') + '" style="padding:0.2rem 0.6rem;font-size:0.78rem;">' + (c.o ? '↩️' : '🗑️') + '</button>' +
           '</div>' +
         '</div>' +
         '<div style="margin-top:0.3rem;">' + escapeHtml(c.s) + '</div>' +
@@ -12798,8 +12861,9 @@ async function cdInit(root, opts){
     res.querySelectorAll('.cd-ed').forEach(b => b.addEventListener('click', () => ouvrirForm(aff[+b.dataset.i])));
     res.querySelectorAll('.cd-del').forEach(b => b.addEventListener('click', async () => {
       const c = aff[+b.dataset.i];
-      if(!confirm('Supprimer le code ' + c.c + ' (' + c.m + ') ?')) return;
-      perso.splice(perso.indexOf(c), 1);
+      if(c.o){ if(!confirm('Rétablir le code d\'origine ' + c.c + ' (' + c.m + ') ?')) return; perso.splice(perso.indexOf(c), 1); }
+      else if(c.p){ if(!confirm('Supprimer le code ' + c.c + ' (' + c.m + ') ?')) return; perso.splice(perso.indexOf(c), 1); }
+      else { if(!confirm('Supprimer le code ' + c.c + ' (' + c.m + ') de la liste ?')) return; perso.push({ o: cle(c), h: 1 }); }
       await cdSauverPerso(); chips(); rendre();
     }));
     let h = '';
@@ -12833,6 +12897,7 @@ async function cdInit(root, opts){
         '<input class="cf-c" placeholder="Code (ex : E24)" value="' + v('c') + '">' +
       '</div>' +
       '<input class="cf-s" placeholder="Signification" style="width:100%;margin-top:0.5rem;" value="' + v('s') + '">' +
+      '<input class="cf-f" placeholder="Modèles / plateforme concernés (optionnel, ex : Dreamspace, AWE…)" style="width:100%;margin-top:0.5rem;" value="' + (c ? v('f') : '') + '">' +
       '<textarea class="cf-k" placeholder="À contrôler (optionnel)" style="width:100%;margin-top:0.5rem;min-height:60px;">' + v('k') + '</textarea>' +
       '<div style="display:flex;gap:0.5rem;margin-top:0.5rem;"><button type="button" class="btn btn-primary cf-ok">Enregistrer</button><button type="button" class="btn btn-outline cf-no">Annuler</button></div>';
     form.querySelector('.cf-no').addEventListener('click', () => { form.style.display = 'none'; edit = null; });
@@ -12841,8 +12906,9 @@ async function cdInit(root, opts){
       if(!g('a') || !g('m') || !g('c') || !g('s')){ showToast('Appareil, marque, code et signification sont requis', true); return; }
       const nom = (val, liste) => liste.find(x => cdNorm(x) === cdNorm(val)) || val; // réutilise l'orthographe existante
       const a = nom(g('a'), [...new Set(tous().map(x => x.a))]), m = nom(g('m'), [...new Set(tous().map(x => x.m))]);
-      const e = { a, m, c: g('c'), s: g('s'), k: g('k'), f: 'Perso', r: 'Perso', v: 0, p: 1 };
-      if(edit && perso.includes(edit)) perso[perso.indexOf(edit)] = e; else perso.push(e);
+      const e = { a, m, c: g('c'), s: g('s'), k: g('k'), f: g('f') || 'Perso', r: edit && edit.r ? edit.r : 'Perso', v: 0, p: 1 };
+      if(edit && perso.includes(edit)){ if(edit.o) e.o = edit.o; perso[perso.indexOf(edit)] = e; }
+      else { if(edit) e.o = cle(edit); perso.push(e); }
       form.style.display = 'none'; edit = null;
       fa = a; fm = m; q.value = '';
       await cdSauverPerso();
