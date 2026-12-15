@@ -4329,6 +4329,22 @@ document.getElementById('voir-devis-btn').addEventListener('click', async () => 
   }
 });
 
+// Affiche tous les numéros d'un dossier : téléphone principal (même s'il en contient plusieurs séparés par / ; , « et » « ou »)
+// puis le téléphone interlocuteur, chacun avec ses boutons Appeler / Message.
+function blocTelephones(tel, telInterlocuteur){
+  const decouper = v => String(v || '').split(/[\/;,\n]|\s+et\s+|\s+ou\s+/i).map(x => x.trim()).filter(x => x.replace(/\D/g, '').length >= 6);
+  const ligne = (num, etiquette) => {
+    const n = escapeHtml(num), brut = escapeHtml(num.replace(/[^\d+]/g, ''));
+    return '<div style="margin-bottom:0.3rem;">' +
+      (etiquette ? '<span style="font-size:0.72rem;color:var(--text-muted);margin-right:0.35rem;">' + etiquette + '</span>' : '') +
+      '<a href="tel:' + brut + '" style="color:var(--text);text-decoration:none;">' + n + '</a> ' +
+      '<a href="tel:' + brut + '" class="btn btn-secondary" style="font-size:0.78rem;padding:0.25rem 0.6rem;display:inline-flex;text-decoration:none;border-radius:6px;">Appeler</a> ' +
+      '<a href="sms:' + brut + '" class="btn btn-outline" style="font-size:0.78rem;padding:0.25rem 0.6rem;display:inline-flex;text-decoration:none;border-radius:6px;">Message</a></div>';
+  };
+  const principaux = decouper(tel), inter = decouper(telInterlocuteur);
+  return principaux.map(n => ligne(n, '')).join('') + inter.map(n => ligne(n, 'Interlocuteur')).join('');
+}
+
 function updateDevisButtons(r){
   const genBtn = document.getElementById('generer-devis-btn');
   const voirBtn = document.getElementById('voir-devis-btn');
@@ -4925,7 +4941,7 @@ async function showAgendaDetail(appId){
   const linkedReport = findLinkedReport(r);
   currentAgendaRdv._linkedReportFound = linkedReport;
   const noteAffichee = (r.note_technicien || '').replace(/\[\[cr:[^\]]+\]\]/, '').trim();
-  const telValue = r.tel ? `<a href="tel:${escapeHtml(r.tel)}" style="color:var(--text);text-decoration:none;">${escapeHtml(r.tel)}</a> <a href="tel:${escapeHtml(r.tel)}" class="btn btn-secondary" style="font-size:0.78rem;padding:0.25rem 0.6rem;display:inline-flex;text-decoration:none;border-radius:6px;">Appeler</a> <a href="sms:${escapeHtml(r.tel)}" class="btn btn-outline" style="font-size:0.78rem;padding:0.25rem 0.6rem;display:inline-flex;text-decoration:none;border-radius:6px;">Message</a>` : '';
+  const telValue = (r.tel || r.tel_interlocuteur) ? blocTelephones(r.tel, r.tel_interlocuteur) : '';
   const rows = [
     ['Statut', statutLabel],
     ['Confirmation email', (() => {
@@ -4944,7 +4960,7 @@ async function showAgendaDetail(appId){
     ['Créneau', RDV_SLOT_LABELS[r.creneau] || r.creneau],
     ['Type', TYPE_RDV_LABELS[r.type_rdv] || TYPE_RDV_LABELS['diagnostic']],
     ['Client', `${r.prenom || ''} ${r.nom || ''}`.trim()],
-    ['Téléphone', r.tel ? '__HTML__' + telValue : null],
+    ['Téléphone', telValue ? '__HTML__' + telValue : null],
     ['Email', r.email],
     ['Adresse', `${r.adresse || ''}${r.adresse2 ? ', ' + r.adresse2 : ''}, ${r.cp || ''} ${r.ville || ''}`],
     ['Appareils', (() => {
@@ -8707,7 +8723,7 @@ function renderDetailContent(r, container){
 
     html += '</div>';
   }
-  html += dRow('Téléphone', r.tel ? `<a href="tel:${escapeHtml(r.tel)}" style="color:var(--text);text-decoration:none;">${escapeHtml(r.tel)}</a> <a href="tel:${escapeHtml(r.tel)}" class="btn btn-secondary" style="font-size:0.78rem;padding:0.25rem 0.6rem;display:inline-flex;text-decoration:none;border-radius:6px;">Appeler</a> <a href="sms:${escapeHtml(r.tel)}" class="btn btn-outline" style="font-size:0.78rem;padding:0.25rem 0.6rem;display:inline-flex;text-decoration:none;border-radius:6px;">Message</a>` : '');
+  html += dRow('Téléphone', (r.tel || r['tel-interlocuteur']) ? blocTelephones(r.tel, r['tel-interlocuteur']) : '');
   html += `<div class="detail-row"><span class="dlabel">Email</span><span class="dvalue" id="detail-email-value">${escapeHtml(r.email)}</span></div>`;
   html += dRow('Technicien', escapeHtml(r.technicien));
   html += '</div>';
@@ -11572,7 +11588,7 @@ function renderClientsList(filter){
     ? allClients.filter(c =>
         (c.nom||'').toLowerCase().includes(q) ||
         (c.prenom||'').toLowerCase().includes(q) ||
-        (c.tel||'').includes(q) ||
+        (c.tel||'').includes(q) || (c.tel_interlocuteur||'').includes(q) ||
         (c.email||'').toLowerCase().includes(q))
     : allClients;
   if(!list.length){
@@ -11590,7 +11606,7 @@ function renderClientsList(filter){
         <span style="font-size:0.82rem;color:var(--text-muted);">${nbAnnules ? `<span style="color:#e0584f;margin-right:0.5rem;">🚫 ${nbAnnules} annulé${nbAnnules>1?'s':''}</span>` : ''}${escapeHtml(c.ville||'')}</span>
       </div>
       <div style="font-size:0.85rem;color:var(--text-muted);margin-top:0.2rem;">
-        ${c.tel ? '📞 '+escapeHtml(c.tel) : ''}${c.tel && c.email ? ' · ' : ''}${c.email ? escapeHtml(c.email) : ''}
+        ${(c.tel || c.tel_interlocuteur) ? '📞 ' + [c.tel, c.tel_interlocuteur ? c.tel_interlocuteur + ' (interlocuteur)' : ''].filter(Boolean).map(escapeHtml).join(' · ') : ''}${(c.tel || c.tel_interlocuteur) && c.email ? ' · ' : ''}${c.email ? escapeHtml(c.email) : ''}
       </div>
     </div>`;
   }).join('');
@@ -11616,7 +11632,7 @@ async function showClientDetail(appId){
     ${c.couleur === 'rouge' ? `<button class="btn btn-outline" id="client-voir-motif-btn" style="width:100%;margin-bottom:1rem;font-size:0.82rem;">📄 Voir le motif</button>` : ''}
     <div id="client-rdv-annules"></div>
     <div class="detail-rows">
-      ${c.tel    ? `<div class="detail-row"><span>Téléphone</span><span><a href="tel:${escapeHtml(c.tel)}" style="color:var(--text);text-decoration:none;">${escapeHtml(c.tel)}</a> <a href="tel:${escapeHtml(c.tel)}" class="btn btn-secondary" style="font-size:0.78rem;padding:0.25rem 0.6rem;display:inline-flex;text-decoration:none;border-radius:6px;">Appeler</a> <a href="sms:${escapeHtml(c.tel)}" class="btn btn-outline" style="font-size:0.78rem;padding:0.25rem 0.6rem;display:inline-flex;text-decoration:none;border-radius:6px;">Message</a></span></div>` : ''}
+      ${(c.tel || c.tel_interlocuteur) ? `<div class="detail-row"><span>Téléphone</span><span>${blocTelephones(c.tel, c.tel_interlocuteur)}</span></div>` : ''}
       ${c.email  ? `<div class="detail-row"><span>Email</span><span><a href="mailto:${escapeHtml(c.email)}" style="color:var(--blue);">${escapeHtml(c.email)}</a></span></div>` : ''}
       ${c.adresse? `<div class="detail-row"><span>Adresse</span><span>${escapeHtml(c.adresse)}, ${escapeHtml(c.cp||'')} ${escapeHtml(c.ville||'')}</span></div>` : ''}
       ${c.note   ? `<div class="detail-row"><span>Note</span><span>${escapeHtml(c.note)}</span></div>` : ''}
