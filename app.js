@@ -11632,7 +11632,7 @@ async function showClientDetail(appId){
     ${c.couleur === 'rouge' ? `<button class="btn btn-outline" id="client-voir-motif-btn" style="width:100%;margin-bottom:1rem;font-size:0.82rem;">📄 Voir le motif</button>` : ''}
     <div id="client-rdv-annules"></div>
     <div class="detail-rows">
-      ${(c.tel || c.tel_interlocuteur) ? `<div class="detail-row"><span>Téléphone</span><span>${blocTelephones(c.tel, c.tel_interlocuteur)}</span></div>` : ''}
+      ${true ? `<div class="detail-row"><span>Téléphone</span><span id="client-tel-cell">${blocTelephones(c.tel, c.tel_interlocuteur)}</span></div>` : ''}
       ${c.email  ? `<div class="detail-row"><span>Email</span><span><a href="mailto:${escapeHtml(c.email)}" style="color:var(--blue);">${escapeHtml(c.email)}</a></span></div>` : ''}
       ${c.adresse? `<div class="detail-row"><span>Adresse</span><span>${escapeHtml(c.adresse)}, ${escapeHtml(c.cp||'')} ${escapeHtml(c.ville||'')}</span></div>` : ''}
       ${c.note   ? `<div class="detail-row"><span>Note</span><span>${escapeHtml(c.note)}</span></div>` : ''}
@@ -11705,6 +11705,20 @@ async function showClientDetail(appId){
     return (!!c.tel && r.tel === c.tel) || (!!c.email && r.email === c.email);
   });
   linked.sort((a,b) => (b.date||'').localeCompare(a.date||''));
+  // Numéros : fiche client + ceux saisis sur ses comptes-rendus et rendez-vous (l'interlocuteur n'est pas toujours remonté sur la fiche)
+  {
+    const cle = n => String(n).replace(/\D/g, '');
+    const vus = new Set(), principaux = [], inter = [];
+    const ajoute = (liste, v) => String(v || '').split(/[\/;,\n]|\s+et\s+|\s+ou\s+/i).map(x => x.trim()).filter(x => cle(x).length >= 6)
+      .forEach(x => { if(!vus.has(cle(x))){ vus.add(cle(x)); liste.push(x); } });
+    ajoute(principaux, c.tel);
+    ajoute(inter, c.tel_interlocuteur);
+    const rdvsClient = (agendaRdvs || []).filter(x => x.client_id ? x.client_id === appId : ((!!c.tel && x.tel === c.tel) || (!!c.email && x.email === c.email)));
+    linked.forEach(r => { ajoute(principaux, r.tel); ajoute(inter, r['tel-interlocuteur']); });
+    rdvsClient.forEach(x => { ajoute(principaux, x.tel); ajoute(inter, x.tel_interlocuteur); });
+    const cell = document.getElementById('client-tel-cell');
+    if(cell) cell.innerHTML = (principaux.length || inter.length) ? blocTelephones(principaux.join(' / '), inter.join(' / ')) : '—';
+  }
   if(!linked.length){
     interList.innerHTML = '<div class="empty">Aucune intervention</div>';
   } else {
