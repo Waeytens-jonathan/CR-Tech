@@ -4335,14 +4335,25 @@ function blocTelephones(tel, telInterlocuteur){
   const decouper = v => String(v || '').split(/[\/;,\n]|\s+et\s+|\s+ou\s+/i).map(x => x.trim()).filter(x => x.replace(/\D/g, '').length >= 6);
   const ligne = (num, etiquette) => {
     const n = escapeHtml(num), brut = escapeHtml(num.replace(/[^\d+]/g, ''));
-    return '<div style="margin-bottom:0.3rem;">' +
-      (etiquette ? '<span style="font-size:0.72rem;color:var(--text-muted);margin-right:0.35rem;">' + etiquette + '</span>' : '') +
-      '<a href="tel:' + brut + '" style="color:var(--text);text-decoration:none;">' + n + '</a> ' +
-      '<a href="tel:' + brut + '" class="btn btn-secondary" style="font-size:0.78rem;padding:0.25rem 0.6rem;display:inline-flex;text-decoration:none;border-radius:6px;">Appeler</a> ' +
+    return '<div style="display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.3rem;text-align:right;">' +
+      (etiquette ? '<span style="font-size:0.72rem;color:var(--text-muted);">' + etiquette + '</span>' : '') +
+      '<a href="tel:' + brut + '" style="color:var(--text);text-decoration:none;">' + n + '</a>' +
+      '<a href="tel:' + brut + '" class="btn btn-secondary" style="font-size:0.78rem;padding:0.25rem 0.6rem;display:inline-flex;text-decoration:none;border-radius:6px;">Appeler</a>' +
       '<a href="sms:' + brut + '" class="btn btn-outline" style="font-size:0.78rem;padding:0.25rem 0.6rem;display:inline-flex;text-decoration:none;border-radius:6px;">Message</a></div>';
   };
   const principaux = decouper(tel), inter = decouper(telInterlocuteur);
   return principaux.map(n => ligne(n, '')).join('') + inter.map(n => ligne(n, 'Interlocuteur')).join('');
+}
+
+// Fusionne des numéros venant de plusieurs sources (sans doublon) : renvoie { principaux, inter } sous forme de texte
+function fusionnerTelephones(listePrincipaux, listeInter){
+  const cle = n => String(n).replace(/\D/g, '');
+  const vus = new Set(), p = [], i = [];
+  const ajoute = (cible, v) => String(v || '').split(/[\/;,\n]|\s+et\s+|\s+ou\s+/i).map(x => x.trim()).filter(x => cle(x).length >= 6)
+    .forEach(x => { if(!vus.has(cle(x))){ vus.add(cle(x)); cible.push(x); } });
+  listePrincipaux.forEach(v => ajoute(p, v));
+  listeInter.forEach(v => ajoute(i, v));
+  return { principaux: p.join(' / '), inter: i.join(' / ') };
 }
 
 function updateDevisButtons(r){
@@ -8723,7 +8734,17 @@ function renderDetailContent(r, container){
 
     html += '</div>';
   }
-  html += dRow('Téléphone', (r.tel || r['tel-interlocuteur']) ? blocTelephones(r.tel, r['tel-interlocuteur']) : '');
+  html += dRow('Téléphone', '<span id="cr-tel-cell">' + ((r.tel || r['tel-interlocuteur']) ? blocTelephones(r.tel, r['tel-interlocuteur']) : '—') + '</span>');
+  // Complète avec les numéros de la fiche client et du rendez-vous d'origine (l'interlocuteur n'est pas toujours recopié sur le CR)
+  setTimeout(async () => {
+    const cell = document.getElementById('cr-tel-cell');
+    if(!cell) return;
+    try{ if(r.client_id && !allClients.length) await loadClients(); }catch(e){ console.error(e); }
+    const cl = r.client_id ? allClients.find(x => x.app_id === r.client_id) : null;
+    const rdv = r.rdv_app_id ? (agendaRdvs || []).find(x => x.app_id === r.rdv_app_id) : null;
+    const f = fusionnerTelephones([r.tel, cl && cl.tel, rdv && rdv.tel], [r['tel-interlocuteur'], cl && cl.tel_interlocuteur, rdv && rdv.tel_interlocuteur]);
+    if(f.principaux || f.inter){ const el = document.getElementById('cr-tel-cell'); if(el) el.innerHTML = blocTelephones(f.principaux, f.inter); }
+  }, 0);
   html += `<div class="detail-row"><span class="dlabel">Email</span><span class="dvalue" id="detail-email-value">${escapeHtml(r.email)}</span></div>`;
   html += dRow('Technicien', escapeHtml(r.technicien));
   html += '</div>';
