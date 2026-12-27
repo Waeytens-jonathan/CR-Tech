@@ -7520,9 +7520,7 @@ document.getElementById('fullscreen-sig').addEventListener('click', async () => 
   sigOverlay.style.display = 'flex';
   // Tentative de passage en plein écran + verrouillage paysage (selon support navigateur)
   try{
-    if(sigOverlay.requestFullscreen){
-      await sigOverlay.requestFullscreen();
-    }
+    // Plein écran navigateur retiré : il affichait le message « faites glisser pour quitter le plein écran »
     if(screen.orientation && screen.orientation.lock){
       await screen.orientation.lock('landscape');
     }
