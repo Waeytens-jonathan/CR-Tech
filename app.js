@@ -13338,6 +13338,12 @@ function v2RelanceDevis(){
   m.style.display = 'flex';
 }
 
+// Coordonnées : affichées uniquement dans Paramètres
+(function(){
+  const f = document.querySelector('.footer-note'), v = document.getElementById('view-parametres');
+  if(f && v) v.appendChild(f);
+})();
+
 // ==================== THÈME CLAIR / SOMBRE ====================
 (function(){
   const b = document.getElementById('theme-toggle');
