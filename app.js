@@ -13153,7 +13153,7 @@ document.getElementById('tab-journee').addEventListener('click', () => { showVie
     list:['Dossiers-clients','Historique, factures, devis et SAV'], depot:['Dépôts',"Appareils laissés à l'atelier"],
     stock:['Stock','Embarqué, commandé et atelier'], clients:['Clients','Coordonnées et historique'],
     stats:['Statistiques','Activité facturée'], codes:['Codes défauts','Recherche par marque et code'],
-    parametres:['Paramètres','Agenda, tarifs, thème'], plus:['Plus','Tous les outils']
+    parametres:['Paramètres','Agenda, tarifs, thème'], form:['Compte-rendu','Étapes de l\'intervention'], detail:['Dossier','Détail, factures et documents'], plus:['Plus','Tous les outils']
   };
   function maj(){
     const act = document.querySelector('.view.active');
@@ -13161,8 +13161,10 @@ document.getElementById('tab-journee').addEventListener('click', () => { showVie
     const v = act.id.replace('view-','');
     let k = v;
     if(v.indexOf('agenda-') === 0) k = 'agenda';
-    else if(v === 'nouveau-dossier' || v === 'dossier' || v.indexOf('detail') === 0) k = 'list';
+    else if(v === 'nouveau-dossier' || v === 'dossier') k = 'list';
     else if(v.indexOf('depot-') === 0) k = 'depot';
+    else if(v.indexOf('stock-') === 0) k = 'stock';
+    else if(v.indexOf('client-') === 0) k = 'clients';
     if(!info[k]) return;
     const t = document.getElementById('v2-head-title');
     if(t && t.textContent !== info[k][0]) t.textContent = info[k][0];
