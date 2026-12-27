@@ -667,7 +667,7 @@ function renderMemoWidget(iso){
             ${m.horaire ? `<div style="font-size:0.75rem;color:var(--orange);margin-top:0.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🕐 ${escapeHtml(m.horaire)} heures</div>` : ''}
           </div>
           <span class="memo-delete-btn" data-memo-id="${escapeHtml(m.app_id)}" style="flex:0 0 auto;cursor:pointer;padding:0.2rem;display:flex;align-items:center;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e0584f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v8"></path><path d="M14 11v8"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e0584f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v11"></path><path d="M14 11v11"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
           </span>
         </div>`;
       });
@@ -2540,7 +2540,9 @@ async function depotColonnesLegeres(){
 async function ensureDepotComplet(d){
   if(!d || d._complet) return d;
   try{
-    const { data, error } = await sb.from(DEPOT_TABLE).select(DEPOT_COLONNES_LOURDES.join(',')).eq('app_id', d.app_id).single();
+    // Ne demande que les colonnes lourdes qui existent vraiment (signature_depot absente tant que le SQL n'est pas lancé)
+    const existantes = Array.isArray(window._depotColsAll) ? DEPOT_COLONNES_LOURDES.filter(c => window._depotColsAll.indexOf(c) !== -1) : DEPOT_COLONNES_LOURDES.filter(c => c !== 'signature_depot');
+    const { data, error } = await sb.from(DEPOT_TABLE).select(existantes.join(',')).eq('app_id', d.app_id).single();
     if(error) throw error;
     Object.assign(d, data);
     d._complet = true;
@@ -3016,6 +3018,10 @@ function generateFicheIdentificationPdf(depot){
   y += 4;
   doc.setDrawColor(180,180,180); doc.setLineWidth(0.5);
   doc.rect(margin, y, W-margin*2, 32);
+  // Signature du client au dépôt (si elle a été enregistrée)
+  if(depot.signature_depot){
+    try{ doc.addImage(depot.signature_depot, 'PNG', margin + 4, y + 2, 70, 28); }catch(e){ console.error('Signature dépôt non ajoutée au PDF', e); }
+  }
 
   // Pied de page
   doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(150,150,150);
@@ -13121,7 +13127,7 @@ async function renderJournee(){
       <span class="hj-tile-l">${label}<br><span class="hj-tile-a">${action}</span></span></button>`;
   html += `<div class="hj-h">À faire</div>
     <div class="hj-grid">
-      ${tuile(nbDevis, 'Devis sans réponse', 'Voir les devis', 'list', '#1a73c8')}
+      ${tuile(nbDevis, 'Devis sans réponse', 'Relancer', 'relance-devis', '#1a73c8')}
       ${tuile(nbImpayes, 'Factures impayées (&gt; 15 j)', 'Voir les dossiers', 'list', '#b3261e')}
       ${tuile(nbPieces, 'Pièces arrivées', 'Planifier la pose', 'list', '#1e7a4c')}
       ${tuile(nbDepots, 'Appareils en dépôt', 'Voir les dépôts', 'depot', 'var(--hj-ink)')}
@@ -13130,6 +13136,7 @@ async function renderJournee(){
   root.innerHTML = html;
   root.querySelectorAll('[data-j-rdv]').forEach(el => el.addEventListener('click', () => showAgendaDetail(el.dataset.jRdv)));
   root.querySelectorAll('[data-j-go]').forEach(el => el.addEventListener('click', () => {
+    if(el.dataset.jGo === 'relance-devis'){ v2RelanceDevis(); return; }
     const t = document.querySelector('.tab-btn[data-view="' + el.dataset.jGo + '"]');
     if(t) t.click(); else showView(el.dataset.jGo);
   }));
@@ -13174,14 +13181,14 @@ document.getElementById('tab-journee').addEventListener('click', () => { showVie
   }
   new MutationObserver(maj).observe(document.body, {subtree:true, attributes:true, attributeFilter:['class']});
   // masque les titres redondants (déjà dans l'en-tête) quand ils ne contiennent aucun bouton
-  ['agenda','list','depot','stock','clients','stats','codes','parametres'].forEach(id => {
+  ['agenda','list','depot','stock','stats','codes','parametres'].forEach(id => {
     const h2 = document.querySelector('#view-' + id + ' h2');
     if(h2 && !h2.querySelector('button,select,input')) h2.classList.add('v2-hide');
   });
   maj();
   function reseau(){
     const t = document.getElementById('v2-status-t'); if(!t) return;
-    t.textContent = (navigator.onLine ? 'En ligne' : 'Hors ligne') + ' · v8';
+    t.textContent = (navigator.onLine ? 'En ligne' : 'Hors ligne') + ' · v11';
     document.getElementById('v2-status').classList.toggle('off', !navigator.onLine);
   }
   window.addEventListener('online', reseau); window.addEventListener('offline', reseau); reseau();
@@ -13236,7 +13243,7 @@ document.getElementById('tab-journee').addEventListener('click', () => { showVie
   const s = document.createElement('aside'); s.id = 'v2-side';
   s.innerHTML = '<div class="lg">CR-TECH</div><button class="nw" id="v2-side-new">+ Nouveau compte-rendu</button>' +
     items.map(i => '<button class="it" data-k="' + i[0] + '">' + i[1] + '</button>').join('') +
-    '<div class="sp"></div><div class="st"><i></i>En ligne · v8</div><button class="lo" id="v2-side-out">Déconnexion</button>';
+    '<div class="sp"></div><div class="st"><i></i>En ligne · v11</div><button class="lo" id="v2-side-out">Déconnexion</button>';
   document.body.appendChild(s);
   s.querySelectorAll('.it').forEach(b => b.addEventListener('click', () => {
     const t = document.querySelector('.tab-btn[data-view="' + b.dataset.k + '"]');
@@ -13286,6 +13293,41 @@ document.getElementById('tab-journee').addEventListener('click', () => { showVie
     }
   }).observe(document.body, {subtree:true, attributes:true, attributeFilter:['class']});
 })();
+
+// ==================== RELANCE DES DEVIS SANS RÉPONSE (message prêt à envoyer) ====================
+function v2RelanceDevis(){
+  const enAttente = (typeof devisLight !== 'undefined' ? devisLight : []).filter(d => d.statut_client === 'en_attente');
+  let m = document.getElementById('v2-relance-modal');
+  if(!m){
+    m = document.createElement('div'); m.id = 'v2-relance-modal';
+    m.style.cssText = 'position:fixed;inset:0;background:rgba(13,27,42,.55);z-index:10060;display:flex;align-items:center;justify-content:center;padding:16px;';
+    m.addEventListener('click', e => { if(e.target === m || e.target.closest('[data-rel-close]')) m.style.display = 'none'; });
+    document.body.appendChild(m);
+  }
+  const rap = id => (typeof reports !== 'undefined' ? reports : []).find(r => r.app_id === id || r.id === id);
+  const items = enAttente.map(d => {
+    const r = rap(d.rapport_app_id) || {};
+    const nom = [r.prenom, r.nom].filter(Boolean).join(' ') || 'Client';
+    const tel = String(r.tel || '').replace(/\s+/g, '');
+    const msg = 'Bonjour ' + (r.prenom || r.nom || '') + ', je reviens vers vous au sujet de votre devis ' + (d.numero || '') + (r.appareil ? ' pour votre ' + r.appareil : '') + '. Souhaitez-vous que je planifie la réparation ? Technik-Home - 07 59 70 54 97';
+    const dt = d.date_emission ? new Date(d.date_emission).toLocaleDateString('fr-FR') : '';
+    const lien = (txt, href) => href ? '<a href="' + href + '" style="flex:1;text-align:center;text-decoration:none;background:#0d1b2a;color:#fff;border-radius:10px;padding:10px;font-weight:700;font-size:13px;">' + txt + '</a>' : '';
+    return '<div style="background:#f4f6f9;border-radius:14px;padding:12px 14px;margin-bottom:10px;">' +
+      '<div style="font-weight:700;">' + escapeHtml(nom) + ' <span style="font-weight:400;color:#4a5868;">· ' + escapeHtml(d.numero || '') + (dt ? ' · émis le ' + dt : '') + '</span></div>' +
+      '<div style="font-size:13px;color:#4a5868;margin:2px 0 8px;">' + escapeHtml(r.appareil || '') + '</div>' +
+      '<div style="display:flex;gap:8px;">' +
+      lien('💬 SMS', tel ? 'sms:' + tel + '?&body=' + encodeURIComponent(msg) : '') +
+      lien('✉️ E-mail', r.email ? 'mailto:' + r.email + '?subject=' + encodeURIComponent('Votre devis ' + (d.numero || '')) + '&body=' + encodeURIComponent(msg) : '') +
+      lien('📞 Appeler', tel ? 'tel:' + tel : '') +
+      '</div></div>';
+  }).join('');
+  m.innerHTML = '<div style="background:#fff;color:#0d1b2a;border-radius:20px;padding:20px;max-width:520px;width:100%;max-height:90vh;overflow:auto;">' +
+    '<div style="font-size:19px;font-weight:700;margin-bottom:4px;">Devis sans réponse</div>' +
+    '<div style="font-size:13px;color:#4a5868;margin-bottom:14px;">Le message est prérempli : tu valides l\'envoi toi-même dans ton application SMS ou e-mail.</div>' +
+    (items || '<div style="padding:16px;text-align:center;color:#4a5868;">Aucun devis en attente de réponse.</div>') +
+    '<button data-rel-close style="width:100%;margin-top:6px;background:#fff;border:1px solid #c9d2dc;border-radius:12px;padding:12px;font-weight:700;font-family:inherit;cursor:pointer;">Fermer</button></div>';
+  m.style.display = 'flex';
+}
 
 // ==================== THÈME CLAIR / SOMBRE ====================
 (function(){
