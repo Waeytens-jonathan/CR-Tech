@@ -8294,6 +8294,12 @@ function renderList(){
     impayesContainer.style.display = 'none';
     container.appendChild(impayesContainer);
     dossiersImpayes.forEach(d => impayesContainer.appendChild(buildDossierItem(d.rapports)));
+    if(window._ouvrirImpayes){
+      window._ouvrirImpayes = false;
+      impayesContainer.style.display = 'block';
+      const lbl = impayesTitle.querySelector('span:last-child'); if(lbl) lbl.textContent = 'Masquer ▴';
+      setTimeout(() => { try{ impayesTitle.scrollIntoView({behavior:'smooth', block:'start'}); }catch(e){} }, 80);
+    }
   }
   if(dossiersEncours.length > 0){
     container.appendChild(renderSectionTitle('🔄 En cours (' + dossiersEncours.length + ')', '#1a73c8'));
@@ -13078,7 +13084,10 @@ async function renderJournee(){
   const autres = jour.filter(r => r !== prochain);
 
   const nbDevis = (typeof devisLight !== 'undefined' ? devisLight : []).filter(d => d.statut_client === 'en_attente').length;
-  const nbImpayes = (typeof reports !== 'undefined' ? reports : []).filter(r => { try{ return estEnRetardPaiement(r); }catch(e){ return false; } }).length;
+  const nbImpayes = (function(){ try{
+    const ids = new Set();
+    (typeof reports !== 'undefined' ? reports : []).forEach(r => { if(r.statut !== 'archivé' && !r._isDraft && estEnRetardPaiement(r)) ids.add(r.dossier_id || ('solo_' + (r.app_id||r.id))); });
+    return ids.size; }catch(e){ return 0; } })();
   const nbDepots = deps.filter(d => d.statut !== 'recupere' && d.statut !== 'abandonne').length;
 
   const nom = r => escapeHtml([r.prenom, r.nom].filter(Boolean).join(' ') || '—');
@@ -13135,8 +13144,10 @@ async function renderJournee(){
   root.querySelectorAll('[data-j-rdv]').forEach(el => el.addEventListener('click', () => showAgendaDetail(el.dataset.jRdv)));
   root.querySelectorAll('[data-j-go]').forEach(el => el.addEventListener('click', () => {
     if(el.dataset.jGo === 'relance-devis'){ v2RelanceDevis(); return; }
+    if(el.dataset.jGo === 'list' && /impay/i.test(el.textContent)){ window._ouvrirImpayes = true; const sb2 = document.getElementById('search-input'); if(sb2) sb2.value = ''; }
     const t = document.querySelector('.tab-btn[data-view="' + el.dataset.jGo + '"]');
     if(t) t.click(); else showView(el.dataset.jGo);
+    if(window._ouvrirImpayes){ try{ renderList(); }catch(e){} }
   }));
 }
 document.getElementById('tab-journee').addEventListener('click', () => { showView('journee'); renderJournee(); });
