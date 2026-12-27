@@ -2518,7 +2518,7 @@ let editingDepotAppId = null;
 let depotPhotos = [];
 
 // Colonnes lourdes (photos en base64, signatures) : exclues de la liste, chargées à l'ouverture d'un dépôt
-const DEPOT_COLONNES_LOURDES = ['photos', 'signature_recuperation', 'signature_abandon'];
+const DEPOT_COLONNES_LOURDES = ['photos', 'signature_recuperation', 'signature_abandon', 'signature_depot'];
 let _depotColonnesLegeres = null;
 
 async function depotColonnesLegeres(){
@@ -2528,6 +2528,7 @@ async function depotColonnesLegeres(){
     const { data, error } = await sb.from(DEPOT_TABLE).select('*').limit(1);
     if(error) throw error;
     if(data && data.length){
+      window._depotColsAll = Object.keys(data[0]);
       const cols = Object.keys(data[0]).filter(c => !DEPOT_COLONNES_LOURDES.includes(c));
       if(cols.length) _depotColonnesLegeres = cols.join(',');
     }
@@ -4744,6 +4745,18 @@ document.getElementById('depot-edit-save-btn').addEventListener('click', async (
   const nom = document.getElementById('depot-edit-nom').value.trim();
   const prenom = document.getElementById('depot-edit-prenom').value.trim();
   if(!nom && !prenom){ showToast('Merci de renseigner au moins le nom du client', true); return; }
+  // Règle : pas de dépôt sans acompte (hors SAV), et signature du client si la colonne existe en base
+  if(!editingDepotAppId && !window._depotSavParentAppId){
+    if(!(parseFloat(document.getElementById('depot-edit-acompte').value) > 0)){
+      showToast('Acompte obligatoire pour enregistrer un dépôt', true);
+      document.getElementById('depot-edit-acompte').focus();
+      return;
+    }
+    if(window.v2DepotSigActive && window.v2DepotSigActive() && !window.v2DepotSigHasInk()){
+      showToast('Signature du client obligatoire', true);
+      return;
+    }
+  }
 
   const btn = document.getElementById('depot-edit-save-btn');
   btn.disabled = true;
@@ -4771,6 +4784,9 @@ document.getElementById('depot-edit-save-btn').addEventListener('click', async (
     row.acompte_date = (avaitAcompte && ancienDepot.acompte_date) ? ancienDepot.acompte_date : todayISO();
   } else if(avaitAcompte){
     row.acompte_montant = null; row.acompte_mode = null; row.acompte_date = null;
+  }
+  if(!editingDepotAppId && window.v2DepotSigActive && window.v2DepotSigActive() && window.v2DepotSigHasInk()){
+    row.signature_depot = window.v2DepotSigData();
   }
   if(!editingDepotAppId){
     row.app_id = 'dep_' + Date.now();
@@ -8078,6 +8094,14 @@ document.getElementById('email-btn').addEventListener('click', async () => {
   const formData = collectFormData();
   if(!['Terminée','Non_reparable'].includes(formData.statut)){
     showToast('Le dossier doit être marqué "Terminée" avant de pouvoir envoyer', true);
+    return;
+  }
+  // Signature du client obligatoire pour terminer un dossier (hors non-réparable, qui a son attestation signée)
+  if(formData.statut === 'Terminée' && !signatureData){
+    showToast('Signature du client obligatoire avant de terminer le dossier', true);
+    try{ goToStep(8); }catch(e){}
+    const sb8 = document.getElementById('fullscreen-sig');
+    if(sb8) sb8.scrollIntoView({behavior:'smooth', block:'center'});
     return;
   }
 
@@ -13155,4 +13179,176 @@ document.getElementById('tab-journee').addEventListener('click', () => { showVie
     maj();
   });
   maj();
+})();
+
+
+// ==================== HISTORIQUE CLIENT (lecture seule) ====================
+function v2NormTel(t){ return String(t || '').replace(/\D/g, ''); }
+function v2MemeClient(a, b){
+  if(a.client_id && b.client_id) return a.client_id === b.client_id;
+  const ta = v2NormTel(a.tel), tb = v2NormTel(b.tel);
+  if(ta.length >= 8 && ta === tb) return true;
+  const ea = String(a.email || '').toLowerCase();
+  if(ea && ea === String(b.email || '').toLowerCase()) return true;
+  const na = ((a.prenom || '') + ' ' + (a.nom || '')).trim().toLowerCase();
+  const nb = ((b.prenom || '') + ' ' + (b.nom || '')).trim().toLowerCase();
+  return na.length > 2 && na === nb;
+}
+function v2Historique(r, c){
+  if(!c || !r) return;
+  c.querySelectorAll('.v2-hist').forEach(e => e.remove());
+  const autres = (typeof reports !== 'undefined' ? reports : []).filter(x => x !== r && x.id !== r.id && v2MemeClient(r, x));
+  if(!autres.length) return;
+  const termines = autres.filter(x => ['Terminée','archivé'].includes(x.statut) && !x.is_sav).length;
+  const impayes = autres.filter(x => { try{ return estEnRetardPaiement(x); }catch(e){ return false; } }).length;
+  const sav = autres.filter(x => x.is_sav && !['Terminée','archivé'].includes(x.statut)).length;
+  const recents = autres.slice().sort((p, q) => String(q.date || '').localeCompare(String(p.date || ''))).slice(0, 3);
+  const stat = (n, l, col) => `<div><div style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;line-height:1;color:${col};">${n}</div><div style="font-size:0.75rem;color:var(--text-muted);">${l}</div></div>`;
+  const lignes = recents.map(x => `<div style="font-size:0.82rem;color:var(--text-muted);">${x.date ? new Date(x.date).toLocaleDateString('fr-FR') : ''} · ${escapeHtml([x.appareil, x.marque].filter(Boolean).join(' '))} · ${escapeHtml(STATUT_LABELS[x.statut] || x.statut || '')}</div>`).join('');
+  const html = `<div class="v2-hist" style="background:rgba(26,115,200,0.07);border:1px solid rgba(26,115,200,0.3);border-radius:12px;padding:0.9rem 1rem;margin:0.8rem 0;">
+    <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:0.5rem;">HISTORIQUE DU CLIENT</div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.6rem;margin-bottom:0.6rem;">${stat(termines, 'appareils réparés', 'var(--text-light)')}${stat(impayes, 'impayé' + (impayes > 1 ? 's' : ''), impayes ? 'var(--red)' : 'var(--green)')}${stat(sav, 'SAV en cours', sav ? '#8a5600' : 'var(--text-light)')}</div>
+    ${lignes}</div>`;
+  c.insertAdjacentHTML('afterbegin', html);
+}
+(function(){
+  const _rdc = renderDetailContent;
+  renderDetailContent = function(r, container){
+    const res = _rdc.apply(this, arguments);
+    try{ v2Historique(r, container || document.getElementById('detail-content')); }catch(e){ console.error('Historique client :', e); }
+    return res;
+  };
+})();
+
+// ==================== PHRASES RAPIDES POUR LE RAPPORT ====================
+(function(){
+  const ta = document.getElementById('f-travaux');
+  if(!ta) return;
+  const phrases = ['Remplacement de la pompe de vidange','Nettoyage du filtre','Remplacement de la résistance','Remplacement des charbons du moteur','Remplacement du roulement','Remplacement du joint de hublot','Réparation de la carte électronique','Détartrage','Test de fonctionnement OK','Pièce à commander'];
+  const box = document.createElement('div');
+  box.style.cssText = 'display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.4rem;';
+  phrases.forEach(p => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'pill'; b.textContent = p;
+    b.style.cssText = 'font-size:0.78rem;padding:0.35rem 0.8rem;';
+    b.addEventListener('click', () => {
+      const v = ta.value.trim();
+      ta.value = v ? (/[.!?]$/.test(v) ? v + ' ' : v + '. ') + p : p;
+      ta.dispatchEvent(new Event('input', {bubbles:true}));
+      ta.focus();
+    });
+    box.appendChild(b);
+  });
+  ta.insertAdjacentElement('afterend', box);
+})();
+
+// ==================== SIGNATURE AU DÉPÔT (si la colonne signature_depot existe) ====================
+(function(){
+  const cv = document.getElementById('depot-sig-canvas');
+  const wrap = document.getElementById('depot-sig-wrap');
+  if(!cv || !wrap) return;
+  let ink = false, ctx = null;
+  function prep(){
+    const r = cv.getBoundingClientRect();
+    cv.width = Math.max(300, r.width) * (window.devicePixelRatio || 1);
+    cv.height = 140 * (window.devicePixelRatio || 1);
+    ctx = cv.getContext('2d');
+    ctx.scale(window.devicePixelRatio || 1, window.devicePixelRatio || 1);
+    ctx.strokeStyle = '#1a1a2e'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ink = false;
+  }
+  attachDrawing(cv, () => ctx, () => { ink = true; });
+  document.getElementById('depot-sig-clear').addEventListener('click', prep);
+  window.v2DepotSigActive = () => wrap.style.display !== 'none';
+  window.v2DepotSigHasInk = () => ink;
+  window.v2DepotSigData = () => cv.toDataURL('image/png');
+  // Affichage : seulement pour un nouveau dépôt et si la colonne existe en base
+  const view = document.getElementById('view-depot-edit');
+  new MutationObserver(() => {
+    if(!view.classList.contains('active')) return;
+    const nouveau = !editingDepotAppId;
+    const colOk = Array.isArray(window._depotColsAll) && window._depotColsAll.indexOf('signature_depot') !== -1;
+    const veut = nouveau && colOk && !window._depotSavParentAppId;
+    if(veut && wrap.style.display === 'none'){ wrap.style.display = ''; setTimeout(prep, 50); }
+    if(!veut) wrap.style.display = 'none';
+  }).observe(view, {attributes:true, attributeFilter:['class']});
+})();
+
+// ==================== POSE DE PIÈCE EN ÉTAPES (mêmes champs et mêmes boutons qu'avant) ====================
+(function(){
+  try{
+    const modal = document.getElementById('pose-piece-modal');
+    if(!modal) return;
+    const inner = modal.firstElementChild;
+    const kids = Array.from(inner.children);
+    const iStock = kids.findIndex(k => k.tagName === 'LABEL' && /stock/i.test(k.textContent));
+    const iPhoto = kids.findIndex(k => k.tagName === 'LABEL' && /Photo\(s\)/.test(k.textContent));
+    const iHr = kids.findIndex(k => k.tagName === 'HR');
+    const iAct = kids.length - 1;
+    if(iStock < 0 || iPhoto < 0 || iHr < 0 || !(iStock < iPhoto && iPhoto < iHr && iHr < iAct)) return; // sécurité : on garde l'ancienne modale
+    const mk = (from, to) => { const d = document.createElement('div'); d.className = 'pp-step'; inner.insertBefore(d, kids[from]); for(let i = from; i <= to; i++) d.appendChild(kids[i]); return d; };
+    const s1 = mk(iStock, iPhoto - 1), s2 = mk(iPhoto, iHr), s3 = mk(iHr + 1, iAct - 1);
+    const s4 = document.createElement('div'); s4.className = 'pp-step';
+    s4.innerHTML = `<div style="font-weight:700;margin-bottom:0.5rem;">Signature du client</div>
+      <div id="pp-sig-status" style="font-size:0.9rem;margin-bottom:0.8rem;"></div>
+      <button type="button" class="btn btn-secondary" id="pp-sig-btn" style="width:100%;min-height:48px;">✍️ Faire signer le client</button>
+      <div style="font-size:0.78rem;color:var(--text-muted);margin-top:0.8rem;line-height:1.4;">Obligatoire pour terminer le dossier. La signature est enregistrée dans le dossier avant la validation.</div>`;
+    const actions = kids[iAct];
+    inner.insertBefore(s4, actions);
+    const steps = [s1, s2, s3, s4];
+    const titres = ['1 · Pièce', '2 · Photos', '3 · Paiement', '4 · Signature'];
+    const bar = document.createElement('div');
+    bar.style.cssText = 'display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:0.72rem;margin-bottom:1rem;';
+    inner.insertBefore(bar, s1);
+    const cancel = document.getElementById('pose-piece-cancel-btn');
+    const save = document.getElementById('pose-piece-save-btn');
+    const prev = document.createElement('button'); prev.type = 'button'; prev.className = 'btn btn-outline'; prev.textContent = 'Précédent';
+    const next = document.createElement('button'); next.type = 'button'; next.className = 'btn btn-primary'; next.textContent = 'Suivant';
+    actions.insertBefore(prev, save); actions.insertBefore(next, save);
+    actions.style.flexWrap = 'wrap'; actions.style.justifyContent = 'stretch';
+    [cancel, prev, next, save].forEach(b => { if(b){ b.style.flex = '1 1 auto'; b.style.padding = '0.7rem 0.8rem'; b.style.minWidth = '0'; } });
+    let cur = 1;
+    function sigOk(){ return !!(typeof currentDetailReport !== 'undefined' && currentDetailReport && currentDetailReport.signature); }
+    function refresh(){
+      const statut = (document.getElementById('pose-piece-statut') || {}).value;
+      const need = statut === 'Terminée';
+      const st = document.getElementById('pp-sig-status');
+      if(st) st.innerHTML = sigOk() ? '<span style="color:var(--green);font-weight:700;">✓ Signature enregistrée</span>' : (need ? '<span style="color:var(--red);font-weight:700;">Signature manquante : obligatoire pour terminer</span>' : '<span style="color:var(--text-muted);">Non obligatoire tant que le dossier n\'est pas terminé</span>');
+      const btn = document.getElementById('pp-sig-btn'); if(btn) btn.textContent = sigOk() ? '✍️ Refaire signer le client' : '✍️ Faire signer le client';
+      save.disabled = (cur === 4) && need && !sigOk();
+      save.style.opacity = save.disabled ? '0.45' : '';
+    }
+    function go(n){
+      cur = Math.max(1, Math.min(4, n));
+      steps.forEach((s, i) => s.style.display = (i + 1 === cur) ? 'block' : 'none');
+      bar.innerHTML = titres.map((t, i) => `<div><div style="height:5px;border-radius:4px;background:${i + 1 <= cur ? 'var(--orange)' : 'rgba(128,140,155,0.35)'};"></div><div style="margin-top:5px;${i + 1 === cur ? 'font-weight:700;' : 'color:var(--text-muted);'}">${t}</div></div>`).join('');
+      prev.style.display = cur > 1 ? '' : 'none';
+      next.style.display = cur < 4 ? '' : 'none';
+      save.style.display = cur === 4 ? '' : 'none';
+      refresh();
+      inner.scrollTop = 0;
+    }
+    prev.addEventListener('click', () => go(cur - 1));
+    next.addEventListener('click', () => {
+      if(cur === 1){
+        const ok = (posePieceRows || []).some(r => (r.nom || '').trim());
+        if(!ok){ showToast('Merci de renseigner au moins une pièce', true); return; }
+      }
+      go(cur + 1);
+    });
+    document.getElementById('pp-sig-btn').addEventListener('click', () => {
+      if(!currentDetailReport) return;
+      window._quickSignReportId = currentDetailReport.id;
+      document.getElementById('fullscreen-sig').click();
+    });
+    const sel = document.getElementById('pose-piece-statut'); if(sel) sel.addEventListener('change', refresh);
+    setInterval(() => { if(modal.style.display === 'flex' && cur === 4) refresh(); }, 800);
+    let ouvert = false;
+    new MutationObserver(() => {
+      const o = modal.style.display === 'flex';
+      if(o && !ouvert) go(1);
+      ouvert = o;
+    }).observe(modal, {attributes:true, attributeFilter:['style']});
+    go(1);
+  }catch(e){ console.error('Assistant pose de pièce non activé :', e); }
 })();
