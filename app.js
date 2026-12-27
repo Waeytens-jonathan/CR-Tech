@@ -13229,6 +13229,35 @@ document.getElementById('tab-journee').addEventListener('click', () => { showVie
 })();
 
 
+// ==================== MENU LATÉRAL (ordinateur) ====================
+(function(){
+  if(document.getElementById('v2-side')) return;
+  const items = [['journee','Ma journée'],['agenda','Agenda'],['list','Dossiers-clients'],['depot','Dépôts'],['stock','Stock'],['clients','Clients'],['stats','Statistiques'],['codes','Codes défauts'],['parametres','Paramètres']];
+  const s = document.createElement('aside'); s.id = 'v2-side';
+  s.innerHTML = '<div class="lg">CR-TECH</div><button class="nw" id="v2-side-new">+ Nouveau compte-rendu</button>' +
+    items.map(i => '<button class="it" data-k="' + i[0] + '">' + i[1] + '</button>').join('') +
+    '<div class="sp"></div><div class="st"><i></i>En ligne · enregistré</div><button class="lo" id="v2-side-out">Déconnexion</button>';
+  document.body.appendChild(s);
+  s.querySelectorAll('.it').forEach(b => b.addEventListener('click', () => {
+    const t = document.querySelector('.tab-btn[data-view="' + b.dataset.k + '"]');
+    if(t) t.click(); else showView(b.dataset.k);
+  }));
+  document.getElementById('v2-side-new').addEventListener('click', () => { const t = document.getElementById('tab-new'); if(t) t.click(); });
+  document.getElementById('v2-side-out').addEventListener('click', () => document.getElementById('logout-btn').click());
+  function sync(){
+    const act = document.querySelector('.view.active'); if(!act) return;
+    let v = act.id.replace('view-','');
+    if(v.indexOf('agenda-') === 0) v = 'agenda';
+    else if(v === 'nouveau-dossier' || v === 'dossier' || v === 'detail' || v === 'form') v = 'list';
+    else if(v.indexOf('depot-') === 0) v = 'depot';
+    else if(v.indexOf('stock-') === 0) v = 'stock';
+    else if(v.indexOf('client-') === 0) v = 'clients';
+    s.querySelectorAll('.it').forEach(b => b.classList.toggle('on', b.dataset.k === v));
+  }
+  new MutationObserver(sync).observe(document.body, {subtree:true, attributes:true, attributeFilter:['class']});
+  sync();
+})();
+
 // ==================== THÈME CLAIR / SOMBRE ====================
 (function(){
   const b = document.getElementById('theme-toggle');
