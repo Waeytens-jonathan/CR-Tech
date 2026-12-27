@@ -17,6 +17,17 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
 <link rel="stylesheet" href="styles.css">
+<style>
+#v2-nav{display:none}
+@media (max-width:760px){
+  #v2-nav{display:grid;position:fixed;left:0;right:0;bottom:0;z-index:9000;height:64px;grid-template-columns:repeat(5,minmax(0,1fr));background:#0d1b2a;border-top:1px solid #2a3f56}
+  #v2-nav button{background:none;border:none;color:#9fb0c3;font-size:0.72rem;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px}
+  #v2-nav button .ic{font-size:1.25rem;line-height:1}
+  #v2-nav button.on{color:#f5a623;font-weight:700;box-shadow:inset 0 3px 0 #f5a623}
+  body{padding-bottom:76px}
+  .tabs,#tab-parametres{display:none !important}
+}
+</style>
 </head>
 <body>
 
@@ -71,7 +82,10 @@
 
   <div class="tabs" style="justify-content:space-between;">
     <div class="tile-grid" style="flex:1;">
-      <button class="tab-btn tab-tile active" data-tile="agenda" data-view="agenda" id="tab-agenda" style="position:relative;">
+      <button class="tab-btn tab-tile active" data-tile="journee" data-view="journee" id="tab-journee">
+        <span class="tile-icon">☀️</span><span>Ma journée</span>
+      </button>
+      <button class="tab-btn tab-tile" data-tile="agenda" data-view="agenda" id="tab-agenda" style="position:relative;">
         <span class="tile-icon">📅</span><span>Agenda</span>
         <span id="agenda-badge-nouveaux" style="display:none;position:absolute;top:4px;right:8px;background:var(--red,#e0584f);color:#fff;font-size:0.68rem;font-weight:700;min-width:18px;height:18px;border-radius:50%;align-items:center;justify-content:center;padding:0 3px;"></span>
       </button>
@@ -97,6 +111,25 @@
   </div>
 
   <button class="tab-btn" data-view="parametres" id="tab-parametres" style="margin-bottom:1.5rem;">⚙️ Paramètres</button>
+
+  <!-- ===================== V2 : MA JOURNÉE ===================== -->
+  <div class="view active" id="view-journee">
+    <div class="card" id="journee-root"><div class="empty">Chargement…</div></div>
+  </div>
+
+  <!-- ===================== V2 : PLUS ===================== -->
+  <div class="view" id="view-plus">
+    <div class="card">
+      <h2 style="margin:0 0 0.8rem;">☰ Plus</h2>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.7rem;">
+        <button class="btn btn-outline" data-plus="stock" style="text-align:left;padding:1rem;">📦 Stock</button>
+        <button class="btn btn-outline" data-plus="clients" style="text-align:left;padding:1rem;">👤 Clients</button>
+        <button class="btn btn-outline" data-plus="stats" style="text-align:left;padding:1rem;">📊 Statistiques</button>
+        <button class="btn btn-outline" data-plus="codes" style="text-align:left;padding:1rem;">🔍 Codes défauts</button>
+        <button class="btn btn-outline" data-plus="parametres" style="text-align:left;padding:1rem;grid-column:1 / -1;">⚙️ Paramètres</button>
+      </div>
+    </div>
+  </div>
 
   <!-- ===================== VUE LISTE ===================== -->
   <div class="view" id="view-list">
@@ -194,7 +227,7 @@
   </div>
 
   <!-- ===================== VUE AGENDA (RDV) ===================== -->
-  <div class="view active" id="view-agenda">
+  <div class="view" id="view-agenda">
     <div class="card" style="padding:0.8rem;">
       <!-- Header -->
       <div style="display:flex;flex-direction:column;margin-bottom:0.8rem;gap:0.5rem;">
@@ -1978,6 +2011,13 @@
   </div>
 </div>
 
+<nav id="v2-nav" aria-label="Navigation principale">
+  <button data-nav="journee"><span class="ic">☀️</span>Journée</button>
+  <button data-nav="agenda"><span class="ic">📅</span>Agenda</button>
+  <button data-nav="list"><span class="ic">📁</span>Dossiers</button>
+  <button data-nav="depot"><span class="ic">📥</span>Dépôts</button>
+  <button data-nav="plus"><span class="ic">☰</span>Plus</button>
+</nav>
 <script src="app.js"></script>
 
 <!-- ===================== MODALE SMS ARRIVÉE ===================== -->
