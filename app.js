@@ -13181,7 +13181,7 @@ document.getElementById('tab-journee').addEventListener('click', () => { showVie
   maj();
   function reseau(){
     const t = document.getElementById('v2-status-t'); if(!t) return;
-    t.textContent = navigator.onLine ? 'En ligne' : 'Hors ligne';
+    t.textContent = (navigator.onLine ? 'En ligne' : 'Hors ligne') + ' · v3';
     document.getElementById('v2-status').classList.toggle('off', !navigator.onLine);
   }
   window.addEventListener('online', reseau); window.addEventListener('offline', reseau); reseau();
@@ -13236,7 +13236,7 @@ document.getElementById('tab-journee').addEventListener('click', () => { showVie
   const s = document.createElement('aside'); s.id = 'v2-side';
   s.innerHTML = '<div class="lg">CR-TECH</div><button class="nw" id="v2-side-new">+ Nouveau compte-rendu</button>' +
     items.map(i => '<button class="it" data-k="' + i[0] + '">' + i[1] + '</button>').join('') +
-    '<div class="sp"></div><div class="st"><i></i>En ligne · enregistré</div><button class="lo" id="v2-side-out">Déconnexion</button>';
+    '<div class="sp"></div><div class="st"><i></i>En ligne · v3 (lot 2)</div><button class="lo" id="v2-side-out">Déconnexion</button>';
   document.body.appendChild(s);
   s.querySelectorAll('.it').forEach(b => b.addEventListener('click', () => {
     const t = document.querySelector('.tab-btn[data-view="' + b.dataset.k + '"]');
