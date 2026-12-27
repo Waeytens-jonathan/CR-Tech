@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-<link rel="stylesheet" href="styles.css?v=20261227e">
+<link rel="stylesheet" href="styles.css?v=20261227g">
 <style>
 #v2-nav{display:none}
 @media (max-width:760px){
@@ -72,6 +72,7 @@ html.da2 .settings-section{background:#fff;border-radius:14px}
   html.da2 #v2-side .st i{width:8px;height:8px;border-radius:50%;background:#4cd08b}
   html.da2 #v2-side .lo{background:none;border:0;color:#9fb0c3;text-align:left;font-family:inherit;font-size:13px;padding:8px 6px;cursor:pointer}
   html.da2 header{background:transparent;box-shadow:none;border-radius:0;color:#0d1b2a;padding:24px 32px 0 !important;display:block}
+  html.da2 header{position:static !important}
   html.da2 header > div:nth-child(1),html.da2 #v2-status{display:none !important}
   html.da2 #v2-head-extra{margin-top:0}
   html.da2 #v2-head-title{color:#0d1b2a !important;font-size:28px}
@@ -87,6 +88,11 @@ html.da2 .settings-section{background:#fff;border-radius:14px}
   html.da2 body.v2-split .v2-left .list-item{cursor:pointer}
   html.da2 .hj-h{align-self:start}
   html.da2 .hj-grid{grid-row:1 / span 3;margin-top:0}
+  html.da2 #view-depot-edit,html.da2 #view-agenda-new,html.da2 #view-client-form,html.da2 #view-nouveau-dossier{max-width:980px}
+  html.da2 #view-depot-edit>.card,html.da2 #view-agenda-new>.card,html.da2 #view-client-form>.card{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;align-items:start}
+  html.da2 #view-depot-edit>.card>*,html.da2 #view-agenda-new>.card>*,html.da2 #view-client-form>.card>*{grid-column:1 / -1}
+  html.da2 #view-depot-edit>.card>.field,html.da2 #view-agenda-new>.card>.field,html.da2 #view-client-form>.card>.field{grid-column:auto}
+  html.da2 #view-depot-edit>.card>.field:has(textarea),html.da2 #view-depot-edit>.card>.field:has([id*="search"]),html.da2 #view-agenda-new>.card>.field:has(textarea),html.da2 #view-agenda-new>.card>.field:has([id*="search"]),html.da2 #view-agenda-new>.card>.field:has([type="checkbox"]),html.da2 #view-client-form>.card>.field:has(textarea){grid-column:1 / -1}
   html.da2 .container{max-width:1180px;padding:1rem 2rem 2.5rem}
   html.da2 .toast,html.da2 [id^="toast"]{bottom:1.5rem}
   html.da2 #view-list .list-item,html.da2 #view-depot .list-item{max-width:none}
@@ -2142,7 +2148,7 @@ html.da2 #v2-nav button .ic{font-size:1.25rem;line-height:1}
   <button data-nav="depot"><span class="ic">📥</span>Dépôts</button>
   <button data-nav="plus"><span class="ic">☰</span>Plus</button>
 </nav>
-<script src="app.js?v=20261227e"></script>
+<script src="app.js?v=20261227g"></script>
 
 <!-- ===================== MODALE SMS ARRIVÉE ===================== -->
 <div id="sms-arrival-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;">

@@ -667,7 +667,7 @@ function renderMemoWidget(iso){
             ${m.horaire ? `<div style="font-size:0.75rem;color:var(--orange);margin-top:0.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🕐 ${escapeHtml(m.horaire)} heures</div>` : ''}
           </div>
           <span class="memo-delete-btn" data-memo-id="${escapeHtml(m.app_id)}" style="flex:0 0 auto;cursor:pointer;padding:0.2rem;display:flex;align-items:center;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e0584f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e0584f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v8"></path><path d="M14 11v8"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
           </span>
         </div>`;
       });
@@ -6133,7 +6133,7 @@ document.getElementById('newrdv-save-btn').addEventListener('click', async () =>
   const dow = new Date(date + 'T00:00:00').getDay();
   if(dow === 0){
     // Dimanche : autorisé en saisie manuelle (tests / dépannage exceptionnel), avec confirmation
-    if(!confirm('⚠️ Ce rendez-vous tombe un dimanche (jour normalement non travaillé). Le créer quand même ?')) return;
+    if(!confirm('⚠️ Ce rendez-vous tombe un dimanche (jour normalement non travaillé). Le créer quand même ?\n(Si l\'enregistrement échoue, exécute test-dimanche-ACTIVER.sql dans Supabase.)')) return;
   }
 
   // Vérifier si le jour est bloqué (vacances / formation)
@@ -13181,7 +13181,7 @@ document.getElementById('tab-journee').addEventListener('click', () => { showVie
   maj();
   function reseau(){
     const t = document.getElementById('v2-status-t'); if(!t) return;
-    t.textContent = (navigator.onLine ? 'En ligne' : 'Hors ligne') + ' · v6';
+    t.textContent = (navigator.onLine ? 'En ligne' : 'Hors ligne') + ' · v8';
     document.getElementById('v2-status').classList.toggle('off', !navigator.onLine);
   }
   window.addEventListener('online', reseau); window.addEventListener('offline', reseau); reseau();
@@ -13236,7 +13236,7 @@ document.getElementById('tab-journee').addEventListener('click', () => { showVie
   const s = document.createElement('aside'); s.id = 'v2-side';
   s.innerHTML = '<div class="lg">CR-TECH</div><button class="nw" id="v2-side-new">+ Nouveau compte-rendu</button>' +
     items.map(i => '<button class="it" data-k="' + i[0] + '">' + i[1] + '</button>').join('') +
-    '<div class="sp"></div><div class="st"><i></i>En ligne · v6</div><button class="lo" id="v2-side-out">Déconnexion</button>';
+    '<div class="sp"></div><div class="st"><i></i>En ligne · v8</div><button class="lo" id="v2-side-out">Déconnexion</button>';
   document.body.appendChild(s);
   s.querySelectorAll('.it').forEach(b => b.addEventListener('click', () => {
     const t = document.querySelector('.tab-btn[data-view="' + b.dataset.k + '"]');
