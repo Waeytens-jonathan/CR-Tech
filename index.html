@@ -28,6 +28,7 @@
   .tabs,#tab-parametres{display:none !important}
 }
 </style>
+<script>try{if(localStorage.getItem('crtech_theme')!=='sombre'){document.documentElement.classList.add('da2');}}catch(e){}</script>
 </head>
 <body>
 
@@ -126,6 +127,7 @@
         <button class="btn btn-outline" data-plus="clients" style="text-align:left;padding:1rem;">👤 Clients</button>
         <button class="btn btn-outline" data-plus="stats" style="text-align:left;padding:1rem;">📊 Statistiques</button>
         <button class="btn btn-outline" data-plus="codes" style="text-align:left;padding:1rem;">🔍 Codes défauts</button>
+                <button class="btn btn-outline" id="theme-toggle" style="text-align:left;padding:1rem;grid-column:1 / -1;">🎨 Thème : clair (cliquer pour passer au sombre)</button>
         <button class="btn btn-outline" data-plus="parametres" style="text-align:left;padding:1rem;grid-column:1 / -1;">⚙️ Paramètres</button>
       </div>
     </div>

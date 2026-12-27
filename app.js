@@ -13074,9 +13074,9 @@ async function renderJournee(){
       <div style="font-size:1.15rem;font-weight:700;margin-top:0.5rem;">${escapeHtml([prochain.appareil, prochain.marque, prochain.modele].filter(Boolean).join(' ') || 'Appareil')}</div>
       <div style="font-size:0.9rem;color:var(--text-muted);margin-top:0.15rem;">${nom(prochain)}${prochain.panne ? ' · ' + escapeHtml(prochain.panne) : ''}${prochain.is_sav ? ' · SAV' : ''}</div>
       <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.5rem;margin-top:0.8rem;">
-        ${tel ? `<a class="btn btn-outline" href="tel:${escapeHtml(tel)}" style="text-align:center;text-decoration:none;min-height:48px;display:flex;align-items:center;justify-content:center;">📞 Appeler</a>` : '<span></span>'}
-        <a class="btn btn-outline" href="${itin}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;min-height:48px;display:flex;align-items:center;justify-content:center;">🧭 Itinéraire</a>
-        <button class="btn btn-primary" data-j-rdv="${escapeHtml(prochain.app_id)}" style="min-height:48px;">📄 Dossier</button>
+        ${tel ? `<a class="btn btn-outline" href="tel:${escapeHtml(tel)}" style="text-align:center;text-decoration:none;min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:12px;padding:0.4rem;">📞 Appeler</a>` : '<span></span>'}
+        <a class="btn btn-outline" href="${itin}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:12px;padding:0.4rem;">🧭 Itinéraire</a>
+        <button class="btn btn-primary" data-j-rdv="${escapeHtml(prochain.app_id)}" style="min-height:48px;border-radius:12px;padding:0.4rem;">📄 Dossier</button>
       </div>
     </div>`;
   }
@@ -13088,7 +13088,7 @@ async function renderJournee(){
       </div>`).join('') + '</div>';
   }
 
-  const tuile = (n, label, vue, couleur) => `<button class="btn btn-outline" data-j-go="${vue}" style="text-align:left;padding:0.8rem 1rem;display:block;">
+  const tuile = (n, label, vue, couleur) => `<button class="btn btn-outline" data-j-go="${vue}" style="text-align:left;padding:0.8rem 1rem;display:block;border-radius:14px;">
       <span style="font-size:1.7rem;font-weight:700;color:${couleur};line-height:1;">${n}</span>
       <span style="display:block;font-size:0.82rem;margin-top:0.2rem;">${label}</span></button>`;
   html += `<h3 style="margin:0.5rem 0;font-size:0.95rem;">À faire</h3>
@@ -13138,4 +13138,21 @@ document.getElementById('tab-journee').addEventListener('click', () => { showVie
   }));
   new MutationObserver(sync).observe(document.body, {subtree:true, attributes:true, attributeFilter:['class']});
   sync();
+})();
+
+
+// ==================== THÈME CLAIR / SOMBRE ====================
+(function(){
+  const b = document.getElementById('theme-toggle');
+  if(!b) return;
+  function maj(){
+    const clair = document.documentElement.classList.contains('da2');
+    b.textContent = clair ? '🎨 Thème : clair (cliquer pour passer au sombre)' : '🎨 Thème : sombre (cliquer pour passer au clair)';
+  }
+  b.addEventListener('click', () => {
+    const clair = document.documentElement.classList.toggle('da2');
+    try{ localStorage.setItem('crtech_theme', clair ? 'clair' : 'sombre'); }catch(e){}
+    maj();
+  });
+  maj();
 })();

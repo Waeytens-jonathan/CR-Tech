@@ -407,3 +407,65 @@
     0% { transform: scale(0.6); opacity: 1; }
     100% { transform: scale(2.2); opacity: 0; }
   }
+
+/* ================= NOUVELLE DA (thème clair, comme les maquettes) =================
+   Actif par défaut. Revenir au thème sombre : Plus > Thème, ou supprimer la classe da2. */
+html.da2{
+  --card-bg:#ffffff;
+  --text-light:#0d1b2a;
+  --text-muted:#4a5868;
+  --border:rgba(13,27,42,0.16);
+  --green:#1e7a4c;
+  --red:#b3261e;
+}
+html.da2 body{background:#e9edf2;}
+html.da2 header{background:#0d1b2a;color:#fff;border-bottom:0;border-radius:0 0 22px 22px;box-shadow:0 6px 18px rgba(13,27,42,0.18);}
+html.da2 header .sub{color:#c5d3e0;}
+html.da2 .card{border:0;box-shadow:0 6px 18px rgba(13,27,42,0.08);}
+html.da2 .card h2,
+html.da2 .detail-section h3,
+html.da2 .settings-section-header h3,
+html.da2 .ref-display{color:#0d1b2a;}
+html.da2 .card h2,
+html.da2 .detail-section h3{border-bottom:2px solid #f5a623;}
+html.da2 .tab-tile{box-shadow:0 4px 12px rgba(13,27,42,0.07);border-color:transparent;}
+html.da2 .tab-tile:hover,
+html.da2 .tab-btn:hover:not(.active){background:rgba(13,27,42,0.05);}
+html.da2 .tab-tile .tile-icon{background:rgba(13,27,42,0.06);}
+html.da2 .tab-tile[data-tile="agenda"] .tile-icon{background:rgba(245,166,35,0.22);}
+html.da2 .tab-tile[data-tile="list"] .tile-icon,
+html.da2 .tab-tile[data-tile="stock"] .tile-icon{background:rgba(58,155,220,0.2);}
+html.da2 .tab-tile.active,
+html.da2 .tab-tile.active[data-tile]{background:#f5a623;}
+html.da2 .tab-tile.active .tile-icon,
+html.da2 .tab-tile.active[data-tile] .tile-icon{background:rgba(13,27,42,0.15) !important;}
+html.da2 input,html.da2 select,html.da2 textarea{background:#fff;border:1px solid #9aa7b5;color:#0d1b2a;}
+html.da2 select,html.da2 input[type="date"],html.da2 input[type="time"]{color-scheme:light;}
+html.da2 input[type="date"]::-webkit-calendar-picker-indicator,
+html.da2 input[type="time"]::-webkit-calendar-picker-indicator{filter:none;}
+html.da2 .btn-outline{border:1px solid #9aa7b5;background:#fff;}
+html.da2 .btn{font-weight:700;}
+html.da2 .badge{font-weight:700;}
+html.da2 .badge.green{background:#cfefdd;color:#14573a;}
+html.da2 .badge.red{background:#f6d3d0;color:#7a1a14;}
+html.da2 .badge.orange{background:#ffe3b0;color:#6b4300;}
+html.da2 .list-item{background:#f4f6f9;}
+html.da2 .agenda-day-col{background:#f4f6f9;}
+html.da2 .agenda-slot-sep{border-top-color:rgba(13,27,42,0.15);}
+html.da2 .settings-section-header{background:rgba(13,27,42,0.03);}
+html.da2 .settings-section-header:hover{background:rgba(13,27,42,0.07);}
+html.da2 .step-progress-bar-track{background:rgba(13,27,42,0.12);}
+html.da2 .pill{background:#fff;border-color:#9aa7b5;}
+html.da2 .toast{color:#fff;background:#1e7a4c;}
+/* couleurs écrites en dur dans les écrans, prévues pour fond sombre */
+html.da2 [style*="color:#778"],html.da2 [style*="color: #778"],
+html.da2 [style*="color:#aab"],html.da2 [style*="color: #aab"],
+html.da2 [style*="color:#999"]{color:#4a5868 !important;}
+html.da2 [style*="color:var(--orange)"]{color:#8a5600 !important;}
+html.da2 [style*="rgba(255,255,255,0.0"]{background-color:rgba(13,27,42,0.05) !important;border-color:rgba(13,27,42,0.16) !important;}
+/* barre du bas claire */
+@media (max-width:760px){
+  html.da2 #v2-nav{background:#fff;border-top:1px solid #d3dae3;box-shadow:0 -4px 14px rgba(13,27,42,0.08);}
+  html.da2 #v2-nav button{color:#4a5868;}
+  html.da2 #v2-nav button.on{color:#0d1b2a;box-shadow:inset 0 3px 0 #f5a623;}
+}
