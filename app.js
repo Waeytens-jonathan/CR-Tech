@@ -24,8 +24,8 @@
 })();
 
 // ---------- Données ----------
-const STORAGE_KEY = 'technikhome_reports';
-const DRAFT_KEY = 'technikhome_draft';
+const STORAGE_KEY = 'technikhome_reports_v2';
+const DRAFT_KEY = 'technikhome_draft_v2';
 
 // ---------- Supabase ----------
 const SUPABASE_URL = 'https://gzrqkapwjwlwkvwtykfi.supabase.co';
@@ -149,6 +149,7 @@ function onAuthenticated(){
   if(typeof loadFacturesLight === 'function') loadFacturesLight();
   if(typeof loadDevisLight === 'function') loadDevisLight();
   if(typeof checkDraft === 'function') checkDraft();
+  if(typeof renderJournee === 'function'){ showView('journee'); renderJournee(); }
   if(typeof verifierReponsesDevis === 'function'){
     verifierReponsesDevis();
     if(!window._pollReponsesDevis) window._pollReponsesDevis = setInterval(verifierReponsesDevis, 90000);
@@ -13023,4 +13024,118 @@ async function cdInit(root, opts){
       }
     });
   });
+})();
+
+
+// ==================== V2 : MA JOURNÉE (écran d'accueil, lecture seule) ====================
+function v2IsoToday(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function v2Adresse(r){ return [r.adresse, r.cp, r.ville].filter(Boolean).join(' '); }
+
+async function renderJournee(){
+  const root = document.getElementById('journee-root');
+  if(!root) return;
+  root.innerHTML = '<div class="empty">Chargement…</div>';
+  try{ agendaRdvs = await loadAgendaFromSupabase(); }catch(e){}
+  let deps = [];
+  try{ deps = await loadDepots(); }catch(e){}
+
+  const today = v2IsoToday();
+  const jour = (agendaRdvs || []).filter(r => r.date === today && r.statut !== 'annule');
+  const ordre = r => (r.creneau === 'matin' ? 0 : 1);
+  jour.sort((a,b) => ordre(a) - ordre(b));
+  const prochain = jour.find(r => r.statut !== 'effectue');
+  const autres = jour.filter(r => r !== prochain);
+
+  const nbDevis = (typeof devisLight !== 'undefined' ? devisLight : []).filter(d => d.statut_client === 'en_attente').length;
+  const nbImpayes = (typeof reports !== 'undefined' ? reports : []).filter(r => { try{ return estEnRetardPaiement(r); }catch(e){ return false; } }).length;
+  const nbDepots = deps.filter(d => d.statut !== 'recupere' && d.statut !== 'abandonne').length;
+
+  const nom = r => escapeHtml([r.prenom, r.nom].filter(Boolean).join(' ') || '—');
+  const creneau = r => r.creneau === 'matin' ? 'Matin' : 'Après-midi';
+  const jourTxt = new Date().toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'});
+
+  let html = `<h2 style="margin:0 0 0.2rem;">☀️ Ma journée</h2>
+    <div style="color:var(--text-muted);font-size:0.9rem;margin-bottom:1rem;">${escapeHtml(jourTxt)} · ${jour.length} RDV</div>`;
+
+  if(!jour.length){
+    html += '<div class="empty">Aucun rendez-vous aujourd\'hui.</div>';
+  }
+  if(prochain){
+    const tel = (prochain.tel || '').replace(/\s+/g,'');
+    const itin = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(v2Adresse(prochain));
+    html += `<div style="border:2px solid var(--orange);border-radius:14px;padding:1rem;margin-bottom:0.9rem;background:rgba(245,166,35,0.07);">
+      <div style="display:flex;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+        <span class="badge orange">PROCHAIN · ${creneau(prochain)}</span>
+        <span style="font-size:0.82rem;color:var(--text-muted);">${escapeHtml(prochain.ville || '')}</span>
+      </div>
+      <div style="font-size:1.15rem;font-weight:700;margin-top:0.5rem;">${escapeHtml([prochain.appareil, prochain.marque, prochain.modele].filter(Boolean).join(' ') || 'Appareil')}</div>
+      <div style="font-size:0.9rem;color:var(--text-muted);margin-top:0.15rem;">${nom(prochain)}${prochain.panne ? ' · ' + escapeHtml(prochain.panne) : ''}${prochain.is_sav ? ' · SAV' : ''}</div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.5rem;margin-top:0.8rem;">
+        ${tel ? `<a class="btn btn-outline" href="tel:${escapeHtml(tel)}" style="text-align:center;text-decoration:none;min-height:48px;display:flex;align-items:center;justify-content:center;">📞 Appeler</a>` : '<span></span>'}
+        <a class="btn btn-outline" href="${itin}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;min-height:48px;display:flex;align-items:center;justify-content:center;">🧭 Itinéraire</a>
+        <button class="btn btn-primary" data-j-rdv="${escapeHtml(prochain.app_id)}" style="min-height:48px;">📄 Dossier</button>
+      </div>
+    </div>`;
+  }
+  if(autres.length){
+    html += '<div style="display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1rem;">' + autres.map(r => `
+      <div class="list-item" data-j-rdv="${escapeHtml(r.app_id)}" style="cursor:pointer;display:flex;justify-content:space-between;gap:0.6rem;align-items:center;${r.statut==='effectue'?'opacity:0.6;':''}">
+        <div><strong>${nom(r)}</strong><div style="font-size:0.82rem;color:var(--text-muted);">${escapeHtml(r.appareil || '')}${r.ville ? ' · ' + escapeHtml(r.ville) : ''}</div></div>
+        <span class="badge ${r.statut==='effectue' ? 'green' : ''}">${r.statut==='effectue' ? 'Effectué' : creneau(r)}</span>
+      </div>`).join('') + '</div>';
+  }
+
+  const tuile = (n, label, vue, couleur) => `<button class="btn btn-outline" data-j-go="${vue}" style="text-align:left;padding:0.8rem 1rem;display:block;">
+      <span style="font-size:1.7rem;font-weight:700;color:${couleur};line-height:1;">${n}</span>
+      <span style="display:block;font-size:0.82rem;margin-top:0.2rem;">${label}</span></button>`;
+  html += `<h3 style="margin:0.5rem 0;font-size:0.95rem;">À faire</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0.6rem;">
+      ${tuile(nbDevis, 'Devis sans réponse', 'list', 'var(--blue)')}
+      ${tuile(nbImpayes, 'Factures impayées (&gt; 15 j)', 'list', 'var(--red,#e0584f)')}
+      ${tuile(nbDepots, 'Appareils en dépôt', 'depot', 'var(--orange)')}
+    </div>
+    <div style="margin-top:1rem;font-size:0.78rem;color:var(--text-muted);">Version test : lecture seule. Les tuiles ouvrent les écrans existants.</div>`;
+
+  root.innerHTML = html;
+  root.querySelectorAll('[data-j-rdv]').forEach(el => el.addEventListener('click', () => showAgendaDetail(el.dataset.jRdv)));
+  root.querySelectorAll('[data-j-go]').forEach(el => el.addEventListener('click', () => {
+    const t = document.querySelector('.tab-btn[data-view="' + el.dataset.jGo + '"]');
+    if(t) t.click(); else showView(el.dataset.jGo);
+  }));
+}
+document.getElementById('tab-journee').addEventListener('click', () => { showView('journee'); renderJournee(); });
+
+
+// ==================== V2 : BARRE DU BAS + PLUS ====================
+(function(){
+  const nav = document.getElementById('v2-nav');
+  if(!nav) return;
+  function groupe(viewId){
+    const v = (viewId || '').replace('view-','');
+    if(v === 'journee') return 'journee';
+    if(v === 'agenda' || v.indexOf('agenda-') === 0) return 'agenda';
+    if(v === 'list' || v === 'nouveau-dossier' || v === 'dossier') return 'list';
+    if(v === 'depot' || v.indexOf('depot-') === 0) return 'depot';
+    return 'plus';
+  }
+  function sync(){
+    const act = document.querySelector('.view.active');
+    const g = act ? groupe(act.id) : 'journee';
+    nav.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.nav === g));
+  }
+  nav.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.nav;
+    if(k === 'plus'){ showView('plus'); sync(); return; }
+    const t = document.querySelector('.tab-btn[data-view="' + k + '"]');
+    if(t) t.click();
+  }));
+  document.querySelectorAll('[data-plus]').forEach(b => b.addEventListener('click', () => {
+    const t = document.querySelector('.tab-btn[data-view="' + b.dataset.plus + '"]');
+    if(t) t.click();
+  }));
+  new MutationObserver(sync).observe(document.body, {subtree:true, attributes:true, attributeFilter:['class']});
+  sync();
 })();
