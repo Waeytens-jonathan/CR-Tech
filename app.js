@@ -13081,47 +13081,51 @@ async function renderJournee(){
   const creneau = r => r.creneau === 'matin' ? 'Matin' : 'Après-midi';
   const jourTxt = new Date().toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'});
 
-  let html = `<h2 style="margin:0 0 0.2rem;">☀️ Ma journée</h2>
-    <div style="color:var(--text-muted);font-size:0.9rem;margin-bottom:1rem;">${escapeHtml(jourTxt)} · ${jour.length} RDV</div>`;
-
+  const nbPieces = (typeof reports !== 'undefined' ? reports : []).filter(r => r && r.piece_recue && !r.piece_posee && r.statue !== 'Terminée').length;
+  const nbDepotsJ = deps.filter(d => d.statut !== 'recupere' && d.statut !== 'abandonne').length;
+  const titreJ = document.getElementById('v2-head-sub');
+  if(titreJ) titreJ.textContent = jourTxt.charAt(0).toUpperCase() + jourTxt.slice(1) + ' · ' + jour.length + ' RDV' + (nbDepotsJ ? ' · ' + nbDepotsJ + ' en dépôt' : '');
+  const ico = {
+    tel: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',
+    nav: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8z"/></svg>',
+    doc: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg>'
+  };
+  let html = '<div class="hj">';
   if(!jour.length){
-    html += '<div class="empty">Aucun rendez-vous aujourd\'hui.</div>';
+    html += '<div class="hj-vide">Aucun rendez-vous aujourd\'hui.</div>';
   }
   if(prochain){
     const tel = (prochain.tel || '').replace(/\s+/g,'');
     const itin = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(v2Adresse(prochain));
-    html += `<div style="border:2px solid var(--orange);border-radius:14px;padding:1rem;margin-bottom:0.9rem;background:rgba(245,166,35,0.07);">
-      <div style="display:flex;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
-        <span class="badge orange">PROCHAIN · ${creneau(prochain)}</span>
-        <span style="font-size:0.82rem;color:var(--text-muted);">${escapeHtml(prochain.ville || '')}</span>
-      </div>
-      <div style="font-size:1.15rem;font-weight:700;margin-top:0.5rem;">${escapeHtml([prochain.appareil, prochain.marque, prochain.modele].filter(Boolean).join(' ') || 'Appareil')}</div>
-      <div style="font-size:0.9rem;color:var(--text-muted);margin-top:0.15rem;">${nom(prochain)}${prochain.panne ? ' · ' + escapeHtml(prochain.panne) : ''}${prochain.is_sav ? ' · SAV' : ''}</div>
-      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.5rem;margin-top:0.8rem;">
-        ${tel ? `<a class="btn btn-outline" href="tel:${escapeHtml(tel)}" style="text-align:center;text-decoration:none;min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:12px;padding:0.4rem;">📞 Appeler</a>` : '<span></span>'}
-        <a class="btn btn-outline" href="${itin}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:12px;padding:0.4rem;">🧭 Itinéraire</a>
-        <button class="btn btn-primary" data-j-rdv="${escapeHtml(prochain.app_id)}" style="min-height:48px;border-radius:12px;padding:0.4rem;">📄 Dossier</button>
+    html += `<div class="hj-next">
+      <div class="hj-next-top"><span class="hj-pill">PROCHAIN · ${creneau(prochain).toUpperCase()}</span><span class="hj-muted">${escapeHtml(prochain.ville || '')}</span></div>
+      <div class="hj-next-title">${escapeHtml([prochain.appareil, prochain.marque, prochain.modele].filter(Boolean).join(' ') || 'Appareil')}</div>
+      <div class="hj-muted hj-next-sub">${nom(prochain)}${prochain.panne ? ' · ' + escapeHtml(prochain.panne) : ''}${prochain.is_sav ? ' · SAV' : ''}</div>
+      <div class="hj-actions">
+        ${tel ? `<a class="hj-act hj-act-dark" href="tel:${escapeHtml(tel)}">${ico.tel}Appeler</a>` : '<span></span>'}
+        <a class="hj-act hj-act-blue" href="${itin}" target="_blank" rel="noopener">${ico.nav}Itinéraire</a>
+        <button class="hj-act hj-act-orange" data-j-rdv="${escapeHtml(prochain.app_id)}">${ico.doc}Dossier</button>
       </div>
     </div>`;
   }
   if(autres.length){
-    html += '<div style="display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1rem;">' + autres.map(r => `
-      <div class="list-item" data-j-rdv="${escapeHtml(r.app_id)}" style="cursor:pointer;display:flex;justify-content:space-between;gap:0.6rem;align-items:center;${r.statut==='effectue'?'opacity:0.6;':''}">
-        <div><strong>${nom(r)}</strong><div style="font-size:0.82rem;color:var(--text-muted);">${escapeHtml(r.appareil || '')}${r.ville ? ' · ' + escapeHtml(r.ville) : ''}</div></div>
-        <span class="badge ${r.statut==='effectue' ? 'green' : ''}">${r.statut==='effectue' ? 'Effectué' : creneau(r)}</span>
+    html += '<div class="hj-list">' + autres.map(r => `
+      <div class="hj-row${r.statut==='effectue' ? ' hj-done' : ''}" data-j-rdv="${escapeHtml(r.app_id)}">
+        <div class="hj-row-time">${creneau(r) === 'Matin' ? 'Matin' : 'Ap.-midi'}</div>
+        <div class="hj-row-main"><div class="hj-row-title">${escapeHtml([r.appareil, r.marque].filter(Boolean).join(' ') || 'Appareil')}</div><div class="hj-muted">${nom(r)}${r.ville ? ' · ' + escapeHtml(r.ville) : ''}</div></div>
+        ${r.statut==='effectue' ? '<div class="hj-muted">Effectué</div>' : ''}
       </div>`).join('') + '</div>';
   }
-
-  const tuile = (n, label, vue, couleur) => `<button class="btn btn-outline" data-j-go="${vue}" style="text-align:left;padding:0.8rem 1rem;display:block;border-radius:14px;">
-      <span style="font-size:1.7rem;font-weight:700;color:${couleur};line-height:1;">${n}</span>
-      <span style="display:block;font-size:0.82rem;margin-top:0.2rem;">${label}</span></button>`;
-  html += `<h3 style="margin:0.5rem 0;font-size:0.95rem;">À faire</h3>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0.6rem;">
-      ${tuile(nbDevis, 'Devis sans réponse', 'list', 'var(--blue)')}
-      ${tuile(nbImpayes, 'Factures impayées (&gt; 15 j)', 'list', 'var(--red,#e0584f)')}
-      ${tuile(nbDepots, 'Appareils en dépôt', 'depot', 'var(--orange)')}
-    </div>
-    <div style="margin-top:1rem;font-size:0.78rem;color:var(--text-muted);">Les tuiles ouvrent les écrans existants.</div>`;
+  const tuile = (n, label, action, vue, couleur) => `<button class="hj-tile" data-j-go="${vue}">
+      <span class="hj-num" style="color:${couleur}">${n}</span>
+      <span class="hj-tile-l">${label}<br><span class="hj-tile-a">${action}</span></span></button>`;
+  html += `<div class="hj-h">À faire</div>
+    <div class="hj-grid">
+      ${tuile(nbDevis, 'Devis sans réponse', 'Voir les devis', 'list', '#1a73c8')}
+      ${tuile(nbImpayes, 'Factures impayées (&gt; 15 j)', 'Voir les dossiers', 'list', '#b3261e')}
+      ${tuile(nbPieces, 'Pièces arrivées', 'Planifier la pose', 'list', '#1e7a4c')}
+      ${tuile(nbDepots, 'Appareils en dépôt', 'Voir les dépôts', 'depot', 'var(--hj-ink)')}
+    </div></div>`;
 
   root.innerHTML = html;
   root.querySelectorAll('[data-j-rdv]').forEach(el => el.addEventListener('click', () => showAgendaDetail(el.dataset.jRdv)));
@@ -13131,6 +13135,64 @@ async function renderJournee(){
   }));
 }
 document.getElementById('tab-journee').addEventListener('click', () => { showView('journee'); renderJournee(); });
+
+// ==================== EN-TÊTE FAÇON MAQUETTE ====================
+(function(){
+  const h = document.querySelector('header');
+  if(!h || document.getElementById('v2-head-title')) return;
+  const bloc = document.createElement('div');
+  bloc.id = 'v2-head-extra';
+  bloc.innerHTML = '<h1 id="v2-head-title">Ma journée</h1><div id="v2-head-sub"></div>';
+  h.appendChild(bloc);
+  const pill = document.createElement('div');
+  pill.id = 'v2-status';
+  pill.innerHTML = '<span class="dot"></span><span id="v2-status-t">En ligne</span>';
+  h.appendChild(pill);
+  const info = {
+    journee:['Ma journée',''], agenda:['Agenda','Rendez-vous, créneaux et capacité'],
+    list:['Dossiers-clients','Historique, factures, devis et SAV'], depot:['Dépôts',"Appareils laissés à l'atelier"],
+    stock:['Stock','Embarqué, commandé et atelier'], clients:['Clients','Coordonnées et historique'],
+    stats:['Statistiques','Activité facturée'], codes:['Codes défauts','Recherche par marque et code'],
+    parametres:['Paramètres','Agenda, tarifs, thème'], plus:['Plus','Tous les outils']
+  };
+  function maj(){
+    const act = document.querySelector('.view.active');
+    if(!act) return;
+    const v = act.id.replace('view-','');
+    let k = v;
+    if(v.indexOf('agenda-') === 0) k = 'agenda';
+    else if(v === 'nouveau-dossier' || v === 'dossier' || v.indexOf('detail') === 0) k = 'list';
+    else if(v.indexOf('depot-') === 0) k = 'depot';
+    if(!info[k]) return;
+    const t = document.getElementById('v2-head-title');
+    if(t && t.textContent !== info[k][0]) t.textContent = info[k][0];
+    const s = document.getElementById('v2-head-sub');
+    if(k !== 'journee' && s && s.textContent !== info[k][1]) s.textContent = info[k][1];
+    document.body.dataset.v2g = k;
+  }
+  new MutationObserver(maj).observe(document.body, {subtree:true, attributes:true, attributeFilter:['class']});
+  // masque les titres redondants (déjà dans l'en-tête) quand ils ne contiennent aucun bouton
+  ['agenda','list','depot','stock','clients','stats','codes','parametres'].forEach(id => {
+    const h2 = document.querySelector('#view-' + id + ' h2');
+    if(h2 && !h2.querySelector('button,select,input')) h2.classList.add('v2-hide');
+  });
+  maj();
+  function reseau(){
+    const t = document.getElementById('v2-status-t'); if(!t) return;
+    t.textContent = navigator.onLine ? 'En ligne' : 'Hors ligne';
+    document.getElementById('v2-status').classList.toggle('off', !navigator.onLine);
+  }
+  window.addEventListener('online', reseau); window.addEventListener('offline', reseau); reseau();
+  // Déconnexion accessible depuis "Plus"
+  const plus = document.querySelector('#view-plus .card > div');
+  if(plus){
+    const b = document.createElement('button');
+    b.className = 'btn btn-outline'; b.style.cssText = 'text-align:left;padding:1rem;grid-column:1 / -1;';
+    b.textContent = '🚪 Déconnexion';
+    b.addEventListener('click', () => document.getElementById('logout-btn').click());
+    plus.appendChild(b);
+  }
+})();
 
 
 // ==================== V2 : BARRE DU BAS + PLUS ====================
