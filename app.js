@@ -13197,7 +13197,7 @@ document.getElementById('tab-journee').addEventListener('click', () => { showVie
   maj();
   function reseau(){
     const t = document.getElementById('v2-status-t'); if(!t) return;
-    t.textContent = (navigator.onLine ? 'En ligne' : 'Hors ligne') + ' · v11';
+    t.textContent = (navigator.onLine ? 'En ligne' : 'Hors ligne') + ' · v12';
     document.getElementById('v2-status').classList.toggle('off', !navigator.onLine);
   }
   window.addEventListener('online', reseau); window.addEventListener('offline', reseau); reseau();
@@ -13252,7 +13252,7 @@ document.getElementById('tab-journee').addEventListener('click', () => { showVie
   const s = document.createElement('aside'); s.id = 'v2-side';
   s.innerHTML = '<div class="lg">CR-TECH</div><button class="nw" id="v2-side-new">+ Nouveau compte-rendu</button>' +
     items.map(i => '<button class="it" data-k="' + i[0] + '">' + i[1] + '</button>').join('') +
-    '<div class="sp"></div><div class="st"><i></i>En ligne · v11</div><button class="lo" id="v2-side-out">Déconnexion</button>';
+    '<div class="sp"></div><button class="lo" id="v2-side-theme"></button><div class="st"><i></i>En ligne · v12</div><button class="lo" id="v2-side-out">Déconnexion</button>';
   document.body.appendChild(s);
   s.querySelectorAll('.it').forEach(b => b.addEventListener('click', () => {
     const t = document.querySelector('.tab-btn[data-view="' + b.dataset.k + '"]');
@@ -13260,6 +13260,15 @@ document.getElementById('tab-journee').addEventListener('click', () => { showVie
   }));
   document.getElementById('v2-side-new').addEventListener('click', () => { const t = document.getElementById('tab-new'); if(t) t.click(); });
   document.getElementById('v2-side-out').addEventListener('click', () => document.getElementById('logout-btn').click());
+  const th = document.getElementById('v2-side-theme');
+  const majTh = () => { th.textContent = document.documentElement.classList.contains('dk') ? '☀ Passer au thème clair' : '☾ Passer au thème sombre'; };
+  th.addEventListener('click', () => {
+    const sombre = document.documentElement.classList.toggle('dk');
+    try{ localStorage.setItem('crtech_theme3', sombre ? 'sombre' : 'clair'); }catch(e){}
+    majTh();
+    const tb = document.getElementById('theme-toggle'); if(tb) tb.textContent = sombre ? '🎨 Thème : sombre (cliquer pour passer au clair)' : '🎨 Thème : clair (cliquer pour passer au sombre)';
+  });
+  majTh();
   function sync(){
     const act = document.querySelector('.view.active'); if(!act) return;
     let v = act.id.replace('view-','');
