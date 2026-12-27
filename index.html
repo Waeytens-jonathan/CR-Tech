@@ -81,6 +81,12 @@ html.da2 .settings-section{background:#fff;border-radius:14px}
   html.da2 .hj-list{grid-column:1;grid-row:2}
   html.da2 .hj-h{grid-column:2;grid-row:1;align-self:end;margin-top:0}
   html.da2 .hj-grid{grid-column:2;grid-row:2 / span 2}
+  html.da2 body.v2-split .container{max-width:1500px;display:grid;grid-template-columns:minmax(360px,.85fr) minmax(500px,1.25fr);column-gap:24px;align-items:start}
+  html.da2 body.v2-split .container>.v2-left{grid-column:1;grid-row:1}
+  html.da2 body.v2-split .container>.v2-right{grid-column:2;grid-row:1;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+  html.da2 body.v2-split .v2-left .list-item{cursor:pointer}
+  html.da2 .hj-h{align-self:start}
+  html.da2 .hj-grid{grid-row:1 / span 3;margin-top:0}
   html.da2 .container{max-width:1180px;padding:1rem 2rem 2.5rem}
   html.da2 .toast,html.da2 [id^="toast"]{bottom:1.5rem}
   html.da2 #view-list .list-item,html.da2 #view-depot .list-item{max-width:none}

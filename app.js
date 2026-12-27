@@ -13258,6 +13258,35 @@ document.getElementById('tab-journee').addEventListener('click', () => { showVie
   sync();
 })();
 
+// ==================== VUE LISTE + DÉTAIL (ordinateur) ====================
+(function(){
+  const paires = {'detail':'list', 'depot-detail':'depot', 'client-detail':'clients'};
+  const orig = showView;
+  showView = function(name){
+    orig(name);
+    const gauche = paires[name];
+    document.querySelectorAll('.v2-left,.v2-right').forEach(e => e.classList.remove('v2-left','v2-right'));
+    document.body.classList.remove('v2-split');
+    if(gauche && window.innerWidth >= 900){
+      const l = document.getElementById('view-' + gauche), r = document.getElementById('view-' + name);
+      if(l && r){
+        l.classList.add('active','v2-left'); r.classList.add('v2-right');
+        document.body.classList.add('v2-split');
+        const tab = document.querySelector('.tab-btn[data-view="' + gauche + '"]');
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === tab));
+      }
+    }
+  };
+  new MutationObserver(() => {
+    if(!document.body.classList.contains('v2-split')) return;
+    const r = document.querySelector('.v2-right');
+    if(!r || !r.classList.contains('active')){
+      document.querySelectorAll('.v2-left,.v2-right').forEach(e => e.classList.remove('v2-left','v2-right'));
+      document.body.classList.remove('v2-split');
+    }
+  }).observe(document.body, {subtree:true, attributes:true, attributeFilter:['class']});
+})();
+
 // ==================== THÈME CLAIR / SOMBRE ====================
 (function(){
   const b = document.getElementById('theme-toggle');
