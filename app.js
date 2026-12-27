@@ -13349,12 +13349,12 @@ function v2RelanceDevis(){
   const b = document.getElementById('theme-toggle');
   if(!b) return;
   function maj(){
-    const clair = document.documentElement.classList.contains('da2');
+    const clair = !document.documentElement.classList.contains('dk');
     b.textContent = clair ? '🎨 Thème : clair (cliquer pour passer au sombre)' : '🎨 Thème : sombre (cliquer pour passer au clair)';
   }
   b.addEventListener('click', () => {
-    const clair = document.documentElement.classList.toggle('da2');
-    try{ localStorage.setItem('crtech_theme2', clair ? 'clair' : 'sombre'); }catch(e){}
+    const sombre = document.documentElement.classList.toggle('dk');
+    try{ localStorage.setItem('crtech_theme3', sombre ? 'sombre' : 'clair'); }catch(e){}
     maj();
   });
   maj();

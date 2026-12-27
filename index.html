@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-<link rel="stylesheet" href="styles.css?v=20261227h">
+<link rel="stylesheet" href="styles.css?v=20261227i">
 <style>
 #v2-nav{display:none}
 @media (max-width:760px){
@@ -153,7 +153,54 @@ html.da2 #v2-nav button .ic{font-size:1.25rem;line-height:1}
   html.da2 header{padding-left:max(24px,calc((100vw - 640px)/2 + 24px));padding-right:max(24px,calc((100vw - 640px)/2 + 24px))}
 }
 </style>
-<script>try{if(localStorage.getItem('crtech_theme2')!=='sombre'){document.documentElement.classList.add('da2');}}catch(e){}</script>
+<script>document.documentElement.classList.add('da2');try{if(localStorage.getItem('crtech_theme3')==='sombre')document.documentElement.classList.add('dk');}catch(e){}</script>
+<style id="v2-dark">
+/* ===== Thème sombre, même mise en page que le clair ===== */
+html.da2.dk{color-scheme:dark;--card-bg:#16263a;--text-light:#e8eef5;--text-muted:#9fb0c3;--border:rgba(255,255,255,0.13);--green:#4cd08b;--red:#ff7b72;--bg-soft:#16263a}
+html.da2.dk body{background:#0b1623;color:#e8eef5}
+html.da2.dk .hj{--hj-ink:#e8eef5;--hj-card:#16263a;--hj-mut:#9fb0c3;--hj-soft:#3a2f17}
+html.da2.dk header{background:#0d1b2a;color:#fff}
+html.da2.dk .card{background:#16263a;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+html.da2.dk .card h2,html.da2.dk .detail-section h3,html.da2.dk .settings-section-header h3,html.da2.dk .ref-display{color:#e8eef5}
+html.da2.dk #v2-head-title{color:#fff !important}
+html.da2.dk #v2-head-sub{color:#9fb0c3 !important}
+html.da2.dk #clients-total-count{color:#e8eef5 !important;background:#16263a}
+html.da2.dk .list-item,html.da2.dk .agenda-day-col{background:#16263a}
+html.da2.dk .agenda-rdv-chip,html.da2.dk #view-agenda [style*="rgba(255,255,255,0.03)"],html.da2.dk #view-agenda [style*="rgba(245,166,35,0.06)"]{background:#16263a !important}
+html.da2.dk .agenda-slot-sep{border-top-color:rgba(255,255,255,.14)}
+html.da2.dk .settings-section,html.da2.dk #params-grid>*{background:#16263a !important;color:#e8eef5 !important}
+html.da2.dk .settings-section-header{background:rgba(255,255,255,.04)}
+html.da2.dk .settings-section-header:hover{background:rgba(255,255,255,.09)}
+html.da2.dk #view-plus .card>div>.btn{background:#16263a;color:#e8eef5}
+html.da2.dk #view-stats [style*="--bg-soft"],html.da2.dk #view-stock [style*="--bg-soft"]{background:#16263a !important}
+html.da2.dk #view-stats [style*="text-transform:uppercase"],html.da2.dk #view-stats [style*="color:#f5a623"]{color:#9fb0c3 !important}
+html.da2.dk input,html.da2.dk select,html.da2.dk textarea{background:#0f1d2e;border:1px solid #3a516b;color:#e8eef5}
+html.da2.dk input[type=text],html.da2.dk input[type=search],html.da2.dk input:not([type]),html.da2.dk select{border-color:#3a516b}
+html.da2.dk input::placeholder,html.da2.dk textarea::placeholder{color:#7f93a8}
+html.da2.dk select,html.da2.dk input[type="date"],html.da2.dk input[type="time"]{color-scheme:dark}
+html.da2.dk input[type="date"]::-webkit-calendar-picker-indicator,html.da2.dk input[type="time"]::-webkit-calendar-picker-indicator{filter:invert(1)}
+html.da2.dk .btn-outline{background:#16263a;border:1px solid #3a516b;color:#e8eef5}
+html.da2.dk .pill{background:#16263a;border-color:#3a516b;color:#e8eef5}
+html.da2.dk .pill.active{background:#f5a623;border-color:#f5a623;color:#0d1b2a}
+html.da2.dk .badge.green{background:rgba(76,208,139,.18);color:#7be3ac}
+html.da2.dk .badge.red{background:rgba(255,123,114,.18);color:#ff9d96}
+html.da2.dk .badge.orange{background:rgba(245,166,35,.2);color:#ffc766}
+html.da2.dk .badge.blue{background:rgba(58,155,220,.2);color:#8ac8f5}
+html.da2.dk .step-progress-bar-track{background:rgba(255,255,255,.14)}
+html.da2.dk .tab-tile{background:#16263a}
+html.da2.dk [style*="color:#778"],html.da2.dk [style*="color: #778"],html.da2.dk [style*="color:#aab"],html.da2.dk [style*="color: #aab"],html.da2.dk [style*="color:#999"]{color:#9fb0c3 !important}
+html.da2.dk [style*="color:var(--orange)"]{color:#f5a623 !important}
+html.da2.dk [style*="rgba(255,255,255,0.0"]{background-color:rgba(255,255,255,.05) !important;border-color:rgba(255,255,255,.13) !important}
+html.da2.dk #v2-nav{background:#0d1b2a;border-top:1px solid rgba(255,255,255,.12);box-shadow:0 -4px 14px rgba(0,0,0,.4)}
+html.da2.dk #v2-nav button{color:#9fb0c3}
+html.da2.dk #v2-nav button.on{color:#fff}
+html.da2.dk #v2-side{border-right:1px solid rgba(255,255,255,.08)}
+html.da2.dk .footer-note{color:#9fb0c3}
+html.da2.dk .hj-num[style*="b3261e"]{color:#ff7b72 !important}
+html.da2.dk .hj-num[style*="1a73c8"]{color:#5aa9f0 !important}
+html.da2.dk .hj-num[style*="1e7a4c"]{color:#4cd08b !important}
+html.da2.dk .hj-tile-a{color:#5aa9f0}
+</style>
 </head>
 <body>
 
@@ -2150,7 +2197,7 @@ html.da2 #v2-nav button .ic{font-size:1.25rem;line-height:1}
   <button data-nav="depot"><span class="ic">📥</span>Dépôts</button>
   <button data-nav="plus"><span class="ic">☰</span>Plus</button>
 </nav>
-<script src="app.js?v=20261227h"></script>
+<script src="app.js?v=20261227i"></script>
 
 <!-- ===================== MODALE SMS ARRIVÉE ===================== -->
 <div id="sms-arrival-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;">
