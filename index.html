@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-<link rel="stylesheet" href="styles.css?v=20261227i">
+<link rel="stylesheet" href="styles.css?v=20261227j">
 <style>
 #v2-nav{display:none}
 @media (max-width:760px){
@@ -196,6 +196,15 @@ html.da2.dk #v2-nav button{color:#9fb0c3}
 html.da2.dk #v2-nav button.on{color:#fff}
 html.da2.dk #v2-side{border-right:1px solid rgba(255,255,255,.08)}
 html.da2.dk .footer-note{color:#9fb0c3}
+html.da2 .v2-badge{background:#e0584f;color:#fff;font-size:11px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;margin-left:8px;line-height:1}
+html.da2 #v2-nav button{position:relative}
+html.da2 #v2-nav .v2-badge{position:absolute;top:4px;left:calc(50% + 6px);margin:0}
+.hj-newrdv{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff1d6;border:2px solid #f5a623;border-radius:14px;padding:12px 14px;margin-bottom:12px;cursor:pointer;font-family:inherit;color:#0d1b2a;grid-column:1 / -1}
+.hj-newrdv small{color:#4a5868;font-size:12px}
+.hj-newrdv-n{background:#e0584f;color:#fff;font-weight:700;border-radius:50%;min-width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center}
+html.da2.dk .hj-newrdv{background:#3a2f17;color:#e8eef5}
+html.da2.dk .hj-newrdv small{color:#c9b98f}
+
 html.da2.dk .hj-num[style*="b3261e"]{color:#ff7b72 !important}
 html.da2.dk .hj-num[style*="1a73c8"]{color:#5aa9f0 !important}
 html.da2.dk .hj-num[style*="1e7a4c"]{color:#4cd08b !important}
@@ -2197,7 +2206,7 @@ html.da2.dk .hj-tile-a{color:#5aa9f0}
   <button data-nav="depot"><span class="ic">📥</span>Dépôts</button>
   <button data-nav="plus"><span class="ic">☰</span>Plus</button>
 </nav>
-<script src="app.js?v=20261227i"></script>
+<script src="app.js?v=20261227j"></script>
 
 <!-- ===================== MODALE SMS ARRIVÉE ===================== -->
 <div id="sms-arrival-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;">

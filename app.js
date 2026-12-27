@@ -13140,6 +13140,12 @@ async function renderJournee(){
       ${tuile(nbDepots, 'Appareils en dépôt', 'Voir les dépôts', 'depot', 'var(--hj-ink)')}
     </div></div>`;
 
+  try{
+    const nvx = agendaRdvs.filter(r => !r.vu && r.statut !== 'annule' && r.statut !== 'effectue');
+    if(nvx.length){
+      html = `<button class="hj-newrdv" data-j-go="agenda"><span class="hj-newrdv-n">${nvx.length}</span><span><b>${nvx.length > 1 ? 'Nouveaux rendez-vous' : 'Nouveau rendez-vous'}</b><br><small>${nvx.slice(0,3).map(r => escapeHtml(((r.prenom||'') + ' ' + (r.nom||'')).trim() + (r.appareil ? ' · ' + r.appareil : ''))).join(' — ')}${nvx.length > 3 ? '…' : ''}</small></span></button>` + html;
+    }
+  }catch(e){}
   root.innerHTML = html;
   root.querySelectorAll('[data-j-rdv]').forEach(el => el.addEventListener('click', () => showAgendaDetail(el.dataset.jRdv)));
   root.querySelectorAll('[data-j-go]').forEach(el => el.addEventListener('click', () => {
@@ -13351,6 +13357,45 @@ function v2RelanceDevis(){
 (function(){
   const f = document.querySelector('.footer-note'), v = document.getElementById('view-parametres');
   if(f && v) v.appendChild(f);
+})();
+
+// ==================== ALERTE NOUVEAUX RDV (pris depuis le site) ====================
+(function(){
+  let dejaVus = null;
+  function badges(n){
+    const cibles = [document.querySelector('#v2-side [data-k="agenda"]'), document.querySelector('#v2-nav [data-nav="agenda"]')];
+    cibles.forEach(c => {
+      if(!c) return;
+      let b = c.querySelector('.v2-badge');
+      if(!n){ if(b) b.remove(); return; }
+      if(!b){ b = document.createElement('span'); b.className = 'v2-badge'; c.appendChild(b); }
+      b.textContent = n > 9 ? '9+' : String(n);
+    });
+  }
+  async function verifier(){
+    if(document.hidden || typeof sb === 'undefined' || typeof RDV_TABLE === 'undefined') return;
+    try{
+      const { data, error } = await sb.from(RDV_TABLE).select('app_id,nom,prenom,appareil,statut,vu').eq('vu', false);
+      if(error || !data) return;
+      const liste = data.filter(r => r.statut !== 'annule' && r.statut !== 'effectue');
+      badges(liste.length);
+      const ids = new Set(liste.map(r => r.app_id));
+      if(dejaVus){
+        const nouveaux = liste.filter(r => !dejaVus.has(r.app_id));
+        if(nouveaux.length){
+          const r = nouveaux[0];
+          showToast('🔔 Nouveau RDV : ' + (((r.prenom||'') + ' ' + (r.nom||'')).trim() || 'client') + (r.appareil ? ' — ' + r.appareil : '') + (nouveaux.length > 1 ? ' (+' + (nouveaux.length - 1) + ')' : ''));
+          try{ if(document.getElementById('view-journee').classList.contains('active')) renderJournee(); }catch(e){}
+          try{ if(document.getElementById('view-agenda').classList.contains('active')) renderAgenda(); }catch(e){}
+        }
+      }
+      dejaVus = ids;
+    }catch(e){}
+  }
+  window.v2VerifierNouveauxRdv = verifier;
+  setTimeout(verifier, 4000);
+  setInterval(verifier, 60000);
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) verifier(); });
 })();
 
 // ==================== THÈME CLAIR / SOMBRE ====================
