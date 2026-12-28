@@ -149,6 +149,7 @@ function onAuthenticated(){
   if(typeof loadFacturesLight === 'function') loadFacturesLight();
   if(typeof loadDevisLight === 'function') loadDevisLight();
   if(typeof checkDraft === 'function') checkDraft();
+  setTimeout(() => { if(typeof synchroStatutsEnDevis === 'function') synchroStatutsEnDevis(); }, 6000);
   if(typeof renderJournee === 'function'){ showView('journee'); renderJournee(); }
   if(typeof verifierReponsesDevis === 'function'){
     verifierReponsesDevis();
@@ -3166,6 +3167,31 @@ async function loadDevisLight(){
     console.error('Erreur chargement devis :', e);
     devisLight = [];
   }
+}
+
+// Statut « En devis » : suit la réponse du client (devis accepté -> En attente de pièce ; refusé / expiré -> Terminée)
+async function synchroStatutsEnDevis(){
+  try{
+    if(typeof reports === 'undefined' || !Array.isArray(reports)) return;
+    const encours = reports.filter(r => !r._isDraft && r.statut === 'En_devis' && r.id);
+    if(!encours.length) return;
+    const { data, error } = await sb.from('devis').select('rapport_app_id,statut_client,date_emission').in('rapport_app_id', encours.map(r => r.id));
+    if(error || !data) return;
+    let change = 0;
+    for(const r of encours){
+      const liste = data.filter(d => d.rapport_app_id === r.id).sort((x, y) => String(y.date_emission || '').localeCompare(String(x.date_emission || '')));
+      const dv = liste[0];
+      if(!dv) continue;
+      let nouveau = null;
+      if(dv.statut_client === 'accepte') nouveau = 'Attente_piece';
+      else if(dv.statut_client === 'refuse' || dv.statut_client === 'expire') nouveau = 'Terminée';
+      if(!nouveau) continue;
+      r.statut = nouveau;
+      if(nouveau === 'Terminée' && !r.date_termine) r.date_termine = new Date().toISOString().slice(0,10);
+      try{ await saveReportToSupabase(r); change++; }catch(e){ console.error('Statut En devis :', e); r.statut = 'En_devis'; }
+    }
+    if(change && typeof renderList === 'function'){ renderList(); showToast('Statut du dossier mis à jour suite à la réponse au devis'); }
+  }catch(e){ console.error('synchroStatutsEnDevis :', e); }
 }
 
 async function loadFacturesLight(){
@@ -6876,6 +6902,7 @@ document.addEventListener('visibilitychange', () => {
 const STATUT_LABELS = {
   'Terminée':'Terminée — appareil fonctionnel',
   'Attente_piece':'En attente',
+  'En_devis':'En devis',
   'Non_reparable':'Non réparable / irréparable'
 };
 const PAIEMENT_LABELS = {
@@ -7933,6 +7960,20 @@ function updateEmailBtnVisibility(){
   if(emailBtn) emailBtn.style.display = ['Terminée','Non_reparable'].includes(statut) ? 'inline-flex' : 'none';
 }
 document.getElementById('f-statut').addEventListener('change', updateEmailBtnVisibility);
+// « Besoin pièce ? » activé -> statut « En devis » (et retour au statut précédent si on le désactive)
+(function(){
+  const bp = document.getElementById('f-besoin-piece'), st = document.getElementById('f-statut');
+  if(!bp || !st) return;
+  let avant = '';
+  bp.addEventListener('change', () => {
+    if(bp.checked){
+      if(st.value !== 'En_devis'){ avant = st.value; st.value = 'En_devis'; st.dispatchEvent(new Event('change')); }
+    } else if(st.value === 'En_devis'){
+      st.value = (avant && avant !== 'En_devis') ? avant : 'Attente_piece';
+      st.dispatchEvent(new Event('change'));
+    }
+  });
+})();
 
 function resetForm(){
   fieldIds.forEach(id => document.getElementById(id).value = '');
@@ -8340,6 +8381,7 @@ function buildListItem(r){
       case 'Terminée':     statutBadge = '<span class="badge green">✅ Terminé</span>'; break;
       case 'Non_reparable':statutBadge = '<span class="badge red">❌ Irréparable</span>'; break;
       case 'Attente_piece':statutBadge = '<span class="badge orange">⏳ En attente</span>'; break;
+      case 'En_devis':     statutBadge = '<span class="badge" style="background:rgba(79,140,255,0.15);color:#4f8cff;border:1px solid #4f8cff;">En devis</span>'; break;
       case 'archivé':      statutBadge = '<span class="badge" style="background:rgba(100,100,100,0.15);color:#888;border:1px solid #888;">📦 Archivé</span>'; break;
       default: statutBadge = '<span class="badge orange">🔄 En cours</span>';
     }
@@ -8425,7 +8467,7 @@ function renderList(){
   });
 
   const drafts = filtered.filter(r => r._isDraft === true);
-  const EN_COURS_STATUTS = ['Attente_piece','En cours'];
+  const EN_COURS_STATUTS = ['Attente_piece','En_devis','En cours'];
   const TERMINES_STATUTS = ['Terminée','Non_reparable'];
 
   // Construire des "groupes dossiers"
@@ -8735,7 +8777,7 @@ function renderDetailContent(r, container){
   const c = container || document.getElementById('detail-content');
   const dateFmt = r.date ? new Date(r.date).toLocaleDateString('fr-FR') : '—';
 
-  const statutColors = { 'Terminée': '#4ade80', 'Attente_piece': '#f5a623', 'Non_reparable': '#e05252', 'archivé': '#778899' };
+  const statutColors = { 'Terminée': '#4ade80', 'Attente_piece': '#f5a623', 'En_devis': '#4f8cff', 'Non_reparable': '#e05252', 'archivé': '#778899' };
   const statutColor = statutColors[r.statut] || '#778899';
   const statutLabel = STATUT_LABELS[r.statut] || r.statut || '';
 
@@ -11576,7 +11618,7 @@ async function classerDevisSansSuite(devisAppId, rapportAppId, motif, statutClie
     if((parseFloat(r['reste-encaisser']) || 0) <= 0 && r['paiement-statut'] !== 'Gratuit'){
       r['paiement-statut'] = 'Paye_total';
     }
-    if(r.statut === 'Attente_piece'){
+    if(r.statut === 'Attente_piece' || r.statut === 'En_devis'){
       r.statut = 'Terminée';
       if(!r.date_termine) r.date_termine = dateJour;
     }
@@ -11625,6 +11667,7 @@ async function autoClasserDevisExpires(){
 // tant que la réponse n'a pas été marquée comme "vue".
 let _reponsesDevisAffichees = new Set();
 async function verifierReponsesDevis(){
+  synchroStatutsEnDevis();
   try{
     const { data, error } = await sb.from('devis')
       .select('app_id,numero,client_id,rapport_app_id,client_nom,client_prenom,montant_total,statut_client,motif_refus,date_reponse_client')
@@ -12102,6 +12145,7 @@ async function renderClientDevisList(c){
           if(error) throw error;
           const dv = devisLight.find(x => x.app_id === d.app_id);
           if(dv){ dv.statut_client = 'accepte'; dv.date_reponse_client = dateJour; }
+          synchroStatutsEnDevis();
           showToast('Devis marqué comme accepté ✓');
           await renderClientDevisList(c);
         }catch(e){
@@ -14012,6 +14056,7 @@ function v2RdvAgencer(){
 
 // ==================== PHRASES RAPIDES POUR LE RAPPORT ====================
 (function(){
+  return; // phrases rapides retirées (demande utilisateur)
   const ta = document.getElementById('f-travaux');
   if(!ta) return;
   const phrases = ['Remplacement de la pompe de vidange','Nettoyage du filtre','Remplacement de la résistance','Remplacement des charbons du moteur','Remplacement du roulement','Remplacement du joint de hublot','Réparation de la carte électronique','Détartrage','Test de fonctionnement OK','Pièce à commander'];

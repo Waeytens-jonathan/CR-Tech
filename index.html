@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-<link rel="stylesheet" href="styles.css?v=20261228o">
+<link rel="stylesheet" href="styles.css?v=20261228p">
 <style>
 #v2-nav{display:none}
 @media (max-width:760px){
@@ -261,6 +261,16 @@ html.da2 .stock-row:hover{box-shadow:0 0 0 2px #f5a623}
 .v2-rdv-card .btn[href^="tel"],.v2-rdv-card a.btn,.v2-rdv-card #cr-tel-cell .btn{background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 0.15rem !important;color:#1a73c8 !important;font-weight:600;text-decoration:underline !important}
 .v2-rdv-card a.v2-lien-adresse{color:var(--text);}
 .v2-note{font-weight:700;background:rgba(224,88,79,.16);border:1px solid rgba(224,88,79,.6);border-radius:8px;padding:0.5rem 0.65rem;margin-top:0.2rem}
+.v2-step-head{display:flex;align-items:center;justify-content:space-between;gap:0.6rem;flex-wrap:nowrap;margin-bottom:1.1rem;padding-bottom:0.7rem;border-bottom:2px solid #f5a623}
+.v2-step-head h2{margin:0 !important;padding:0 !important;border:0 !important}
+#f-statut{width:auto;min-width:0;flex:none;font-weight:700;border-width:2px;padding:0.45rem 0.6rem;font-size:0.9rem}
+@media(max-width:520px){.v2-step-head h2{font-size:1.02rem !important}}
+#f-statut:has(option[value="Terminée"]:checked){border-color:#3fbf6f}
+#f-statut:has(option[value="Attente_piece"]:checked){border-color:#f5a623}
+#f-statut:has(option[value="En_devis"]:checked){border-color:#4f8cff}
+#f-statut:has(option[value="Non_reparable"]:checked){border-color:#e0584f}
+.v2-togrow{position:relative;display:flex;justify-content:space-between;align-items:center;gap:1rem;width:100%;box-sizing:border-box;padding:0.75rem 0.95rem;border:1px solid var(--border);border-radius:12px;background:var(--bg)}
+.v2-togrow .v2-switch-txt{font-weight:600;font-size:0.95rem}
 .v2-copier{padding:0.3rem 1rem;font-size:0.9rem;border-radius:999px;margin-left:0.6rem;flex:0 0 auto}
 .v2-adr-ligne{display:flex !important;align-items:center;flex-wrap:wrap;justify-content:flex-start !important}
 .tel-row{display:flex;align-items:baseline;gap:0.6rem;margin:0.15rem 0}
@@ -1398,7 +1408,15 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
     </div>
 
     <div class="card step" data-step="3">
-      <h2>Diagnostic & intervention</h2>
+      <div class="v2-step-head">
+        <h2>Diagnostic & intervention</h2>
+        <select id="f-statut" aria-label="Statut de l'intervention">
+          <option value="Non_reparable">Non réparable</option>
+          <option value="En_devis">En devis</option>
+          <option value="Attente_piece">En attente</option>
+          <option value="Terminée">Terminée</option>
+        </select>
+      </div>
       <div class="grid">
         <div class="field full">
           <label>Panne signalée par le client</label>
@@ -1410,12 +1428,14 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
           <textarea id="f-diagnostic" placeholder="Diagnostic posé après examen"></textarea>
         </div>
         <div class="field full">
+          <label class="v2-switch v2-togrow"><span class="v2-switch-txt">Besoin pièce ?</span><input type="checkbox" id="f-besoin-piece"><span class="v2-switch-track"><span class="v2-switch-dot"></span></span></label>
+        </div>
+        <div class="field full">
           <label>Travaux effectués</label>
           <textarea id="f-travaux" placeholder="Détail des opérations réalisées"></textarea>
         </div>
-        <div class="checkbox-row full">
-          <input type="checkbox" id="f-evenement-exterieur">
-          <label for="f-evenement-exterieur">Dommage causé par un événement extérieur (orage, coupure électrique répétée...)</label>
+        <div class="field full">
+          <label class="v2-switch v2-togrow"><span class="v2-switch-txt">Dommage causé par un événement extérieur (orage, coupure électrique répétée...)</span><input type="checkbox" id="f-evenement-exterieur"><span class="v2-switch-track"><span class="v2-switch-dot"></span></span></label>
         </div>
         <div class="field" id="evenement-type-field" style="display:none;">
           <label>Type d'événement</label>
@@ -1429,26 +1449,10 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
           <label>Détails de l'événement</label>
           <textarea id="f-evenement-details" placeholder="ex : coupures électriques répétées signalées par le client depuis plusieurs semaines, orage la nuit précédente..."></textarea>
         </div>
-        <div class="field">
-          <label>Statut de l'intervention</label>
-          <select id="f-statut">
-            <option value="Terminée">Terminée — appareil fonctionnel</option>
-            <option value="Attente_piece">En attente</option>
-            <option value="Non_reparable">Non réparable / irréparable</option>
-          </select>
+        <div class="field full">
+          <label class="v2-switch v2-togrow"><span class="v2-switch-txt">Devis à faire (pense-bête)</span><input type="checkbox" id="f-devis-a-faire"><span class="v2-switch-track"><span class="v2-switch-dot"></span></span></label>
         </div>
-        <div class="field">
-          <label>Durée de l'intervention (minutes)</label>
-          <input type="number" id="f-duree" placeholder="ex : 90" step="1" min="0" inputmode="numeric" pattern="[0-9]*">
-        </div>
-        <div class="checkbox-row full">
-          <input type="checkbox" id="f-devis-a-faire">
-          <label for="f-devis-a-faire">📝 Devis à faire (pense-bête)</label>
-        </div>
-        <div class="checkbox-row full">
-          <input type="checkbox" id="f-besoin-piece">
-          <label for="f-besoin-piece">Cette intervention nécessite une pièce détachée</label>
-        </div>
+        <input type="number" id="f-duree" style="display:none" tabindex="-1" aria-hidden="true">
       </div>
     </div>
 
@@ -2277,7 +2281,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
   <button data-nav="depot"><span class="ic">📥</span>Dépôts</button>
   <button data-nav="plus"><span class="ic">☰</span>Plus</button>
 </nav>
-<script src="app.js?v=20261228o"></script>
+<script src="app.js?v=20261228p"></script>
 
 <!-- ===================== MODALE SMS ARRIVÉE ===================== -->
 <div id="sms-arrival-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;">
