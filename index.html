@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-<link rel="stylesheet" href="styles.css?v=20261228p">
+<link rel="stylesheet" href="styles.css?v=20261228q">
 <style>
 #v2-nav{display:none}
 @media (max-width:760px){
@@ -271,6 +271,16 @@ html.da2 .stock-row:hover{box-shadow:0 0 0 2px #f5a623}
 #f-statut:has(option[value="Non_reparable"]:checked){border-color:#e0584f}
 .v2-togrow{position:relative;display:flex;justify-content:space-between;align-items:center;gap:1rem;width:100%;box-sizing:border-box;padding:0.75rem 0.95rem;border:1px solid var(--border);border-radius:12px;background:var(--bg)}
 .v2-togrow .v2-switch-txt{font-weight:600;font-size:0.95rem}
+.v2-choix{display:grid;grid-template-columns:1fr 1fr;gap:0.7rem;margin:0.4rem 0 1rem}
+.v2-choix-btn{display:flex;flex-direction:column;align-items:flex-start;gap:0.2rem;text-align:left;padding:0.9rem 1rem;border-radius:12px;border:2px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer;font:inherit}
+.v2-choix-btn strong{font-size:1rem}
+.v2-choix-btn span{font-size:0.8rem;color:var(--text-muted);font-weight:400}
+.v2-choix-btn:hover{border-color:#f5a623}
+.v2-choix-btn.btn-secondary{border-color:#f5a623;background:rgba(245,166,35,0.12)}
+.v2-choix-btn .v2-sub-on{display:none}
+.v2-choix-btn.btn-secondary .v2-sub-on{display:block;color:#f5a623}
+.v2-choix-btn.btn-secondary .v2-sub-off{display:none}
+@media(max-width:420px){.v2-choix{grid-template-columns:1fr}}
 .v2-copier{padding:0.3rem 1rem;font-size:0.9rem;border-radius:999px;margin-left:0.6rem;flex:0 0 auto}
 .v2-adr-ligne{display:flex !important;align-items:center;flex-wrap:wrap;justify-content:flex-start !important}
 .tel-row{display:flex;align-items:baseline;gap:0.6rem;margin:0.15rem 0}
@@ -1459,14 +1469,9 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
     <div class="card step" data-step="4">
       <h2>Pièces détachées</h2>
 
-      <div class="checkbox-row">
-        <input type="checkbox" id="f-garantie">
-        <label for="f-garantie">Intervention sous garantie (le client ne paie rien)</label>
-      </div>
-
-      <div style="display:flex;gap:0.6rem;margin:1rem 0;">
-        <button type="button" class="btn btn-secondary" id="open-stock-picker-btn" style="flex:1;">📦 Utiliser une pièce du stock</button>
-        <button type="button" class="btn btn-outline" id="toggle-commande-piece-btn" style="flex:1;">🛒 Commander une pièce</button>
+      <div class="v2-choix">
+        <button type="button" class="v2-choix-btn" id="open-stock-picker-btn"><strong>Pièce en stock</strong><span>Choisir dans mon stock</span></button>
+        <button type="button" class="btn-outline v2-choix-btn" id="toggle-commande-piece-btn"><strong>Pièce à commander</strong><span class="v2-sub-off">Commander chez un fournisseur</span><span class="v2-sub-on">Sélectionné : remplis la commande ci-dessous</span></button>
       </div>
 
       <div id="stock-pieces-selected-list"></div>
@@ -1500,6 +1505,9 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
     <div class="card step" data-step="5">
       <h2>Facturation</h2>
       <div class="grid">
+        <div class="field full" style="grid-column:1/-1;">
+          <label class="v2-switch v2-togrow"><span class="v2-switch-txt">Intervention sous garantie (le client ne paie rien)</span><input type="checkbox" id="f-garantie"><span class="v2-switch-track"><span class="v2-switch-dot"></span></span></label>
+        </div>
         <div class="field">
           <label>Coût main d'œuvre (€)</label>
           <input type="number" id="f-cout-mo" placeholder="0.00" step="0.01" min="0">
@@ -2281,7 +2289,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
   <button data-nav="depot"><span class="ic">📥</span>Dépôts</button>
   <button data-nav="plus"><span class="ic">☰</span>Plus</button>
 </nav>
-<script src="app.js?v=20261228p"></script>
+<script src="app.js?v=20261228q"></script>
 
 <!-- ===================== MODALE SMS ARRIVÉE ===================== -->
 <div id="sms-arrival-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;">
