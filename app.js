@@ -10349,7 +10349,6 @@ const PARAMS_SECTIONS = [
   { slug: 'charges', titre: 'Charges', icone: '💼' },
   { slug: 'archivage', titre: 'Archivage auto', icone: '📦' },
   { slug: 'logo-waze', titre: 'Logo Waze', icone: '🗺️' },
-  { slug: 'livraison', titre: 'Tarifs livraison', icone: '🚚' },
   { slug: 'export-cr', titre: 'Export CR archivés', icone: '📥' },
   { slug: 'numerotation', titre: 'Numérotation', icone: '🔢' },
   { slug: 'rib', titre: 'RIB', icone: '🏦' },

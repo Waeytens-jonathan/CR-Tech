@@ -1771,16 +1771,6 @@ html.da2.dk .hj-tile-a{color:#5aa9f0}
         </div>
       </div>
 
-      <!-- TARIFS LIVRAISON -->
-      <div class="settings-section" data-section="livraison" id="params-panel-livraison">
-        <div class="settings-section-header"><h3>🚚 Tarifs de livraison des pièces</h3><span class="settings-section-chevron">▼</span></div>
-        <div class="settings-section-body">
-          <div id="p-livraison-rows" style="margin-bottom:0.6rem;"></div>
-          <button type="button" class="btn btn-outline" id="p-livraison-add-btn" style="font-size:0.82rem;padding:0.4rem 0.8rem;">+ Ajouter un tarif</button>
-          <p style="font-size:0.75rem;color:var(--text-muted);margin:0.6rem 0 0;">Ces options apparaissent dans le menu déroulant "Livraison" lors d'une commande de pièce.</p>
-        </div>
-      </div>
-
       <!-- EXPORT CR ARCHIVÉS -->
       <div class="settings-section" data-section="export-cr" id="params-panel-export-cr">
         <div class="settings-section-header"><h3>📥 Export des comptes-rendus archivés</h3><span class="settings-section-chevron">▼</span></div>
@@ -1835,6 +1825,12 @@ html.da2.dk .hj-tile-a{color:#5aa9f0}
             <div><label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Réparation composant à partir de (€)</label><input type="number" id="p-tarif-composant" min="0" step="1" style="width:100%;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;"></div>
             <div><label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Diagnostic irréparable (€)</label><input type="number" id="p-tarif-irreparable" min="0" step="1" style="width:100%;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;"></div>
           </div>
+          <div style="margin-top:1.1rem;padding-top:0.9rem;border-top:1px solid var(--border);">
+            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.6rem;">🚚 Livraison des pièces</div>
+          <div id="p-livraison-rows" style="margin-bottom:0.6rem;"></div>
+          <button type="button" class="btn btn-outline" id="p-livraison-add-btn" style="font-size:0.82rem;padding:0.4rem 0.8rem;">+ Ajouter un tarif</button>
+          <p style="font-size:0.75rem;color:var(--text-muted);margin:0.6rem 0 0;">Ces options apparaissent dans le menu déroulant "Livraison" lors d'une commande de pièce.</p>
+        </div>
         </div>
       </div>
 
