@@ -14068,13 +14068,19 @@ function v2RdvAgencer(){
 // ==================== DEVIS RAPIDE : générer + envoyer en un geste (additif, l'ancien devis reste disponible) ====================
 function v2DqLignes(r){
   const l = buildFactureLignes(r);
-  return (l.length ? l : [{ designation: '', description: '', quantite: 1, prix_unitaire: 0 }]).map(x => newDevisRow({
+  const rows = l.map(x => newDevisRow({
     titre: x.designation, description: x.description || '', quantite: x.quantite, unite: 'unité', prix_unitaire: x.prix_unitaire, remise: 0
   }));
+  // Lignes standard toujours présentes, même si le montant n'était pas encore saisi
+  if(!rows.some(x => x.titre === "Main d'œuvre")) rows.unshift(newDevisRow({ titre: "Main d'œuvre", description: [r.appareil, `${r.marque || ''} ${r.modele || ''}`.trim()].filter(Boolean).join(' — '), prix_unitaire: 0 }));
+  if(!rows.some(x => x.titre === 'Déplacement')) rows.push(newDevisRow({ titre: 'Déplacement', prix_unitaire: 0 }));
+  return rows;
 }
+// Une ligne standard laissée à 0 € n'apparaît pas sur le devis
+function v2DqRetirerVides(rows){ return rows.filter(x => !((x.titre === "Main d'œuvre" || x.titre === 'Déplacement') && !(x.quantite * x.prix_unitaire > 0))); }
 // Crée (ou régénère) le devis lié au dossier, comme le fait le générateur habituel
 async function v2DqCreerDevis(r, rows){
-  const lignes = rows.filter(x => x.titre.trim()).map(x => ({
+  const lignes = v2DqRetirerVides(rows).filter(x => x.titre.trim()).map(x => ({
     titre: x.titre.trim(), description: (x.description || '').trim(), quantite: x.quantite, unite: x.unite,
     prix_unitaire: x.prix_unitaire, remise: x.remise, total: x.quantite * x.prix_unitaire * (1 - x.remise / 100)
   }));
@@ -14144,9 +14150,12 @@ function v2DqLignesPieces(r, rows){
   const rr = Object.assign({}, r, { piecesCommandees: v2DqPiecesJson(rows), 'cout-pieces': t.factureTotal, piecesPosees: [], stockPieces: [], pieceDeposeNom: null, 'piece-desc': '' });
   return buildFactureLignes(rr).filter(l => l.designation === 'Pièce');
 }
-function v2DqPiecesPersister(r, rows){
+function v2DqPiecesPersister(r, rows, autres){
   const t = v2DqPiecesTotaux(r, rows);
   if(!t.valides.length) return false;
+  const somme = nom => (autres || []).filter(x => x.titre === nom).reduce((s, x) => s + x.quantite * x.prix_unitaire, 0);
+  if((autres || []).some(x => x.titre === "Main d'œuvre")) r['cout-mo'] = String(somme("Main d'œuvre"));
+  if((autres || []).some(x => x.titre === 'Déplacement')) r['cout-deplacement'] = String(somme('Déplacement'));
   r.piecesCommandees = v2DqPiecesJson(rows);
   r['piece-desc'] = t.valides.map(x => x.nom.trim() ? (cleanNom(x.nom) + (x.ref && x.ref.trim() ? ` (Réf. ${cleanRef(x.ref)})` : '') + (x.statutClient === 'refusee' ? ' [refusée par le client]' : '')) : '').filter(Boolean).join(', ');
   r['prix-fournisseur'] = t.fourn > 0 ? t.fourn.toFixed(2) : '';
@@ -14236,7 +14245,7 @@ function ouvrirDevisRapide(r, apres){
     ov.querySelectorAll('.v2-dq-seg button').forEach(b => b.addEventListener('click', () => { canal = b.dataset.c; ecranEdition(); }));
     document.getElementById('v2-dq-plus-tard').addEventListener('click', async () => {
       if(modePieces){
-        try{ if(v2DqPiecesPersister(r, pieceRows)){ await saveReportToSupabase(r); showToast('Pièces et prix enregistrés dans le dossier'); } }
+        try{ if(v2DqPiecesPersister(r, pieceRows, rows)){ await saveReportToSupabase(r); showToast('Pièces et prix enregistrés dans le dossier'); } }
         catch(e){ console.error('Pièces du devis :', e); showToast('Enregistrement des pièces impossible', true); }
       }
       fin();
@@ -14257,7 +14266,7 @@ function ouvrirDevisRapide(r, apres){
       try{
         let lignesDevis = rows;
         if(modePieces){
-          if(v2DqPiecesPersister(r, pieceRows)) await saveReportToSupabase(r);
+          if(v2DqPiecesPersister(r, pieceRows, rows)) await saveReportToSupabase(r);
           const lp = v2DqLignesPieces(r, pieceRows).map(l => newDevisRow({ titre: l.designation, description: l.description || '', quantite: l.quantite, unite: 'unité', prix_unitaire: l.prix_unitaire, remise: 0 }));
           lignesDevis = [...rows.filter(x => x.titre !== 'Déplacement'), ...lp, ...rows.filter(x => x.titre === 'Déplacement')];
         }
