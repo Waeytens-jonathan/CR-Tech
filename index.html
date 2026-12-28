@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-<link rel="stylesheet" href="styles.css?v=20261228i">
+<link rel="stylesheet" href="styles.css?v=20261228j">
 <style>
 #v2-nav{display:none}
 @media (max-width:760px){
@@ -229,11 +229,20 @@ html.da2.dk .hj-tile-a{color:#5aa9f0}
 html.da2 .stock-row{background:#f1f4f8;box-shadow:0 0 0 1px rgba(13,27,42,.10),0 2px 6px rgba(13,27,42,.06);margin-bottom:0.65rem;padding:0.9rem 1rem 0.9rem 1.1rem}
 html.da2.dk .stock-row{background:#203752;box-shadow:0 0 0 1px rgba(255,255,255,.10),0 2px 8px rgba(0,0,0,.35)}
 html.da2 .stock-row:hover{box-shadow:0 0 0 2px #f5a623}
-.v2-dtabs{display:flex;border-bottom:1px solid var(--border);margin:0.9rem 0 1rem}
-.v2-dtab{flex:1;padding:0.75rem 0.2rem;background:transparent;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;color:var(--text-muted);font-weight:600;font-size:0.92rem;cursor:pointer;font-family:inherit;border-radius:0}
-.v2-dtab.on{color:var(--text);border-bottom-color:#f5a623}
-.v2-contact{display:grid;gap:0.5rem;margin:0.2rem 0 0.2rem}
-.v2-contact .btn{text-align:center;text-decoration:none;font-size:0.85rem;padding:0.55rem 0.4rem}
+.v2-dtabs{display:flex;gap:4px;padding:4px;margin:0.9rem 0 1rem;border-radius:14px;background:rgba(127,140,155,0.16)}
+.v2-dtab{flex:1;padding:0.75rem 0.2rem;background:transparent;border:0;border-radius:10px;color:var(--text-muted);font-weight:700;font-size:0.92rem;cursor:pointer;font-family:inherit}
+.v2-dtab.on{background:#f5a623;color:#0d1b2a}
+.v2-dpane[data-p="suivi"] > .detail-section > h3{display:none}
+.v2-pose-card{border:1px solid var(--border);border-radius:12px;padding:0.8rem 0.9rem;margin:0.2rem 0 1rem}
+.v2-pose-titre{font-size:0.72rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:0.4rem}
+.v2-pose-card .field > label{display:none}
+.v2-pose-row{display:flex;gap:0.5rem;margin-top:0.7rem}
+.v2-pose-row .btn{flex:1;width:auto !important;margin:0 !important;font-size:0.9rem !important;padding:0.7rem 0.5rem !important;box-shadow:none !important;letter-spacing:0 !important;justify-content:center}
+.v2-pose-card .v2-lien{display:block;width:auto !important;margin:0.5rem 0 0 !important;padding:0 !important;border:0 !important;background:transparent !important;box-shadow:none !important;color:#1a73c8 !important;font-size:0.85rem !important;font-weight:600;text-align:left;text-decoration:underline}
+.v2-fact-row{display:flex;gap:0.5rem;margin-bottom:1rem}
+.v2-fact-row .btn{flex:1;width:auto !important;margin:0 !important;font-size:0.9rem !important;padding:0.7rem 0.5rem !important;justify-content:center}
+.v2-lien-adresse{text-decoration:underline;text-decoration-style:dotted;cursor:pointer}
+.v2-dpane[data-p="client"] #cr-tel-cell .btn{background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 0.15rem !important;color:#1a73c8 !important;font-weight:600;text-decoration:underline !important}
 .v2-chipsel{margin:0.3rem 0 0.2rem}
 .v2-opts-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;margin-top:0.9rem;padding:0.8rem 0.2rem;background:transparent;border:0;border-top:1px solid var(--border);color:var(--text);font-size:0.9rem;cursor:pointer;font-family:inherit;border-radius:0;text-align:left}
 .v2-opts-toggle span:last-child{color:var(--text-muted);font-size:0.82rem}
@@ -485,7 +494,7 @@ html.da2 .stock-row:hover{box-shadow:0 0 0 2px #f5a623}
       <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.6rem;">
         <button class="btn btn-secondary" id="agenda-detail-sms-arrival-btn">💬 J'arrive</button>
         <button class="btn btn-secondary" id="agenda-detail-sms-avis">⭐ Avis</button>
-        <button class="btn btn-outline" id="agenda-detail-edit-btn">✏️ Modifier</button>
+        <button class="btn btn-outline" id="agenda-detail-edit-btn">Modifier</button>
         <button class="btn btn-outline" id="agenda-detail-cancel-btn">🚫 Annuler le RDV</button>
         <button class="btn btn-outline" id="agenda-detail-absent-btn" style="border-color:#e0584f;color:#e0584f;">🚪 Client absent</button>
         <button class="btn btn-outline" id="agenda-detail-done-btn">✅ Marquer effectué</button>
@@ -1161,20 +1170,21 @@ html.da2 .stock-row:hover{box-shadow:0 0 0 2px #f5a623}
       <div id="detail-header"></div>
 
       <!-- Actions principales -->
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.5rem;margin-bottom:0.5rem;">
-        <button class="btn btn-primary" id="detail-edit" style="font-size:0.82rem;padding:0.5rem 0.4rem;">✏️ Modifier</button>
-        <button class="btn btn-outline" id="detail-documents-btn" style="font-size:0.82rem;padding:0.5rem 0.4rem;">📄 Documents</button>
-        <button class="btn btn-outline" id="detail-email-btn" style="font-size:0.82rem;padding:0.5rem 0.4rem;">✅ Envoyer CR+Facture</button>
+      <div style="display:grid;grid-template-columns:1fr;gap:0.5rem;margin-bottom:0.5rem;">
+        <button class="btn btn-primary" id="detail-edit" style="font-size:0.82rem;padding:0.5rem 0.4rem;">Modifier</button>
+        <button class="btn btn-outline" id="detail-documents-btn" style="font-size:0.82rem;padding:0.5rem 0.4rem;">Documents</button>
+        <button class="btn btn-outline" id="detail-email-btn" style="font-size:0.82rem;padding:0.5rem 0.4rem;">Envoyer CR + Facture</button>
       </div>
 
       <!-- Action "Poser la pièce" — mise en avant -->
-      <button class="btn btn-secondary" id="detail-pose-piece-btn" style="display:none;width:100%;font-size:1rem;font-weight:700;padding:0.85rem 1rem;margin-bottom:0.6rem;box-shadow:0 4px 14px rgba(26,115,200,0.35);letter-spacing:0.01em;">🔧 Poser la pièce</button>
+      <button class="btn btn-secondary" id="detail-pose-piece-btn" style="display:none;width:100%;font-size:1rem;font-weight:700;padding:0.85rem 1rem;margin-bottom:0.6rem;box-shadow:0 4px 14px rgba(26,115,200,0.35);letter-spacing:0.01em;">Poser la pièce</button>
 
       <!-- Actions contextuelles (visibles seulement quand pertinentes) -->
       <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem;" id="detail-extra-actions">
-        <button class="btn btn-outline" id="detail-rdv-pose-btn" style="display:none;font-size:0.82rem;">📅 RDV pose pièce</button>
+        <button class="btn btn-outline" id="detail-rdv-pose-btn" style="display:none;font-size:0.82rem;">RDV pose pièce</button>
       </div>
 
+      <div id="v2-holder" style="display:none;"></div>
       <div id="detail-content"></div>
     </div>
   </div>
@@ -1218,6 +1228,7 @@ html.da2 .stock-row:hover{box-shadow:0 0 0 2px #f5a623}
   <!-- Menu "Plus d'actions" -->
   <div id="more-actions-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:10001;align-items:flex-end;justify-content:center;">
     <div style="background:var(--card-bg);border-radius:20px 20px 0 0;padding:1.2rem;width:100%;max-width:480px;">
+      <button class="btn btn-outline" id="detail-copy-addr-btn" style="width:100%;text-align:left;margin-bottom:0.5rem;">Copier l'adresse</button>
       <button class="btn btn-secondary" id="detail-avis-btn" style="width:100%;text-align:left;margin-bottom:0.5rem;">⭐ Avis</button>
       <button class="btn btn-outline" id="detail-add-appareil-btn" style="width:100%;text-align:left;border-color:var(--blue);color:var(--blue);margin-bottom:0.5rem;">➕ Ajouter un appareil</button>
       <button class="btn btn-outline" id="detail-rouvrir-sav-btn" style="display:none;width:100%;text-align:left;border-color:#e0584f;color:#e0584f;margin-bottom:0.5rem;">🛠️ Ouvrir un SAV</button>
@@ -2244,7 +2255,7 @@ html.da2 .stock-row:hover{box-shadow:0 0 0 2px #f5a623}
   <button data-nav="depot"><span class="ic">📥</span>Dépôts</button>
   <button data-nav="plus"><span class="ic">☰</span>Plus</button>
 </nav>
-<script src="app.js?v=20261228i"></script>
+<script src="app.js?v=20261228j"></script>
 
 <!-- ===================== MODALE SMS ARRIVÉE ===================== -->
 <div id="sms-arrival-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;">

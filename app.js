@@ -13693,6 +13693,28 @@ function v2DetailOptions(c){
   corps.addEventListener('change', maj);
   maj();
 }
+// Boutons statiques de la fiche (hors #detail-content) : remis à l'abri avant chaque rendu, puis rangés dans les onglets
+const V2_BTN_IDS = ['detail-pose-piece-btn', 'detail-rdv-pose-btn', 'detail-documents-btn', 'detail-email-btn'];
+function v2DetailRescue(){
+  const holder = document.getElementById('v2-holder');
+  if(!holder) return;
+  if(window._v2Obs){ window._v2Obs.forEach(o => o.disconnect()); window._v2Obs = []; }
+  V2_BTN_IDS.forEach(id => { const b = document.getElementById(id); if(b) holder.appendChild(b); });
+}
+function v2DetailRestoreSecours(){
+  const grille = document.getElementById('detail-edit')?.parentNode;
+  const extra = document.getElementById('detail-extra-actions');
+  ['detail-documents-btn', 'detail-email-btn'].forEach(id => { const b = document.getElementById(id); if(b && grille) grille.appendChild(b); });
+  const p = document.getElementById('detail-pose-piece-btn'); if(p && extra) extra.parentNode.insertBefore(p, extra);
+  const q = document.getElementById('detail-rdv-pose-btn'); if(q && extra) extra.appendChild(q);
+  if(extra) extra.style.display = '';
+}
+function v2Surveiller(zone, refresh){
+  const o = new MutationObserver(refresh);
+  o.observe(zone, { attributes: true, subtree: true, attributeFilter: ['style'] });
+  (window._v2Obs = window._v2Obs || []).push(o);
+  refresh();
+}
 function v2DetailOnglets(r, container){
   if(container) return;
   const c = document.getElementById('detail-content');
@@ -13718,17 +13740,6 @@ function v2DetailOnglets(r, container){
   tabs.className = 'v2-dtabs';
   tabs.setAttribute('role', 'tablist');
   tabs.innerHTML = defs.map(d => `<button type="button" class="v2-dtab" role="tab" data-t="${d[0]}">${d[1]}</button>`).join('');
-  const addr = `${r.adresse||''} ${r.cp||''} ${r.ville||''}`.trim();
-  const tel = String(r.tel || r['tel-interlocuteur'] || '').replace(/[^\d+]/g, '');
-  const contact = document.createElement('div');
-  contact.className = 'v2-contact';
-  contact.innerHTML =
-    (tel ? `<a class="btn btn-outline" href="tel:${escapeHtml(tel)}">Appeler</a><a class="btn btn-outline" href="sms:${escapeHtml(tel)}">Message</a>` : '') +
-    (addr ? `<button type="button" class="btn btn-outline v2-contact-waze">Waze</button>` : '');
-  if(!contact.children.length) contact.style.display = 'none';
-  contact.style.gridTemplateColumns = 'repeat(' + Math.max(1, contact.children.length) + ',1fr)';
-  contact.querySelector('.v2-contact-waze')?.addEventListener('click', () => openWaze(addr));
-  c.appendChild(contact);
   c.appendChild(tabs);
   const elems = {};
   defs.forEach(d => {
@@ -13739,6 +13750,55 @@ function v2DetailOnglets(r, container){
     c.appendChild(p);
     elems[d[0]] = p;
   });
+
+  // --- Suivi : une carte « Pièce commandée » qui regroupe le suivi, la réception en stock, Poser la pièce et RDV pose pièce
+  ['quick-statut', 'quick-paiement', 'quick-piece-suivi', 'quick-type-client'].forEach(i => v2DetailChipsDepuisSelect(c.querySelector('#' + i)));
+  const champPiece = c.querySelector('#quick-piece-suivi')?.closest('.field');
+  const stockBtns = ['quick-piece-recue-stock-btn', 'quick-piece-devis-stock-btn'].map(i => c.querySelector('#' + i)).filter(Boolean);
+  const poseBtn = document.getElementById('detail-pose-piece-btn');
+  const rdvBtn = document.getElementById('detail-rdv-pose-btn');
+  const carte = document.createElement('div');
+  carte.className = 'v2-pose-card';
+  carte.innerHTML = '<div class="v2-pose-titre">Pièce commandée</div>';
+  if(champPiece){ champPiece.style.marginTop = '0'; carte.appendChild(champPiece); }
+  stockBtns.forEach(b => { b.classList.add('v2-lien'); b.style.cssText = ''; carte.appendChild(b); });
+  const rangee = document.createElement('div');
+  rangee.className = 'v2-pose-row';
+  if(poseBtn) rangee.appendChild(poseBtn);
+  if(rdvBtn) rangee.appendChild(rdvBtn);
+  carte.appendChild(rangee);
+  const sectionSuivi = elems.suivi.querySelector('.detail-section');
+  if(sectionSuivi){
+    const h = sectionSuivi.querySelector(':scope > h3');
+    if(h) h.insertAdjacentElement('afterend', carte); else sectionSuivi.prepend(carte);
+  } else elems.suivi.prepend(carte);
+  v2Surveiller(carte, () => {
+    const visibles = [poseBtn, rdvBtn].some(b => b && b.style.display !== 'none');
+    rangee.style.display = visibles ? '' : 'none';
+    carte.style.display = (visibles || champPiece || stockBtns.length) ? '' : 'none';
+  });
+
+  // --- Facture : Documents et Envoyer CR + Facture au même endroit que la facturation
+  const docBtn = document.getElementById('detail-documents-btn');
+  const mailBtn = document.getElementById('detail-email-btn');
+  const rangeeFact = document.createElement('div');
+  rangeeFact.className = 'v2-fact-row';
+  if(docBtn) rangeeFact.appendChild(docBtn);
+  if(mailBtn) rangeeFact.appendChild(mailBtn);
+  elems.facture.prepend(rangeeFact);
+
+  // --- Client : numéro et adresse deviennent des liens (plus de boutons Waze / Copier adresse)
+  const addr = `${r.adresse||''} ${r.cp||''} ${r.ville||''}`.trim();
+  const clientPane = elems.client;
+  clientPane.querySelectorAll('.btn').forEach(b => {
+    if(/openWaze|copyAddr/.test(b.getAttribute('onclick') || '')) b.parentNode && b.parentNode.remove();
+  });
+  if(addr){
+    const ligne = [...clientPane.querySelectorAll('.detail-row')].find(x => /^Adresse/.test(x.querySelector('.dlabel')?.textContent || ''));
+    const val = ligne && ligne.querySelector('.dvalue');
+    if(val){ val.classList.add('v2-lien-adresse'); val.setAttribute('role', 'link'); val.tabIndex = 0; val.addEventListener('click', () => openWaze(addr)); val.addEventListener('keydown', e => { if(e.key === 'Enter') openWaze(addr); }); }
+  }
+
   function montrer(n){
     window._v2DetTab = { id, tab: n };
     defs.forEach(d => {
@@ -13749,19 +13809,26 @@ function v2DetailOnglets(r, container){
     });
   }
   tabs.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if(b) montrer(b.dataset.t); });
-  ['quick-statut', 'quick-paiement', 'quick-piece-suivi', 'quick-type-client'].forEach(i => v2DetailChipsDepuisSelect(c.querySelector('#' + i)));
   v2DetailOptions(c);
   const memo = window._v2DetTab;
   montrer(memo && memo.id === id && elems[memo.tab] ? memo.tab : 'suivi');
+  const extra = document.getElementById('detail-extra-actions'); if(extra) extra.style.display = 'none';
 }
 (function(){
   const _rdc2 = renderDetailContent;
   renderDetailContent = function(r, container){
+    if(!container) v2DetailRescue();
     const res = _rdc2.apply(this, arguments);
-    try{ v2DetailOnglets(r, container); }catch(e){ console.error('Fiche en onglets :', e); }
+    try{ v2DetailOnglets(r, container); }
+    catch(e){ console.error('Fiche en onglets :', e); if(!container) v2DetailRestoreSecours(); }
     return res;
   };
 })();
+// « Copier l'adresse » : dans le menu ⋯
+document.getElementById('detail-copy-addr-btn')?.addEventListener('click', () => {
+  const r = currentDetailReport; if(!r) return;
+  copyAddr(`${r.adresse||''}${r.adresse2 ? ', ' + r.adresse2 : ''} ${r.cp||''} ${r.ville||''}`.trim());
+});
 
 // ==================== PHRASES RAPIDES POUR LE RAPPORT ====================
 (function(){
