@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-<link rel="stylesheet" href="styles.css?v=20261228q">
+<link rel="stylesheet" href="styles.css?v=20261228s">
 <style>
 #v2-nav{display:none}
 @media (max-width:760px){
@@ -241,7 +241,7 @@ html.da2 .stock-row:hover{box-shadow:0 0 0 2px #f5a623}
 .v2-pose-card .v2-lien{display:block;width:auto !important;margin:0.5rem 0 0 !important;padding:0 !important;border:0 !important;background:transparent !important;box-shadow:none !important;color:#1a73c8 !important;font-size:0.85rem !important;font-weight:600;text-align:left;text-decoration:underline}
 .v2-fact-row{display:flex;gap:0.5rem;margin-bottom:1rem}
 .v2-fact-row .btn{flex:1;width:auto !important;margin:0 !important;font-size:0.9rem !important;padding:0.7rem 0.5rem !important;justify-content:center}
-.v2-lien-adresse{text-decoration:underline;text-decoration-style:dotted;cursor:pointer}
+.v2-lien-adresse{text-decoration:none;cursor:pointer}
 .v2-dpane[data-p="client"] #cr-tel-cell .btn{background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 0.15rem !important;color:#1a73c8 !important;font-weight:600;text-decoration:underline !important}
 .v2-chipsel{margin:0.3rem 0 0.2rem}
 .v2-opts-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;margin-top:0.9rem;padding:0.8rem 0.2rem;background:transparent;border:0;border-top:1px solid var(--border);color:var(--text);font-size:0.9rem;cursor:pointer;font-family:inherit;border-radius:0;text-align:left}
@@ -281,6 +281,24 @@ html.da2 .stock-row:hover{box-shadow:0 0 0 2px #f5a623}
 .v2-choix-btn.btn-secondary .v2-sub-on{display:block;color:#f5a623}
 .v2-choix-btn.btn-secondary .v2-sub-off{display:none}
 @media(max-width:420px){.v2-choix{grid-template-columns:1fr}}
+#v2-dq-card{display:none}
+.v2-besoin-field:has(#f-besoin-piece:checked) + #v2-dq-card{display:block}
+.v2-dq-card-in{border:2px solid #f5a623;border-radius:12px;padding:0.85rem 1rem;background:rgba(245,166,35,0.08)}
+.v2-dq-card-t{font-size:0.85rem;color:var(--text-muted);margin-top:0.25rem}
+.v2-dq-ov{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:10060;display:flex;align-items:center;justify-content:center;padding:1rem}
+.v2-dq{background:var(--card-bg,#fff);color:var(--text);border-radius:16px;padding:1.2rem;max-width:420px;width:100%;max-height:92vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+.v2-dq-h{display:flex;justify-content:space-between;align-items:center;gap:0.6rem}
+.v2-dq-chip{font-size:0.78rem;font-weight:700;padding:0.2rem 0.7rem;border-radius:999px;background:rgba(79,140,255,0.15);color:#4f8cff}
+.v2-dq-sub{font-size:0.85rem;color:var(--text-muted);margin-top:0.15rem}
+.v2-dq-box{border:1px solid var(--border);border-radius:12px;padding:0.4rem 0.9rem;margin-top:0.9rem}
+.v2-dq-ln{display:flex;justify-content:space-between;align-items:center;gap:0.6rem;padding:0.5rem 0;border-bottom:1px solid var(--border);font-size:0.92rem}
+.v2-dq-ln input{width:5.5rem;text-align:right}
+.v2-dq-lab{font-size:0.82rem;color:var(--text-muted);margin-top:0.9rem}
+.v2-dq-seg{grid-template-columns:repeat(3,1fr);margin-top:0.4rem;margin-bottom:0}
+.v2-dq-seg .v2-choix-btn{padding:0.65rem 0.6rem}
+.v2-dq-st{display:flex;align-items:center;gap:0.6rem;padding:0.45rem 0;font-size:0.92rem}
+.v2-dq-dot{width:10px;height:10px;border-radius:50%;background:var(--border);flex:none}
+.v2-dq-dot.ok{background:#3fbf6f}
 .v2-copier{padding:0.3rem 1rem;font-size:0.9rem;border-radius:999px;margin-left:0.6rem;flex:0 0 auto}
 .v2-adr-ligne{display:flex !important;align-items:center;flex-wrap:wrap;justify-content:flex-start !important}
 .tel-row{display:flex;align-items:baseline;gap:0.6rem;margin:0.15rem 0}
@@ -1437,8 +1455,12 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
             <button type="button" class="btn btn-outline" id="f-codes-btn" style="padding:0.25rem 0.7rem;font-size:0.8rem;">🔍 Code défaut</button></label>
           <textarea id="f-diagnostic" placeholder="Diagnostic posé après examen"></textarea>
         </div>
-        <div class="field full">
+        <div class="field full v2-besoin-field">
           <label class="v2-switch v2-togrow"><span class="v2-switch-txt">Besoin pièce ?</span><input type="checkbox" id="f-besoin-piece"><span class="v2-switch-track"><span class="v2-switch-dot"></span></span></label>
+        </div>
+        <div class="field full" id="v2-dq-card">
+          <div class="v2-dq-card-in"><div style="font-weight:700;">Devis prêt à générer</div><div class="v2-dq-card-t">Pièce, main d'œuvre et déplacement sont repris du dossier. Rien à ressaisir.</div>
+          <button type="button" class="btn btn-primary" id="v2-dq-start" style="width:100%;margin-top:0.7rem;">Enregistrer et préparer le devis</button></div>
         </div>
         <div class="field full">
           <label>Travaux effectués</label>
@@ -2289,7 +2311,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
   <button data-nav="depot"><span class="ic">📥</span>Dépôts</button>
   <button data-nav="plus"><span class="ic">☰</span>Plus</button>
 </nav>
-<script src="app.js?v=20261228q"></script>
+<script src="app.js?v=20261228s"></script>
 
 <!-- ===================== MODALE SMS ARRIVÉE ===================== -->
 <div id="sms-arrival-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;">

@@ -14054,6 +14054,164 @@ function v2RdvAgencer(){
   };
 })();
 
+// ==================== DEVIS RAPIDE : générer + envoyer en un geste (additif, l'ancien devis reste disponible) ====================
+function v2DqLignes(r){
+  const l = buildFactureLignes(r);
+  return (l.length ? l : [{ designation: '', description: '', quantite: 1, prix_unitaire: 0 }]).map(x => newDevisRow({
+    titre: x.designation, description: x.description || '', quantite: x.quantite, unite: 'unité', prix_unitaire: x.prix_unitaire, remise: 0
+  }));
+}
+// Crée (ou régénère) le devis lié au dossier, comme le fait le générateur habituel
+async function v2DqCreerDevis(r, rows){
+  const lignes = rows.filter(x => x.titre.trim()).map(x => ({
+    titre: x.titre.trim(), description: (x.description || '').trim(), quantite: x.quantite, unite: x.unite,
+    prix_unitaire: x.prix_unitaire, remise: x.remise, total: x.quantite * x.prix_unitaire * (1 - x.remise / 100)
+  }));
+  if(!lignes.length) throw new Error('Aucune ligne');
+  const montantTotal = lignes.reduce((s, l) => s + l.total, 0);
+  const dateEmission = todayISO();
+  const existant = devisLight.find(d => d.rapport_app_id === r.id);
+  let numero, annee, sequence, devisAppId;
+  if(existant){ numero = existant.numero; annee = existant.annee; sequence = existant.sequence; devisAppId = existant.app_id; }
+  else { ({ annee, sequence, numero } = await getNextDevisNumero()); devisAppId = 'devis_' + Date.now(); }
+  let acMontant = (r['paiement-statut'] === 'Acompte') ? (parseFloat(r['acompte-montant']) || 0) : 0;
+  let acMode = acMontant > 0 ? (r['paiement-moyen'] || '') : '';
+  if(!acMontant && r.depot_app_id){
+    const dep = depots.find(x => x.app_id === r.depot_app_id);
+    if(dep && parseFloat(dep.acompte_montant) > 0){ acMontant = parseFloat(dep.acompte_montant); acMode = dep.acompte_mode || ''; }
+  }
+  const doc = generateDevisPdf(r, numero, lignes, montantTotal, dateEmission, acMontant > 0 ? { montant: acMontant, mode: acMode } : null, r['piece-delai'] || '');
+  const pdfBase64 = doc.output('datauristring').split(',')[1];
+  const devisRow = {
+    app_id: devisAppId, numero, annee, sequence, date_emission: dateEmission, rapport_app_id: r.id, client_id: r.client_id || null,
+    client_nom: r.nom || '', client_prenom: r.prenom || '', client_adresse: r.adresse || '', client_cp: r.cp || '', client_ville: r.ville || '',
+    lignes: JSON.stringify(lignes), montant_total: montantTotal, pdf_base64: pdfBase64, statut: 'genere'
+  };
+  let token = null;
+  if(existant){
+    const { data } = await sb.from('devis').select('token').eq('app_id', devisAppId).single();
+    token = data && data.token;
+    if(!token){ token = 'dvt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10); devisRow.token = token; }
+    const { error } = await sb.from('devis').update(devisRow).eq('app_id', devisAppId);
+    if(error) throw error;
+  } else {
+    token = 'dvt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+    devisRow.token = token; devisRow.statut_client = 'en_attente';
+    const { error } = await sb.from('devis').insert(devisRow);
+    if(error) throw error;
+    devisLight.push({ app_id: devisAppId, numero, rapport_app_id: r.id, annee, sequence });
+  }
+  if(r['devis-a-faire']){ r['devis-a-faire'] = false; try{ await saveReportToSupabase(r); }catch(e){ console.error(e); } }
+  return { devisAppId, numero, token, pdfBase64, montant: montantTotal };
+}
+
+function ouvrirDevisRapide(r, apres){
+  const fin = () => { const o = document.getElementById('v2-dq-ov'); if(o) o.remove(); if(typeof apres === 'function') apres(); };
+  const rows = v2DqLignes(r);
+  const tel = String(r.tel || '').split(/[\/;,\n]/)[0].replace(/[^\d+]/g, '');
+  let canal = tel ? 'sms' : (r.email || r.client_id ? 'mail' : 'site');
+  const eur = n => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',') + ' €';
+  let ov = document.getElementById('v2-dq-ov'); if(ov) ov.remove();
+  ov = document.createElement('div'); ov.id = 'v2-dq-ov'; ov.className = 'v2-dq-ov';
+  document.body.appendChild(ov);
+  const nom = `${r.prenom || ''} ${r.nom || ''}`.trim() || 'Client';
+  function ecranEdition(){
+    ov.innerHTML = '<div class="v2-dq">' +
+      '<div class="v2-dq-h"><div style="font-weight:700;font-size:1.05rem;">Devis</div><span class="v2-dq-chip">En devis</span></div>' +
+      '<div class="v2-dq-sub">' + escapeHtml(nom) + (r.appareil ? ' · ' + escapeHtml(r.appareil) : '') + '</div>' +
+      '<div class="v2-dq-box">' + rows.map((x, i) => '<div class="v2-dq-ln"><span>' + escapeHtml(x.titre || 'Ligne') + (x.quantite > 1 ? ' × ' + x.quantite : '') + '</span><input type="number" step="0.01" min="0" value="' + x.prix_unitaire + '" data-i="' + i + '" aria-label="Prix unitaire"></div>').join('') +
+      '<div class="v2-dq-ln" style="border:0;padding-top:0.6rem;"><b>Total</b><b id="v2-dq-total" style="font-size:1.15rem;">' + eur(rows.reduce((s, x) => s + x.quantite * x.prix_unitaire, 0)) + '</b></div></div>' +
+      '<div class="v2-dq-lab">Envoyer par</div><div class="v2-choix v2-dq-seg">' +
+      [['sms', 'SMS', 'Lien de réponse'], ['mail', 'Email', 'PDF + lien'], ['site', 'Sur place', 'Accord du client']].map(c => '<button type="button" class="v2-choix-btn' + (canal === c[0] ? ' btn-secondary' : '') + '" data-c="' + c[0] + '"><strong>' + c[1] + '</strong><span>' + c[2] + '</span></button>').join('') + '</div>' +
+      '<div class="v2-dq-lab" id="v2-dq-err" style="color:#e0584f;"></div>' +
+      '<button type="button" class="btn btn-primary" id="v2-dq-go" style="width:100%;margin-top:0.8rem;">' + (canal === 'site' ? 'Créer le devis' : 'Envoyer le devis') + '</button>' +
+      '<div style="display:flex;justify-content:space-between;margin-top:0.7rem;"><button type="button" class="v2-lien-btn" id="v2-dq-detail">Modifier en détail</button><button type="button" class="v2-lien-btn" id="v2-dq-plus-tard">Plus tard</button></div></div>';
+    ov.querySelectorAll('input[data-i]').forEach(inp => inp.addEventListener('input', () => {
+      rows[+inp.dataset.i].prix_unitaire = parseFloat(inp.value) || 0;
+      document.getElementById('v2-dq-total').textContent = eur(rows.reduce((s, x) => s + x.quantite * x.prix_unitaire, 0));
+    }));
+    ov.querySelectorAll('.v2-dq-seg button').forEach(b => b.addEventListener('click', () => { canal = b.dataset.c; ecranEdition(); }));
+    document.getElementById('v2-dq-plus-tard').addEventListener('click', fin);
+    document.getElementById('v2-dq-detail').addEventListener('click', () => {
+      ov.remove(); window._v2DqAncien = true; currentDetailReport = r;
+      document.getElementById('generer-devis-btn').click(); window._v2DqAncien = false;
+      if(typeof apres === 'function') apres();
+    });
+    document.getElementById('v2-dq-go').addEventListener('click', async () => {
+      const go = document.getElementById('v2-dq-go'), err = document.getElementById('v2-dq-err');
+      err.textContent = '';
+      let email = '';
+      if(canal === 'sms' && !tel){ err.textContent = 'Numéro de téléphone manquant'; return; }
+      if(canal === 'mail'){ email = await getEmailAJour(r); if(!email){ err.textContent = 'Email du client manquant'; return; } }
+      go.disabled = true; go.textContent = 'Création du devis…';
+      let dv;
+      try{ dv = await v2DqCreerDevis(r, rows); }
+      catch(e){ console.error('Devis rapide :', e); err.textContent = 'Échec de la création du devis'; go.disabled = false; go.textContent = 'Réessayer'; return; }
+      if(r.statut !== 'En_devis' && r.statut !== 'Terminée'){ /* statut laissé tel quel */ }
+      try{
+        if(canal === 'mail'){
+          const { error } = await sb.functions.invoke('send-devis', { body: { email, nom: r.nom, prenom: r.prenom, numero: dv.numero, montant: dv.montant, pdf_base64: dv.pdfBase64, token: dv.token } });
+          if(error) throw error;
+        }
+        if(canal !== 'site') await sb.from('devis').update({ statut: 'envoye' }).eq('app_id', dv.devisAppId);
+      }catch(e){ console.error('Envoi devis :', e); err.textContent = 'Devis créé mais envoi impossible : réessaie depuis le dossier'; go.disabled = false; go.textContent = 'Réessayer'; return; }
+      ecranSuivi(dv);
+      if(canal === 'sms'){
+        const base = 'https://www.technikhome.fr/reponse-devis.html?token=' + encodeURIComponent(dv.token);
+        ouvrirSms(tel, `Bonjour ${r.prenom || ''}, voici votre devis Technik-Home n° ${dv.numero} de ${eur(dv.montant)}.\nAccepter : ${base}&action=accepter\nRefuser : ${base}&action=refuser\nJonathan - 07 59 70 54 97`);
+      }
+    });
+  }
+  function ecranSuivi(dv){
+    const lib = canal === 'sms' ? 'Envoyé par SMS' : canal === 'mail' ? 'Envoyé par email' : 'Devis créé';
+    ov.innerHTML = '<div class="v2-dq"><div class="v2-dq-h"><div style="font-weight:700;font-size:1.05rem;">Devis ' + escapeHtml(dv.numero) + '</div><span class="v2-dq-chip">En devis</span></div>' +
+      '<div class="v2-dq-sub">' + escapeHtml(nom) + ' · ' + eur(dv.montant) + '</div>' +
+      '<div class="v2-dq-box"><div class="v2-dq-st"><span class="v2-dq-dot ok"></span>' + lib + '</div><div class="v2-dq-st"><span class="v2-dq-dot"></span>En attente de la réponse du client</div></div>' +
+      (canal === 'site'
+        ? '<div class="v2-dq-lab">Réponse du client</div><div class="v2-choix"><button type="button" class="v2-choix-btn" id="v2-dq-ok"><strong>Il accepte</strong><span>Dossier en attente de pièce</span></button><button type="button" class="v2-choix-btn" id="v2-dq-ko"><strong>Il refuse</strong><span>Dossier classé terminé</span></button></div>'
+        : '<div class="v2-dq-lab">Le statut du dossier changera tout seul dès que le client répond.</div>') +
+      '<button type="button" class="btn btn-primary" id="v2-dq-fin" style="width:100%;margin-top:0.8rem;">Terminer</button></div>';
+    document.getElementById('v2-dq-fin').addEventListener('click', fin);
+    const ok = document.getElementById('v2-dq-ok'), ko = document.getElementById('v2-dq-ko');
+    if(ok) ok.addEventListener('click', async () => {
+      try{
+        const dateJour = new Date().toISOString().slice(0, 10);
+        const { error } = await sb.from('devis').update({ statut_client: 'accepte', date_reponse_client: dateJour, reponse_vue: true }).eq('app_id', dv.devisAppId);
+        if(error) throw error;
+        const d = devisLight.find(x => x.app_id === dv.devisAppId); if(d){ d.statut_client = 'accepte'; d.date_reponse_client = dateJour; }
+        await synchroStatutsEnDevis(); showToast('Devis accepté : dossier en attente de pièce'); fin();
+      }catch(e){ console.error(e); showToast('Échec de la mise à jour', true); }
+    });
+    if(ko) ko.addEventListener('click', async () => {
+      try{ await classerDevisSansSuite(dv.devisAppId, r.id, 'Refusé par le client (sur place)', 'refuse'); showToast('Devis refusé : dossier classé'); fin(); }
+      catch(e){ console.error(e); showToast('Échec de la mise à jour', true); }
+    });
+  }
+  ecranEdition();
+}
+
+// Étape 3 du compte-rendu : « Enregistrer et préparer le devis »
+document.getElementById('v2-dq-start')?.addEventListener('click', async () => {
+  const b = document.getElementById('v2-dq-start');
+  b.disabled = true;
+  try{
+    const data = await saveCurrentReport();
+    if(!data) return;
+    showToast('Compte-rendu enregistré');
+    const r = reports.find(x => x.id === data.id) || data;
+    ouvrirDevisRapide(r, avancerAppareilSuivantOuTerminer);
+  }finally{ b.disabled = false; }
+});
+// Fiche dossier « En devis » sans devis : le bouton habituel ouvre le devis rapide (l'ancien reste via « Modifier en détail »)
+document.getElementById('generer-devis-btn')?.addEventListener('click', e => {
+  if(window._v2DqAncien || !currentDetailReport) return;
+  const r = currentDetailReport;
+  if(r.statut === 'En_devis' && !devisLight.find(d => d.rapport_app_id === r.id)){
+    e.stopImmediatePropagation();
+    ouvrirDevisRapide(r);
+  }
+}, true);
+
 // ==================== PHRASES RAPIDES POUR LE RAPPORT ====================
 (function(){
   return; // phrases rapides retirées (demande utilisateur)
