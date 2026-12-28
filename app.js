@@ -3163,6 +3163,7 @@ async function loadDevisLight(){
     const { data, error } = await sb.from('devis').select('app_id,numero,rapport_app_id,annee,sequence,statut,statut_client,motif_refus,date_reponse_client,date_emission').order('sequence', { ascending: false });
     if(error) throw error;
     devisLight = data || [];
+    try{ if(document.getElementById('view-list')?.classList.contains('active')) renderList(); }catch(_){}
   }catch(e){
     console.error('Erreur chargement devis :', e);
     devisLight = [];
@@ -3269,6 +3270,13 @@ function cleanRef(ref){
 // Nettoie un nom de pièce des virgules/espaces parasites en fin de chaîne
 function cleanNom(nom){
   return String(nom || '').replace(/\s*,\s*$/, '').trim();
+}
+
+// Rappel « Devis à faire » : case des anciens dossiers, ou dossier « En devis » sans devis créé
+function devisAFaire(r){
+  if(!r || r._isDraft) return false;
+  if(r['devis-a-faire']) return true;
+  return r.statut === 'En_devis' && !(typeof devisLight !== 'undefined' && devisLight.find(d => d.rapport_app_id === r.id));
 }
 
 function buildFactureLignes(r){
@@ -8256,14 +8264,6 @@ document.getElementById('save-btn').addEventListener('click', async () => {
   const data = await saveCurrentReport();
   if(!data) return;
   showToast('Compte-rendu enregistré');
-  // Statut « En devis » sans devis : on propose le devis rapide, avec la pièce et les montants saisis
-  try{
-    const rd = reports.find(x => x.id === data.id) || data;
-    if(data.statut === 'En_devis' && typeof ouvrirDevisRapide === 'function' && !devisLight.find(d => d.rapport_app_id === rd.id)){
-      ouvrirDevisRapide(rd, avancerAppareilSuivantOuTerminer);
-      return;
-    }
-  }catch(e){ console.error('Devis rapide :', e); }
   avancerAppareilSuivantOuTerminer();
 });
 
@@ -8394,7 +8394,7 @@ function buildListItem(r){
       default: statutBadge = '<span class="badge orange">🔄 En cours</span>';
     }
   }
-  const savBadge = (r.is_sav ? '<span class="badge red" style="font-size:0.7rem;">🛠️ SAV</span>' : '') + (r['devis-a-faire'] ? '<span class="badge" style="background:rgba(245,166,35,0.18);color:#f5a623;border:1px solid #f5a623;font-size:0.7rem;margin-left:4px;">📝 Devis à faire</span>' : '');
+  const savBadge = (r.is_sav ? '<span class="badge red" style="font-size:0.7rem;">🛠️ SAV</span>' : '') + (devisAFaire(r) ? '<span class="badge" style="background:rgba(245,166,35,0.18);color:#f5a623;border:1px solid #f5a623;font-size:0.7rem;margin-left:4px;">📝 Devis à faire</span>' : '');
   const archiveDateFmt = r.statut === 'archivé' && r.date_archivage
     ? `<span style="font-size:0.75rem;color:var(--text-muted);"> · Archivé le ${new Date(r.date_archivage).toLocaleDateString('fr-FR')}</span>`
     : '';
@@ -8645,7 +8645,7 @@ function buildDossierItem(rapports){
   }
   if(hasSAV) statutBadge += '<span class="badge red" style="font-size:0.7rem;margin-left:4px;">🛠️ SAV</span>';
   if(rapports.some(r => estEnRetardPaiement(r))) statutBadge += '<span class="badge" style="background:rgba(224,88,79,0.2);color:#e0584f;border:1px solid #e0584f;font-size:0.7rem;margin-left:4px;">⚠️ Impayé</span>';
-  if(rapports.some(r => r['devis-a-faire'])) statutBadge += '<span class="badge" style="background:rgba(245,166,35,0.18);color:#f5a623;border:1px solid #f5a623;font-size:0.7rem;margin-left:4px;">📝 Devis à faire</span>';
+  if(rapports.some(r => devisAFaire(r))) statutBadge += '<span class="badge" style="background:rgba(245,166,35,0.18);color:#f5a623;border:1px solid #f5a623;font-size:0.7rem;margin-left:4px;">📝 Devis à faire</span>';
   if(rapports.some(r => r['dossier-assurance'])) statutBadge += '<span class="badge" style="background:rgba(26,115,200,0.15);color:#1a73c8;border:1px solid #1a73c8;font-size:0.7rem;margin-left:4px;">🛡️ Assurance</span>';
 
   // RDV de pose-pièce déjà programmé
@@ -13332,6 +13332,7 @@ async function renderJournee(){
   const autres = jour.filter(r => r !== prochain);
 
   const nbDevis = (typeof devisLight !== 'undefined' ? devisLight : []).filter(d => d.statut_client === 'en_attente').length;
+  const nbDevisAFaire = (typeof reports !== 'undefined' ? reports : []).filter(r => devisAFaire(r)).length;
   const nbImpayes = (function(){ try{
     const ids = new Set();
     (typeof reports !== 'undefined' ? reports : []).forEach(r => { if(r.statut !== 'archivé' && !r._isDraft && estEnRetardPaiement(r)) ids.add(r.dossier_id || ('solo_' + (r.app_id||r.id))); });
@@ -13382,6 +13383,7 @@ async function renderJournee(){
       <span class="hj-tile-l">${label}<br><span class="hj-tile-a">${action}</span></span></button>`;
   html += `<div class="hj-h">À faire</div>
     <div class="hj-grid">
+      ${nbDevisAFaire ? tuile(nbDevisAFaire, 'Devis à faire', 'Créer le devis', 'devis-a-faire', '#f5a623') : ''}
       ${tuile(nbDevis, 'Devis sans réponse', 'Relancer', 'relance-devis', '#1a73c8')}
       ${tuile(nbImpayes, 'Factures impayées (&gt; 15 j)', 'Voir les dossiers', 'list', '#b3261e')}
       ${tuile(nbPieces, 'Pièces arrivées', 'Planifier la pose', 'list', '#1e7a4c')}
@@ -13398,6 +13400,7 @@ async function renderJournee(){
   root.querySelectorAll('[data-j-rdv]').forEach(el => el.addEventListener('click', () => showAgendaDetail(el.dataset.jRdv)));
   root.querySelectorAll('[data-j-go]').forEach(el => el.addEventListener('click', () => {
     if(el.dataset.jGo === 'relance-devis'){ v2RelanceDevis(); return; }
+    if(el.dataset.jGo === 'devis-a-faire'){ v2ListeDevisAFaire(); return; }
     if(el.dataset.jGo === 'list' && /impay/i.test(el.textContent)){ window._ouvrirImpayes = true; const sb2 = document.getElementById('search-input'); if(sb2) sb2.value = ''; }
     const t = document.querySelector('.tab-btn[data-view="' + el.dataset.jGo + '"]');
     if(t) t.click(); else showView(el.dataset.jGo);
@@ -14127,17 +14130,21 @@ function ouvrirDevisRapide(r, apres){
     ov.innerHTML = '<div class="v2-dq">' +
       '<div class="v2-dq-h"><div style="font-weight:700;font-size:1.05rem;">Devis</div><span class="v2-dq-chip">En devis</span></div>' +
       '<div class="v2-dq-sub">' + escapeHtml(nom) + (r.appareil ? ' · ' + escapeHtml(r.appareil) : '') + '</div>' +
-      '<div class="v2-dq-box">' + rows.map((x, i) => '<div class="v2-dq-ln"><span>' + escapeHtml(x.titre || 'Ligne') + (x.quantite > 1 ? ' × ' + x.quantite : '') + '</span><input type="number" step="0.01" min="0" value="' + x.prix_unitaire + '" data-i="' + i + '" aria-label="Prix unitaire"></div>').join('') +
-      '<div class="v2-dq-ln" style="border:0;padding-top:0.6rem;"><b>Total</b><b id="v2-dq-total" style="font-size:1.15rem;">' + eur(rows.reduce((s, x) => s + x.quantite * x.prix_unitaire, 0)) + '</b></div></div>' +
+      '<div class="v2-dq-box">' + rows.map((x, i) => '<div class="v2-dq-lnx"><input type="text" data-i="' + i + '" data-f="titre" value="' + escapeHtml(x.titre) + '" placeholder="Désignation"><div class="v2-dq-lnx-b"><label>Qté<input type="number" min="1" step="1" data-i="' + i + '" data-f="quantite" value="' + x.quantite + '"></label><label>Prix<input type="number" min="0" step="0.01" data-i="' + i + '" data-f="prix_unitaire" value="' + x.prix_unitaire + '"></label><button type="button" class="v2-lien-btn" data-del="' + i + '">Retirer</button></div></div>').join('') +
+      '<div style="padding:0.4rem 0;"><button type="button" class="v2-lien-btn" id="v2-dq-add">Ajouter une ligne</button></div>' +
+      '<div class="v2-dq-ln" style="border:0;padding-top:0.4rem;"><b>Total</b><b id="v2-dq-total" style="font-size:1.15rem;">' + eur(rows.reduce((s, x) => s + x.quantite * x.prix_unitaire, 0)) + '</b></div></div>' +
       '<div class="v2-dq-lab">Envoyer par</div><div class="v2-choix v2-dq-seg">' +
       [['sms', 'SMS', 'Lien de réponse'], ['mail', 'Email', 'PDF + lien'], ['site', 'Sur place', 'Accord du client']].map(c => '<button type="button" class="v2-choix-btn' + (canal === c[0] ? ' btn-secondary' : '') + '" data-c="' + c[0] + '"><strong>' + c[1] + '</strong><span>' + c[2] + '</span></button>').join('') + '</div>' +
       '<div class="v2-dq-lab" id="v2-dq-err" style="color:#e0584f;"></div>' +
       '<button type="button" class="btn btn-primary" id="v2-dq-go" style="width:100%;margin-top:0.8rem;">' + (canal === 'site' ? 'Créer le devis' : 'Envoyer le devis') + '</button>' +
       '<div style="display:flex;justify-content:space-between;margin-top:0.7rem;"><button type="button" class="v2-lien-btn" id="v2-dq-detail">Modifier en détail</button><button type="button" class="v2-lien-btn" id="v2-dq-plus-tard">Plus tard</button></div></div>';
     ov.querySelectorAll('input[data-i]').forEach(inp => inp.addEventListener('input', () => {
-      rows[+inp.dataset.i].prix_unitaire = parseFloat(inp.value) || 0;
+      const row = rows[+inp.dataset.i], f = inp.dataset.f;
+      row[f] = f === 'titre' ? inp.value : (parseFloat(inp.value) || (f === 'quantite' ? 1 : 0));
       document.getElementById('v2-dq-total').textContent = eur(rows.reduce((s, x) => s + x.quantite * x.prix_unitaire, 0));
     }));
+    ov.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { rows.splice(+b.dataset.del, 1); if(!rows.length) rows.push(newDevisRow()); ecranEdition(); }));
+    document.getElementById('v2-dq-add').addEventListener('click', () => { rows.push(newDevisRow()); ecranEdition(); });
     ov.querySelectorAll('.v2-dq-seg button').forEach(b => b.addEventListener('click', () => { canal = b.dataset.c; ecranEdition(); }));
     document.getElementById('v2-dq-plus-tard').addEventListener('click', fin);
     document.getElementById('v2-dq-detail').addEventListener('click', () => {
@@ -14198,6 +14205,43 @@ function ouvrirDevisRapide(r, apres){
   ecranEdition();
 }
 
+// Liste des dossiers qui attendent un devis (Ma journée)
+function v2ListeDevisAFaire(){
+  const liste = reports.filter(r => devisAFaire(r));
+  const rafraichir = () => { try{ renderJournee(); }catch(e){} };
+  if(liste.length === 1){ ouvrirDevisRapide(liste[0], rafraichir); return; }
+  let ov = document.getElementById('v2-dq-ov'); if(ov) ov.remove();
+  ov = document.createElement('div'); ov.id = 'v2-dq-ov'; ov.className = 'v2-dq-ov';
+  ov.innerHTML = '<div class="v2-dq"><div class="v2-dq-h"><div style="font-weight:700;font-size:1.05rem;">Devis à faire</div></div><div class="v2-dq-box" style="padding:0.2rem 0.9rem;">' +
+    liste.map(r => '<button type="button" class="v2-dq-item" data-id="' + escapeHtml(r.id) + '"><b>' + escapeHtml(`${r.prenom || ''} ${r.nom || ''}`.trim() || 'Client') + '</b><span>' + escapeHtml([r.appareil, r.marque].filter(Boolean).join(' ')) + '</span></button>').join('') +
+    '</div><button type="button" class="v2-lien-btn" id="v2-dq-close" style="margin-top:0.8rem;">Fermer</button></div>';
+  document.body.appendChild(ov);
+  document.getElementById('v2-dq-close').addEventListener('click', () => ov.remove());
+  ov.querySelectorAll('.v2-dq-item').forEach(b => b.addEventListener('click', () => {
+    const r = reports.find(x => x.id === b.dataset.id); ov.remove();
+    if(r) ouvrirDevisRapide(r, rafraichir);
+  }));
+}
+// Bandeau « Devis à faire » en haut de la fiche dossier
+(function(){
+  const _rdc = renderDetailContent;
+  renderDetailContent = function(r, container){
+    const res = _rdc.apply(this, arguments);
+    try{
+      if(!container && devisAFaire(r)){
+        const c = document.getElementById('detail-content');
+        if(c && !c.querySelector('.v2-dq-banner')){
+          const b = document.createElement('div');
+          b.className = 'v2-dq-banner';
+          b.innerHTML = '<div><b>Devis à faire</b><span>Les montants du dossier sont repris, il ne reste qu\'à le créer.</span></div><button type="button" class="btn btn-primary">Créer le devis</button>';
+          b.querySelector('button').addEventListener('click', () => ouvrirDevisRapide(r, () => { if(currentDetailReport && currentDetailReport.id === r.id) renderDetailContent(currentDetailReport); }));
+          c.insertBefore(b, c.firstChild);
+        }
+      }
+    }catch(e){ console.error('Bandeau devis :', e); }
+    return res;
+  };
+})();
 // Fiche dossier « En devis » sans devis : le bouton habituel ouvre le devis rapide (l'ancien reste via « Modifier en détail »)
 document.getElementById('generer-devis-btn')?.addEventListener('click', e => {
   if(window._v2DqAncien || !currentDetailReport) return;

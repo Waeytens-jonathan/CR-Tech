@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-<link rel="stylesheet" href="styles.css?v=20261228t">
+<link rel="stylesheet" href="styles.css?v=20261228u">
 <style>
 #v2-nav{display:none}
 @media (max-width:760px){
@@ -299,6 +299,17 @@ html.da2 .stock-row:hover{box-shadow:0 0 0 2px #f5a623}
 .v2-dq-st{display:flex;align-items:center;gap:0.6rem;padding:0.45rem 0;font-size:0.92rem}
 .v2-dq-dot{width:10px;height:10px;border-radius:50%;background:var(--border);flex:none}
 .v2-dq-dot.ok{background:#3fbf6f}
+.v2-dq-lnx{padding:0.55rem 0;border-bottom:1px solid var(--border)}
+.v2-dq-lnx>input{width:100%;box-sizing:border-box}
+.v2-dq-lnx-b{display:flex;align-items:center;gap:0.6rem;margin-top:0.4rem;font-size:0.8rem;color:var(--text-muted)}
+.v2-dq-lnx-b label{display:flex;align-items:center;gap:0.35rem}
+.v2-dq-lnx-b input{width:4.6rem;text-align:right}
+.v2-dq-lnx-b .v2-lien-btn{margin-left:auto}
+.v2-dq-item{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--border);padding:0.7rem 0;color:var(--text);cursor:pointer;font:inherit}
+.v2-dq-item span{font-size:0.82rem;color:var(--text-muted)}
+.v2-dq-banner{display:flex;align-items:center;justify-content:space-between;gap:0.8rem;flex-wrap:wrap;border:2px solid #f5a623;background:rgba(245,166,35,0.1);border-radius:12px;padding:0.8rem 1rem;margin-bottom:0.9rem}
+.v2-dq-banner div{display:flex;flex-direction:column}
+.v2-dq-banner span{font-size:0.82rem;color:var(--text-muted)}
 .v2-copier{padding:0.3rem 1rem;font-size:0.9rem;border-radius:999px;margin-left:0.6rem;flex:0 0 auto}
 .v2-adr-ligne{display:flex !important;align-items:center;flex-wrap:wrap;justify-content:flex-start !important}
 .tel-row{display:flex;align-items:baseline;gap:0.6rem;margin:0.15rem 0}
@@ -1459,7 +1470,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
           <label class="v2-switch v2-togrow"><span class="v2-switch-txt">Besoin pièce ?</span><input type="checkbox" id="f-besoin-piece"><span class="v2-switch-track"><span class="v2-switch-dot"></span></span></label>
         </div>
         <div class="field full" id="v2-dq-card">
-          <div class="v2-dq-card-in"><div style="font-weight:700;">Devis proposé à la fin</div><div class="v2-dq-card-t">Remplis la pièce et la facturation : à l'enregistrement, le devis s'ouvre avec tous les montants, prêt à envoyer.</div></div>
+          <div class="v2-dq-card-in"><div style="font-weight:700;">Devis à faire</div><div class="v2-dq-card-t">Le dossier sera marqué « Devis à faire ». Tu le créeras en quelques secondes depuis le dossier ou Ma journée.</div></div>
         </div>
         <div class="field full">
           <label>Travaux effectués</label>
@@ -1480,9 +1491,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
           <label>Détails de l'événement</label>
           <textarea id="f-evenement-details" placeholder="ex : coupures électriques répétées signalées par le client depuis plusieurs semaines, orage la nuit précédente..."></textarea>
         </div>
-        <div class="field full">
-          <label class="v2-switch v2-togrow"><span class="v2-switch-txt">Devis à faire (pense-bête)</span><input type="checkbox" id="f-devis-a-faire"><span class="v2-switch-track"><span class="v2-switch-dot"></span></span></label>
-        </div>
+        <input type="checkbox" id="f-devis-a-faire" style="display:none" tabindex="-1" aria-hidden="true">
         <input type="number" id="f-duree" style="display:none" tabindex="-1" aria-hidden="true">
       </div>
     </div>
@@ -2310,7 +2319,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
   <button data-nav="depot"><span class="ic">📥</span>Dépôts</button>
   <button data-nav="plus"><span class="ic">☰</span>Plus</button>
 </nav>
-<script src="app.js?v=20261228t"></script>
+<script src="app.js?v=20261228u"></script>
 
 <!-- ===================== MODALE SMS ARRIVÉE ===================== -->
 <div id="sms-arrival-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;">
