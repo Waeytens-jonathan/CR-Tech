@@ -10346,13 +10346,9 @@ const PARAMS_SECTIONS = [
   { slug: 'theme', titre: 'Thème du site', icone: '🎨' },
   { slug: 'avis-clients', titre: 'Avis clients', icone: '⭐' },
   { slug: 'message-avis', titre: "Message d'avis", icone: '⭐' },
-  { slug: 'charges', titre: 'Charges', icone: '💼' },
-  { slug: 'archivage', titre: 'Archivage auto', icone: '📦' },
   { slug: 'logo-waze', titre: 'Logo Waze', icone: '🗺️' },
-  { slug: 'export-cr', titre: 'Export CR archivés', icone: '📥' },
-  { slug: 'numerotation', titre: 'Numérotation', icone: '🔢' },
-  { slug: 'rib', titre: 'RIB', icone: '🏦' },
-  { slug: 'tarifs-em', titre: 'Tarifs', icone: '🔧' }
+  { slug: 'tarifs-em', titre: 'Tarifs', icone: '🔧' },
+  { slug: 'gestion', titre: 'Gestion', icone: '🗂️' }
 ];
 
 function renderParamsGrid(){
