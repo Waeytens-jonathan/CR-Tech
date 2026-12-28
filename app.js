@@ -14116,23 +14116,100 @@ async function v2DqCreerDevis(r, rows){
   return { devisAppId, numero, token, pdfBase64, montant: montantTotal };
 }
 
+// Pièces du dossier saisies depuis le devis rapide : mêmes champs et mêmes calculs que l'étape « Pièces détachées » du compte-rendu
+function v2DqLivraisonPrix(r){
+  const tarifs = (_agendaConfigCache && _agendaConfigCache.tarifsLivraison && _agendaConfigCache.tarifsLivraison.length) ? _agendaConfigCache.tarifsLivraison : defaultTarifsLivraison();
+  const idx = parseInt(r.livraison, 10);
+  return tarifs[idx] ? (parseFloat(tarifs[idx].prix) || 0) : (tarifs[0] ? (parseFloat(tarifs[0].prix) || 0) : 10);
+}
+function v2DqPiecesUtiles(rows){ return rows.filter(x => x.nom.trim() || coutReelLigne(x) > 0 || parseNumFr(x.prixConseille) > 0); }
+function v2DqPiecesTotaux(r, rows){
+  const valides = v2DqPiecesUtiles(rows), fact = valides.filter(x => x.statutClient !== 'refusee');
+  const fourn = fact.reduce((s, x) => s + coutReelLigne(x), 0);
+  const livraison = fourn > 0 ? v2DqLivraisonPrix(r) : 0;
+  const factureTotal = fact.reduce((s, x) => { const b = baseMargeLigne(x); return s + (b > 0 ? calculerPrixVente(b, 0) : 0); }, 0) + livraison;
+  return { valides, fourn, factureTotal, livraison };
+}
+function v2DqPiecesJson(rows){
+  return v2DqPiecesUtiles(rows).filter(x => x.nom.trim()).map(x => {
+    const b = baseMargeLigne(x);
+    return { nom: cleanNom(x.nom), ref: cleanRef(x.ref), prixVente: (x.statutClient !== 'refusee' && b > 0) ? calculerPrixVente(b, 0) : 0,
+      statutClient: x.statutClient || 'acceptee', motifRefus: x.motifRefus || '', prixHt: x.prixHt, tva: x.tva, prixConseille: x.prixConseille, baseMarge: x.baseMarge };
+  });
+}
+// Lignes « Pièce » du devis, avec la livraison répartie comme dans la facture
+function v2DqLignesPieces(r, rows){
+  const t = v2DqPiecesTotaux(r, rows);
+  if(!t.valides.length) return [];
+  const rr = Object.assign({}, r, { piecesCommandees: v2DqPiecesJson(rows), 'cout-pieces': t.factureTotal, piecesPosees: [], stockPieces: [], pieceDeposeNom: null, 'piece-desc': '' });
+  return buildFactureLignes(rr).filter(l => l.designation === 'Pièce');
+}
+function v2DqPiecesPersister(r, rows){
+  const t = v2DqPiecesTotaux(r, rows);
+  if(!t.valides.length) return false;
+  r.piecesCommandees = v2DqPiecesJson(rows);
+  r['piece-desc'] = t.valides.map(x => x.nom.trim() ? (cleanNom(x.nom) + (x.ref && x.ref.trim() ? ` (Réf. ${cleanRef(x.ref)})` : '') + (x.statutClient === 'refusee' ? ' [refusée par le client]' : '')) : '').filter(Boolean).join(', ');
+  r['prix-fournisseur'] = t.fourn > 0 ? t.fourn.toFixed(2) : '';
+  r['piece-cout'] = r['cout-pieces'] = t.factureTotal > 0 ? t.factureTotal.toFixed(2) : '';
+  r['commande-piece'] = true;
+  const sous = (parseFloat(r['cout-mo']) || 0) + totalPrestations(r) + (parseFloat(r['cout-pieces']) || 0) + (parseFloat(r['cout-deplacement']) || 0);
+  const total = Math.max(0, sous - calculerMontantRemise(r));
+  r['cout-total'] = total.toFixed(2);
+  const ps = r['paiement-statut'];
+  let reste = ps === 'Acompte' ? total - (parseFloat(r['acompte-montant']) || 0) : (ps === 'Non_paye' ? total : 0);
+  r['reste-encaisser'] = Math.max(0, reste).toFixed(2);
+  return true;
+}
+
 function ouvrirDevisRapide(r, apres){
   const fin = () => { const o = document.getElementById('v2-dq-ov'); if(o) o.remove(); if(typeof apres === 'function') apres(); };
-  const rows = v2DqLignes(r);
+  const dejaPosees = (Array.isArray(r.piecesPosees) && r.piecesPosees.length) || r.pieceDeposeNom || (Array.isArray(r.stockPieces) && r.stockPieces.length);
+  const detailOk = Array.isArray(r.piecesCommandees) && r.piecesCommandees.length;
+  const modePieces = !dejaPosees && (detailOk || !(parseFloat(r['cout-pieces']) > 0));
+  let pieceRows = [];
+  if(modePieces){
+    pieceRows = detailOk ? eclaterLignesFusionnees(restaurerLignesPiecesCommandees(r)) : [newCommandePieceRow({ nom: (r['piece-desc'] || '').trim() })];
+  }
+  const rows = v2DqLignes(r).filter(x => !(modePieces && x.titre === 'Pièce'));
   const tel = String(r.tel || '').split(/[\/;,\n]/)[0].replace(/[^\d+]/g, '');
   let canal = tel ? 'sms' : (r.email || r.client_id ? 'mail' : 'site');
   const eur = n => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',') + ' €';
+  const totalDevis = () => rows.reduce((s, x) => s + x.quantite * x.prix_unitaire, 0) + (modePieces ? v2DqLignesPieces(r, pieceRows).reduce((s, l) => s + (parseFloat(l.total) || 0), 0) : 0);
   let ov = document.getElementById('v2-dq-ov'); if(ov) ov.remove();
   ov = document.createElement('div'); ov.id = 'v2-dq-ov'; ov.className = 'v2-dq-ov';
   document.body.appendChild(ov);
   const nom = `${r.prenom || ''} ${r.nom || ''}`.trim() || 'Client';
+  const maj = () => {
+    const t = document.getElementById('v2-dq-total'); if(t) t.textContent = eur(totalDevis());
+    if(!modePieces) return;
+    const lp = v2DqLignesPieces(r, pieceRows);
+    const fact = pieceRows.filter(x => (x.nom.trim() || coutReelLigne(x) > 0 || parseNumFr(x.prixConseille) > 0) && x.statutClient !== 'refusee');
+    pieceRows.forEach(x => {
+      const el = ov.querySelector('[data-pv="' + x.id + '"]'); if(!el) return;
+      const k = fact.indexOf(x);
+      el.textContent = k >= 0 && lp[k] ? eur(parseFloat(lp[k].total) || 0) : '—';
+    });
+    const l = document.getElementById('v2-dq-liv'); if(l){ const tt = v2DqPiecesTotaux(r, pieceRows); l.textContent = tt.livraison > 0 ? 'Livraison de ' + eur(tt.livraison) + ' incluse dans le prix des pièces.' : ''; }
+  };
+  const champ = (cls, ph, v, extra) => '<input type="text" inputmode="decimal" class="' + cls + '" placeholder="' + ph + '" value="' + escapeHtml(String(v == null ? '' : v)) + '" ' + (extra || '') + '>';
   function ecranEdition(){
+    const htmlPieces = !modePieces ? '' :
+      '<div class="v2-dq-lab" style="margin-top:0.2rem;">Pièces</div><div class="v2-dq-box">' + pieceRows.map((x, i) =>
+        '<div class="v2-dq-pc" data-id="' + x.id + '">' +
+        '<input type="text" data-p="nom" placeholder="Désignation de la pièce" value="' + escapeHtml(x.nom) + '">' +
+        '<div class="v2-dq-pc-r"><input type="text" data-p="ref" placeholder="Référence" value="' + escapeHtml(x.ref || '') + '"><button type="button" class="v2-lien-btn" data-copyref="' + x.id + '">Copier</button></div>' +
+        '<div class="v2-dq-pc-g"><label>Achat HT<input type="text" inputmode="decimal" data-p="prixHt" placeholder="0,00" value="' + escapeHtml(String(x.prixHt == null ? '' : x.prixHt)) + '"></label>' +
+        '<label>TVA %<input type="text" inputmode="decimal" data-p="tva" value="' + escapeHtml(String(x.tva)) + '"></label>' +
+        '<label>Conseillé<input type="text" inputmode="decimal" data-p="prixConseille" placeholder="facultatif" value="' + escapeHtml(String(x.prixConseille || '')) + '"></label></div>' +
+        '<div class="v2-dq-pc-b"><span>Marge sur</span><button type="button" class="v2-dq-mini' + (x.baseMarge !== 'conseille' ? ' on' : '') + '" data-base="ttc" data-id="' + x.id + '">mon coût</button><button type="button" class="v2-dq-mini' + (x.baseMarge === 'conseille' ? ' on' : '') + '" data-base="conseille" data-id="' + x.id + '">le conseillé</button></div>' +
+        '<div class="v2-dq-pc-f"><span>Facturé au client : <b data-pv="' + x.id + '">—</b></span><button type="button" class="v2-lien-btn" data-delp="' + x.id + '">Retirer</button></div></div>').join('') +
+        '<div style="padding:0.4rem 0;"><button type="button" class="v2-lien-btn" id="v2-dq-addp">Ajouter une pièce</button></div><div class="v2-dq-lab" id="v2-dq-liv" style="margin:0 0 0.5rem;"></div></div>';
     ov.innerHTML = '<div class="v2-dq">' +
       '<div class="v2-dq-h"><div style="font-weight:700;font-size:1.05rem;">Devis</div><span class="v2-dq-chip">En devis</span></div>' +
-      '<div class="v2-dq-sub">' + escapeHtml(nom) + (r.appareil ? ' · ' + escapeHtml(r.appareil) : '') + '</div>' +
-      '<div class="v2-dq-box">' + rows.map((x, i) => '<div class="v2-dq-lnx"><input type="text" data-i="' + i + '" data-f="titre" value="' + escapeHtml(x.titre) + '" placeholder="Désignation"><div class="v2-dq-lnx-b"><label>Qté<input type="number" min="1" step="1" data-i="' + i + '" data-f="quantite" value="' + x.quantite + '"></label><label>Prix<input type="number" min="0" step="0.01" data-i="' + i + '" data-f="prix_unitaire" value="' + x.prix_unitaire + '"></label><button type="button" class="v2-lien-btn" data-del="' + i + '">Retirer</button></div></div>').join('') +
+      '<div class="v2-dq-sub">' + escapeHtml(nom) + (r.appareil ? ' · ' + escapeHtml(r.appareil) : '') + '</div>' + htmlPieces +
+      '<div class="v2-dq-lab">' + (modePieces ? 'Autres lignes' : 'Lignes du devis') + '</div><div class="v2-dq-box">' + rows.map((x, i) => '<div class="v2-dq-lnx"><input type="text" data-i="' + i + '" data-f="titre" value="' + escapeHtml(x.titre) + '" placeholder="Désignation"><div class="v2-dq-lnx-b"><label>Qté<input type="number" min="1" step="1" data-i="' + i + '" data-f="quantite" value="' + x.quantite + '"></label><label>Prix<input type="number" min="0" step="0.01" data-i="' + i + '" data-f="prix_unitaire" value="' + x.prix_unitaire + '"></label><button type="button" class="v2-lien-btn" data-del="' + i + '">Retirer</button></div></div>').join('') +
       '<div style="padding:0.4rem 0;"><button type="button" class="v2-lien-btn" id="v2-dq-add">Ajouter une ligne</button></div>' +
-      '<div class="v2-dq-ln" style="border:0;padding-top:0.4rem;"><b>Total</b><b id="v2-dq-total" style="font-size:1.15rem;">' + eur(rows.reduce((s, x) => s + x.quantite * x.prix_unitaire, 0)) + '</b></div></div>' +
+      '<div class="v2-dq-ln" style="border:0;padding-top:0.4rem;"><b>Total</b><b id="v2-dq-total" style="font-size:1.15rem;">' + eur(totalDevis()) + '</b></div></div>' +
       '<div class="v2-dq-lab">Envoyer par</div><div class="v2-choix v2-dq-seg">' +
       [['sms', 'SMS', 'Lien de réponse'], ['mail', 'Email', 'PDF + lien'], ['site', 'Sur place', 'Accord du client']].map(c => '<button type="button" class="v2-choix-btn' + (canal === c[0] ? ' btn-secondary' : '') + '" data-c="' + c[0] + '"><strong>' + c[1] + '</strong><span>' + c[2] + '</span></button>').join('') + '</div>' +
       '<div class="v2-dq-lab" id="v2-dq-err" style="color:#e0584f;"></div>' +
@@ -14141,12 +14218,29 @@ function ouvrirDevisRapide(r, apres){
     ov.querySelectorAll('input[data-i]').forEach(inp => inp.addEventListener('input', () => {
       const row = rows[+inp.dataset.i], f = inp.dataset.f;
       row[f] = f === 'titre' ? inp.value : (parseFloat(inp.value) || (f === 'quantite' ? 1 : 0));
-      document.getElementById('v2-dq-total').textContent = eur(rows.reduce((s, x) => s + x.quantite * x.prix_unitaire, 0));
+      maj();
     }));
-    ov.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { rows.splice(+b.dataset.del, 1); if(!rows.length) rows.push(newDevisRow()); ecranEdition(); }));
+    ov.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { rows.splice(+b.dataset.del, 1); if(!rows.length && !modePieces) rows.push(newDevisRow()); ecranEdition(); }));
     document.getElementById('v2-dq-add').addEventListener('click', () => { rows.push(newDevisRow()); ecranEdition(); });
+    if(modePieces){
+      ov.querySelectorAll('.v2-dq-pc').forEach(box => {
+        const x = pieceRows.find(p => p.id === box.dataset.id);
+        box.querySelectorAll('input[data-p]').forEach(inp => inp.addEventListener('input', () => { x[inp.dataset.p] = inp.value; maj(); }));
+      });
+      ov.querySelectorAll('[data-base]').forEach(b => b.addEventListener('click', () => { pieceRows.find(p => p.id === b.dataset.id).baseMarge = b.dataset.base; ecranEdition(); }));
+      ov.querySelectorAll('[data-delp]').forEach(b => b.addEventListener('click', () => { pieceRows = pieceRows.filter(p => p.id !== b.dataset.delp); if(!pieceRows.length) pieceRows.push(newCommandePieceRow()); ecranEdition(); }));
+      ov.querySelectorAll('[data-copyref]').forEach(b => b.addEventListener('click', () => { const x = pieceRows.find(p => p.id === b.dataset.copyref); if(x && x.ref && navigator.clipboard) navigator.clipboard.writeText(x.ref).then(() => showToast('Référence copiée')); }));
+      document.getElementById('v2-dq-addp').addEventListener('click', () => { pieceRows.push(newCommandePieceRow()); ecranEdition(); });
+    }
+    maj();
     ov.querySelectorAll('.v2-dq-seg button').forEach(b => b.addEventListener('click', () => { canal = b.dataset.c; ecranEdition(); }));
-    document.getElementById('v2-dq-plus-tard').addEventListener('click', fin);
+    document.getElementById('v2-dq-plus-tard').addEventListener('click', async () => {
+      if(modePieces){
+        try{ if(v2DqPiecesPersister(r, pieceRows)){ await saveReportToSupabase(r); showToast('Pièces et prix enregistrés dans le dossier'); } }
+        catch(e){ console.error('Pièces du devis :', e); showToast('Enregistrement des pièces impossible', true); }
+      }
+      fin();
+    });
     document.getElementById('v2-dq-detail').addEventListener('click', () => {
       ov.remove(); window._v2DqAncien = true; currentDetailReport = r;
       document.getElementById('generer-devis-btn').click(); window._v2DqAncien = false;
@@ -14160,9 +14254,16 @@ function ouvrirDevisRapide(r, apres){
       if(canal === 'mail'){ email = await getEmailAJour(r); if(!email){ err.textContent = 'Email du client manquant'; return; } }
       go.disabled = true; go.textContent = 'Création du devis…';
       let dv;
-      try{ dv = await v2DqCreerDevis(r, rows); }
+      try{
+        let lignesDevis = rows;
+        if(modePieces){
+          if(v2DqPiecesPersister(r, pieceRows)) await saveReportToSupabase(r);
+          const lp = v2DqLignesPieces(r, pieceRows).map(l => newDevisRow({ titre: l.designation, description: l.description || '', quantite: l.quantite, unite: 'unité', prix_unitaire: l.prix_unitaire, remise: 0 }));
+          lignesDevis = [...rows.filter(x => x.titre !== 'Déplacement'), ...lp, ...rows.filter(x => x.titre === 'Déplacement')];
+        }
+        dv = await v2DqCreerDevis(r, lignesDevis);
+      }
       catch(e){ console.error('Devis rapide :', e); err.textContent = 'Échec de la création du devis'; go.disabled = false; go.textContent = 'Réessayer'; return; }
-      if(r.statut !== 'En_devis' && r.statut !== 'Terminée'){ /* statut laissé tel quel */ }
       try{
         if(canal === 'mail'){
           const { error } = await sb.functions.invoke('send-devis', { body: { email, nom: r.nom, prenom: r.prenom, numero: dv.numero, montant: dv.montant, pdf_base64: dv.pdfBase64, token: dv.token } });

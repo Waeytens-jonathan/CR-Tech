@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-<link rel="stylesheet" href="styles.css?v=20261228u">
+<link rel="stylesheet" href="styles.css?v=20261228v">
 <style>
 #v2-nav{display:none}
 @media (max-width:760px){
@@ -310,6 +310,17 @@ html.da2 .stock-row:hover{box-shadow:0 0 0 2px #f5a623}
 .v2-dq-banner{display:flex;align-items:center;justify-content:space-between;gap:0.8rem;flex-wrap:wrap;border:2px solid #f5a623;background:rgba(245,166,35,0.1);border-radius:12px;padding:0.8rem 1rem;margin-bottom:0.9rem}
 .v2-dq-banner div{display:flex;flex-direction:column}
 .v2-dq-banner span{font-size:0.82rem;color:var(--text-muted)}
+.v2-dq-pc{padding:0.6rem 0;border-bottom:1px solid var(--border)}
+.v2-dq-pc input{width:100%;box-sizing:border-box;margin-bottom:0.35rem}
+.v2-dq-pc-r{display:flex;align-items:center;gap:0.6rem}
+.v2-dq-pc-r input{flex:1}
+.v2-dq-pc-g{display:grid;grid-template-columns:1.3fr 0.8fr 1.3fr;gap:0.4rem}
+.v2-dq-pc-g label{display:flex;flex-direction:column;font-size:0.74rem;color:var(--text-muted);gap:0.15rem}
+.v2-dq-pc-g input{margin:0}
+.v2-dq-pc-b{display:flex;align-items:center;gap:0.4rem;font-size:0.78rem;color:var(--text-muted);margin-top:0.2rem}
+.v2-dq-mini{padding:0.25rem 0.7rem;border-radius:999px;border:1px solid var(--border);background:none;color:var(--text);font:inherit;font-size:0.78rem;cursor:pointer}
+.v2-dq-mini.on{border-color:#f5a623;background:rgba(245,166,35,0.15)}
+.v2-dq-pc-f{display:flex;justify-content:space-between;align-items:center;margin-top:0.4rem;font-size:0.88rem}
 .v2-copier{padding:0.3rem 1rem;font-size:0.9rem;border-radius:999px;margin-left:0.6rem;flex:0 0 auto}
 .v2-adr-ligne{display:flex !important;align-items:center;flex-wrap:wrap;justify-content:flex-start !important}
 .tel-row{display:flex;align-items:baseline;gap:0.6rem;margin:0.15rem 0}
@@ -2319,7 +2330,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
   <button data-nav="depot"><span class="ic">📥</span>Dépôts</button>
   <button data-nav="plus"><span class="ic">☰</span>Plus</button>
 </nav>
-<script src="app.js?v=20261228u"></script>
+<script src="app.js?v=20261228v"></script>
 
 <!-- ===================== MODALE SMS ARRIVÉE ===================== -->
 <div id="sms-arrival-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;">
