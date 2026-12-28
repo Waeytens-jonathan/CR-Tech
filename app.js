@@ -13901,7 +13901,9 @@ function v2DetailOnglets(r, container){
     if(val){ val.classList.add('v2-lien-adresse'); val.setAttribute('role', 'link'); val.tabIndex = 0; val.addEventListener('click', () => openWaze(addr)); val.addEventListener('keydown', e => { if(e.key === 'Enter') openWaze(addr); });
       const cp = document.createElement('button'); cp.type = 'button'; cp.className = 'btn btn-outline v2-copier'; cp.textContent = 'Copier';
       cp.addEventListener('click', e => { e.stopPropagation(); copyAddr(`${r.adresse||''}${r.adresse2 ? ', ' + r.adresse2 : ''} ${r.cp||''} ${r.ville||''}`.trim()); });
-      val.insertAdjacentElement('afterend', cp); }
+      const wz = document.createElement('button'); wz.type = 'button'; wz.className = 'btn btn-outline v2-copier v2-waze'; v2WazeContenu(wz);
+      wz.addEventListener('click', e => { e.stopPropagation(); openWaze(addr); });
+      val.insertAdjacentElement('afterend', cp); cp.insertAdjacentElement('beforebegin', wz); }
   }
 
   function montrer(n){
@@ -13991,6 +13993,14 @@ document.getElementById('detail-copy-addr-btn')?.addEventListener('click', () =>
 function v2SansPicto(b){
   if(b && !b.children.length) b.textContent = b.textContent.replace(/^[^\wÀ-ÿ]+/, '').trim();
 }
+function v2WazeContenu(btn){
+  const logo = (typeof _agendaConfigCache !== 'undefined' && _agendaConfigCache && _agendaConfigCache.logoWaze) || '';
+  if(logo){
+    const im = document.createElement('img'); im.src = logo; im.alt = ''; im.style.cssText = 'width:18px;height:18px;object-fit:contain;vertical-align:-4px;margin-right:0.35rem;';
+    btn.appendChild(im);
+  }
+  btn.appendChild(document.createTextNode('Waze'));
+}
 function v2RdvAgencer(){
   const r = currentAgendaRdv;
   const g = id => document.getElementById(id);
@@ -14035,7 +14045,9 @@ function v2RdvAgencer(){
     val.firstChild.addEventListener('click', e => { e.preventDefault(); openWaze(`${r.adresse || ''} ${r.cp || ''} ${r.ville || ''}`); });
     const cp = document.createElement('button'); cp.type = 'button'; cp.className = 'btn btn-outline v2-copier'; cp.textContent = 'Copier';
     cp.addEventListener('click', () => copyAddr(`${r.adresse || ''}${r.adresse2 ? ', ' + r.adresse2 : ''} ${r.cp || ''} ${r.ville || ''}`.trim()));
-    val.appendChild(cp); val.classList.add('v2-adr-ligne');
+    const wz = document.createElement('button'); wz.type = 'button'; wz.className = 'btn btn-outline v2-copier v2-waze'; v2WazeContenu(wz);
+    wz.addEventListener('click', () => openWaze(`${r.adresse || ''} ${r.cp || ''} ${r.ville || ''}`));
+    val.appendChild(wz); val.appendChild(cp); val.classList.add('v2-adr-ligne');
   }
   let complLigne = null;
   if(compl){
