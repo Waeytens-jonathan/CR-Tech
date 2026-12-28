@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-<link rel="stylesheet" href="styles.css?v=20261228a">
+<link rel="stylesheet" href="styles.css?v=20261228b">
 <style>
 #v2-nav{display:none}
 @media (max-width:760px){
@@ -1240,6 +1240,13 @@ html.da2.dk .hj-tile-a{color:#5aa9f0}
       <h2>Appareil concerné</h2>
       <div class="grid">
         <div class="field">
+          <label>Lieu d'intervention</label>
+          <select id="f-lieu-inter">
+            <option value="domicile">🏠 À domicile</option>
+            <option value="atelier">🛠️ En atelier</option>
+          </select>
+        </div>
+        <div class="field">
           <label>Type d'appareil</label>
           <select id="f-appareil">
             <option value="">-- Sélectionner --</option>
@@ -1816,12 +1823,14 @@ html.da2.dk .hj-tile-a{color:#5aa9f0}
 
       <!-- TARIFS ÉLECTROMÉNAGER -->
       <div class="settings-section" data-section="tarifs-em" id="params-panel-tarifs-em">
-        <div class="settings-section-header"><h3>🔧 Tarifs électroménager</h3><span class="settings-section-chevron">▼</span></div>
+        <div class="settings-section-header"><h3>🔧 Tarifs</h3><span class="settings-section-chevron">▼</span></div>
         <div class="settings-section-body">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;">
-            <div><label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Cuisson / Audiovisuel (€)</label><input type="number" id="p-tarif-cuisson" min="0" step="1" style="width:100%;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;"></div>
-            <div><label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Lavage / Séchage (€)</label><input type="number" id="p-tarif-lavage" min="0" step="1" style="width:100%;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;"></div>
-            <div><label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Froid (€)</label><input type="number" id="p-tarif-froid" min="0" step="1" style="width:100%;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;"></div>
+            <div><label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Forfait à domicile (€) — gros et petit électro</label><input type="number" id="p-tarif-forfait" min="0" step="1" style="width:100%;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;"></div>
+            <div><label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Forfait diagnostic atelier (€) — petit électro, consoles, manettes</label><input type="number" id="p-tarif-atelier" min="0" step="1" style="width:100%;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;"></div>
+            <div style="display:none"><label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Cuisson / Audiovisuel (€)</label><input type="number" id="p-tarif-cuisson" min="0" step="1" style="width:100%;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;"></div>
+            <div style="display:none"><label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Lavage / Séchage (€)</label><input type="number" id="p-tarif-lavage" min="0" step="1" style="width:100%;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;"></div>
+            <div style="display:none"><label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Froid (€)</label><input type="number" id="p-tarif-froid" min="0" step="1" style="width:100%;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;"></div>
             <div><label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Second déplacement (€)</label><input type="number" id="p-tarif-deplacement2" min="0" step="1" style="width:100%;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;"></div>
             <div><label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Réparation composant à partir de (€)</label><input type="number" id="p-tarif-composant" min="0" step="1" style="width:100%;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;"></div>
             <div><label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Diagnostic irréparable (€)</label><input type="number" id="p-tarif-irreparable" min="0" step="1" style="width:100%;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;"></div>
@@ -2209,7 +2218,7 @@ html.da2.dk .hj-tile-a{color:#5aa9f0}
   <button data-nav="depot"><span class="ic">📥</span>Dépôts</button>
   <button data-nav="plus"><span class="ic">☰</span>Plus</button>
 </nav>
-<script src="app.js?v=20261228a"></script>
+<script src="app.js?v=20261228b"></script>
 
 <!-- ===================== MODALE SMS ARRIVÉE ===================== -->
 <div id="sms-arrival-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;">

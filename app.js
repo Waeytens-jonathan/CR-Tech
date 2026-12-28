@@ -6733,41 +6733,48 @@ function generateRef(){
 
 // ---------- Affichage / masquage champs conditionnels ----------
 // ---------- Préremplissage automatique de la main d'œuvre selon le type d'appareil ----------
-const APPAREIL_TARIF_MAP = {
-  'Four': 'tarifCuisson',
-  'Plaque de cuisson': 'tarifCuisson',
-  'Micro-ondes': 'tarifCuisson',
-  'Hotte aspirante': 'tarifCuisson',
-  'Cave à vin': 'tarifCuisson',
-  'Téléviseur': 'tarifCuisson',
-  'Barre de son': 'tarifCuisson',
-  'Chaîne Hi-Fi': 'tarifCuisson',
-  'Ampli / Récepteur': 'tarifCuisson',
-  'Lecteur Blu-ray / DVD': 'tarifCuisson',
-  'Vidéoprojecteur': 'tarifCuisson',
-  'Enceinte': 'tarifCuisson',
-  'Lave-linge': 'tarifLavage',
-  'Lave-vaisselle': 'tarifLavage',
-  'Sèche-linge': 'tarifLavage',
-  'Réfrigérateur': 'tarifFroid',
-  'Congélateur': 'tarifFroid',
-  'Ordinateur portable': 'tarifPcPortable',
-  'Ordinateur fixe': 'tarifPcFixe',
-  'Console de jeux': 'tarifConsole'
-};
-
-async function autoFillMainOeuvre(appareil){
-  const key = APPAREIL_TARIF_MAP[appareil];
-  if(!key) return;
-  if(!_agendaConfigCache){ try{ await getAgendaParams(); }catch(e){ return; } }
-  const prix = _agendaConfigCache && _agendaConfigCache[key];
-  if(prix == null) return;
-  const moField = document.getElementById('f-cout-mo');
-  if(moField){
-    moField.value = prix;
-    recalcTotal();
-  }
+// Tarifs unifiés : un forfait à domicile, un forfait diagnostic en atelier.
+// Tant que les anciens tarifs (60/65/70 ou 25/45) n'ont pas été enregistrés une fois, on affiche 70 € et 35 €.
+function v2Tarifs(p){
+  p = p || {};
+  const dom = (p.tarifCuisson === p.tarifLavage && p.tarifLavage === p.tarifFroid && p.tarifFroid) ? p.tarifFroid : 70;
+  const ate = (p.tarifManette === p.tarifConsole && p.tarifConsole) ? p.tarifConsole : 35;
+  return { domicile: dom, atelier: ate };
 }
+
+async function autoFillMainOeuvre(appareil, seulementSiVide){
+  if(!appareil) return;
+  if(!_agendaConfigCache){ try{ await getAgendaParams(); }catch(e){ return; } }
+  const t = v2Tarifs(_agendaConfigCache || {});
+  const lieuEl = document.getElementById('f-lieu-inter');
+  const prix = (lieuEl && lieuEl.value === 'atelier') ? t.atelier : t.domicile;
+  const moField = document.getElementById('f-cout-mo');
+  if(!moField) return;
+  if(seulementSiVide && moField.value !== '' && String(moField.value) !== String(window._moAuto)) return;
+  moField.value = prix;
+  window._moAuto = prix;
+  recalcTotal();
+}
+
+document.getElementById('f-lieu-inter')?.addEventListener('change', () => {
+  const a = document.getElementById('f-appareil').value;
+  if(a) autoFillMainOeuvre(a, true);
+});
+
+// Par défaut : à domicile ; en atelier quand le compte-rendu part d'un bon de dépôt
+(function(){
+  const rf = resetForm;
+  resetForm = function(){ rf.apply(this, arguments); const l = document.getElementById('f-lieu-inter'); if(l) l.value = 'domicile'; window._moAuto = undefined; };
+})();
+document.getElementById('depot-detail-create-cr')?.addEventListener('click', () => {
+  const l = document.getElementById('f-lieu-inter'); if(!l) return;
+  setTimeout(() => {
+    if(!document.getElementById('view-form').classList.contains('active')) return;
+    l.value = 'atelier';
+    const a = document.getElementById('f-appareil').value;
+    if(a) autoFillMainOeuvre(a, true);
+  }, 120);
+});
 
 document.getElementById('f-appareil').addEventListener('change', (e) => {
   autoFillMainOeuvre(e.target.value);
@@ -10346,9 +10353,7 @@ const PARAMS_SECTIONS = [
   { slug: 'export-cr', titre: 'Export CR archivés', icone: '📥' },
   { slug: 'numerotation', titre: 'Numérotation', icone: '🔢' },
   { slug: 'rib', titre: 'RIB', icone: '🏦' },
-  { slug: 'tarifs-em', titre: 'Tarifs électroménager', icone: '🔧' },
-  { slug: 'tarifs-gaming', titre: 'Tarifs gaming', icone: '🎮' },
-  { slug: 'tarifs-info', titre: 'Tarifs informatique', icone: '💻' }
+  { slug: 'tarifs-em', titre: 'Tarifs', icone: '🔧' }
 ];
 
 function renderParamsGrid(){
@@ -10438,6 +10443,9 @@ document.getElementById('tab-parametres') && document.getElementById('tab-parame
   document.getElementById('p-tarif-cuisson').value      = params.tarifCuisson      ?? 60;
   document.getElementById('p-tarif-lavage').value       = params.tarifLavage       ?? 65;
   document.getElementById('p-tarif-froid').value        = params.tarifFroid        ?? 70;
+  { const t = v2Tarifs(params);
+    document.getElementById('p-tarif-forfait').value = t.domicile;
+    document.getElementById('p-tarif-atelier').value = t.atelier; }
   document.getElementById('p-tarif-deplacement2').value = params.tarifDeplacement2 ?? 25;
   document.getElementById('p-tarif-composant').value    = params.tarifComposant    ?? 35;
   document.getElementById('p-tarif-irreparable').value  = params.tarifIrreparable  ?? 35;
@@ -10546,14 +10554,14 @@ document.getElementById('p-save-btn') && document.getElementById('p-save-btn').a
     ribTitulaire: document.getElementById('p-rib-titulaire').value.trim(),
     ribIban: document.getElementById('p-rib-iban').value.trim(),
     ribBic: document.getElementById('p-rib-bic').value.trim(),
-    tarifCuisson:      parseInt(document.getElementById('p-tarif-cuisson').value)      || 60,
-    tarifLavage:       parseInt(document.getElementById('p-tarif-lavage').value)       || 65,
-    tarifFroid:        parseInt(document.getElementById('p-tarif-froid').value)        || 70,
+    tarifCuisson:      parseInt(document.getElementById('p-tarif-forfait').value) || 70,
+    tarifLavage:       parseInt(document.getElementById('p-tarif-forfait').value) || 70,
+    tarifFroid:        parseInt(document.getElementById('p-tarif-forfait').value) || 70,
     tarifDeplacement2: parseInt(document.getElementById('p-tarif-deplacement2').value) || 25,
     tarifComposant:    parseInt(document.getElementById('p-tarif-composant').value)    || 35,
     tarifIrreparable:  parseInt(document.getElementById('p-tarif-irreparable').value)  || 35,
-    tarifManette:      parseInt(document.getElementById('p-tarif-manette').value)      || 25,
-    tarifConsole:      parseInt(document.getElementById('p-tarif-console').value)      || 45,
+    tarifManette:      parseInt(document.getElementById('p-tarif-atelier').value) || 35,
+    tarifConsole:      parseInt(document.getElementById('p-tarif-atelier').value) || 35,
     tarifMicrosoudure: parseInt(document.getElementById('p-tarif-microsoudure').value) || 35,
     tarifRecupGaming:  parseInt(document.getElementById('p-tarif-recup-gaming').value) || 25,
     tarifTel:          parseInt(document.getElementById('p-tarif-tel').value)          || 35,
