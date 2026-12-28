@@ -9629,6 +9629,9 @@ function sendSmsArrival(){
   if(!tel){ showToast('Numéro de téléphone manquant', true); return; }
   const msg = `Bonjour, c'est Jonathan Technik-home. Vous êtes mon prochain client(e) j'arrive chez vous dans ${minutes} minutes. Merci à tout de suite.`;
   ouvrirSms(tel, msg);
+  try{
+    if(currentAgendaRdv){ (window._v2Arrive = window._v2Arrive || {})[currentAgendaRdv.app_id] = true; if(typeof v2RdvAgencer === 'function') v2RdvAgencer(); }
+  }catch(e){ console.error(e); }
 }
 
 async function deleteDetailPhoto(idx){
@@ -13823,7 +13826,10 @@ function v2DetailOnglets(r, container){
   if(addr){
     const ligne = [...clientPane.querySelectorAll('.detail-row')].find(x => /^Adresse/.test(x.querySelector('.dlabel')?.textContent || ''));
     const val = ligne && ligne.querySelector('.dvalue');
-    if(val){ val.classList.add('v2-lien-adresse'); val.setAttribute('role', 'link'); val.tabIndex = 0; val.addEventListener('click', () => openWaze(addr)); val.addEventListener('keydown', e => { if(e.key === 'Enter') openWaze(addr); }); }
+    if(val){ val.classList.add('v2-lien-adresse'); val.setAttribute('role', 'link'); val.tabIndex = 0; val.addEventListener('click', () => openWaze(addr)); val.addEventListener('keydown', e => { if(e.key === 'Enter') openWaze(addr); });
+      const cp = document.createElement('button'); cp.type = 'button'; cp.className = 'btn btn-outline v2-copier'; cp.textContent = 'Copier';
+      cp.addEventListener('click', e => { e.stopPropagation(); copyAddr(`${r.adresse||''}${r.adresse2 ? ', ' + r.adresse2 : ''} ${r.cp||''} ${r.ville||''}`.trim()); });
+      val.insertAdjacentElement('afterend', cp); }
   }
 
   function montrer(n){
@@ -13906,8 +13912,7 @@ document.getElementById('detail-copy-addr-btn')?.addEventListener('click', () =>
   card.insertBefore(skip, g('agenda-detail-content'));
   arrivee.addEventListener('click', () => {
     const r = currentAgendaRdv; if(!r) return;
-    (window._v2Arrive = window._v2Arrive || {})[r.app_id] = true;
-    setTimeout(v2RdvAgencer, 0);
+    // Le bouton ne change qu'une fois le SMS réellement validé (voir sendSmsArrival)
   });
 })();
 
@@ -13956,6 +13961,9 @@ function v2RdvAgencer(){
     const propre = [sep.rue, [r.cp, r.ville].filter(Boolean).join(' ')].filter(Boolean).join(', ');
     val.innerHTML = '<a href="#" class="v2-lien-adresse" role="link">' + escapeHtml(propre) + '</a>';
     val.firstChild.addEventListener('click', e => { e.preventDefault(); openWaze(`${r.adresse || ''} ${r.cp || ''} ${r.ville || ''}`); });
+    const cp = document.createElement('button'); cp.type = 'button'; cp.className = 'btn btn-outline v2-copier'; cp.textContent = 'Copier';
+    cp.addEventListener('click', () => copyAddr(`${r.adresse || ''}${r.adresse2 ? ', ' + r.adresse2 : ''} ${r.cp || ''} ${r.ville || ''}`.trim()));
+    val.appendChild(cp); val.classList.add('v2-adr-ligne');
   }
   let complLigne = null;
   if(compl){
