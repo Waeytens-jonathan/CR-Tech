@@ -4369,14 +4369,13 @@ function blocTelephones(tel, telInterlocuteur){
   const decouper = v => String(v || '').split(/[\/;,\n]|\s+et\s+|\s+ou\s+/i).map(x => x.trim()).filter(x => x.replace(/\D/g, '').length >= 6);
   const ligne = (num, etiquette) => {
     const n = escapeHtml(num), brut = escapeHtml(num.replace(/[^\d+]/g, ''));
-    return '<div style="display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.3rem;text-align:right;">' +
-      (etiquette ? '<span style="font-size:0.72rem;color:var(--text-muted);">' + etiquette + '</span>' : '') +
-      '<a href="tel:' + brut + '" style="color:var(--text);text-decoration:none;">' + n + '</a>' +
-      '<a href="tel:' + brut + '" class="btn btn-secondary" style="font-size:0.78rem;padding:0.25rem 0.6rem;display:inline-flex;text-decoration:none;border-radius:6px;">Appeler</a>' +
-      '<a href="sms:' + brut + '" class="btn btn-outline" style="font-size:0.78rem;padding:0.25rem 0.6rem;display:inline-flex;text-decoration:none;border-radius:6px;">Message</a></div>';
+    return '<div class="tel-row"><span class="tel-lab">' + etiquette + ' :</span>' +
+      '<a class="tel-num" href="tel:' + brut + '">' + n + '</a><span class="tel-fill"></span>' +
+      '<a class="tel-act" href="tel:' + brut + '">Appeler</a>' +
+      '<a class="tel-act" href="sms:' + brut + '">Message</a></div>';
   };
   const principaux = decouper(tel), inter = decouper(telInterlocuteur);
-  return principaux.map(n => ligne(n, '')).join('') + inter.map(n => ligne(n, 'Interlocuteur')).join('');
+  return principaux.map(n => ligne(n, 'Principal')).join('') + inter.map(n => ligne(n, 'Interlocuteur')).join('');
 }
 
 // Fusionne des numéros venant de plusieurs sources (sans doublon) : renvoie { principaux, inter } sous forme de texte
