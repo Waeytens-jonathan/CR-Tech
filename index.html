@@ -256,7 +256,7 @@ html.da2.dk .hj-tile-a{color:#5aa9f0}
     <input type="text" id="stock-picker-search" placeholder="Rechercher par nom ou référence…" style="padding:0.6rem 0.8rem;border-radius:8px;border:1px solid #2a3f56;background:#0d1b2a;color:#fff;margin-bottom:0.6rem;">
     <div style="display:flex;gap:0.5rem;margin-bottom:0.8rem;flex-wrap:wrap;">
       <button type="button" class="stock-picker-filter-btn active" data-filter="all" style="padding:0.4rem 0.8rem;border-radius:20px;border:1px solid #2a3f56;background:#1a73c8;color:#fff;font-size:0.82rem;cursor:pointer;">Tous</button>
-      <button type="button" class="stock-picker-filter-btn" data-filter="embarque" style="padding:0.4rem 0.8rem;border-radius:20px;border:1px solid #2a3f56;background:transparent;color:#9fb0c3;font-size:0.82rem;cursor:pointer;">Stock embarqué</button>
+      <button type="button" class="stock-picker-filter-btn" data-filter="embarque" style="padding:0.4rem 0.8rem;border-radius:20px;border:1px solid #2a3f56;background:transparent;color:#9fb0c3;font-size:0.82rem;cursor:pointer;">Stock véhicule</button>
       <button type="button" class="stock-picker-filter-btn" data-filter="pieces" style="padding:0.4rem 0.8rem;border-radius:20px;border:1px solid #2a3f56;background:transparent;color:#9fb0c3;font-size:0.82rem;cursor:pointer;">Pièces commandées</button>
     </div>
     <div id="stock-picker-list" style="overflow-y:auto;flex:1;"></div>
@@ -723,25 +723,25 @@ html.da2.dk .hj-tile-a{color:#5aa9f0}
   <!-- ===================== VUE STOCK ===================== -->
   <div class="view" id="view-codes">
     <div class="card">
-      <h2>🔍 Codes défauts</h2>
+      <h2>Codes défauts</h2>
       <div id="codes-root"></div>
     </div>
   </div>
 
   <div class="view" id="view-stock">
     <div class="card">
-      <h2 style="margin:0 0 1rem;">📦 Stock</h2>
+      <h2 style="margin:0 0 1rem;">Stock</h2>
       <div style="display:flex;flex-direction:column;gap:0.7rem;">
         <button class="btn btn-outline" id="stock-menu-embarque-btn" style="width:100%;padding:1.1rem;font-size:1rem;display:flex;justify-content:space-between;align-items:center;">
-          <span>🚐 Stock embarqué</span>
+          <span>Stock véhicule</span>
           <span id="stock-menu-embarque-count" style="color:var(--text-muted);font-size:0.85rem;"></span>
         </button>
         <button class="btn btn-outline" id="stock-menu-pieces-btn" style="width:100%;padding:1.1rem;font-size:1rem;display:flex;justify-content:space-between;align-items:center;">
-          <span>📥 Pièces commandées</span>
+          <span>Pièces commandées</span>
           <span id="stock-menu-pieces-count" style="color:var(--text-muted);font-size:0.85rem;"></span>
         </button>
         <button class="btn btn-outline" id="stock-menu-atelier-btn" style="width:100%;padding:1.1rem;font-size:1rem;display:flex;justify-content:space-between;align-items:center;">
-          <span>🏭 Stock atelier</span>
+          <span>Stock atelier</span>
           <span id="stock-menu-atelier-count" style="color:var(--text-muted);font-size:0.85rem;"></span>
         </button>
       </div>
@@ -752,11 +752,11 @@ html.da2.dk .hj-tile-a{color:#5aa9f0}
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.9rem;gap:0.6rem;flex-wrap:wrap;">
         <button class="btn btn-outline" id="stock-embarque-back" style="padding:0.45rem 0.9rem;font-size:0.88rem;">← Retour</button>
-        <button class="btn btn-primary" id="stock-embarque-new-btn" style="padding:0.5rem 1rem;font-size:0.88rem;">➕ Ajouter</button>
+        <button class="btn btn-primary" id="stock-embarque-new-btn" style="padding:0.5rem 1rem;font-size:0.88rem;">Ajouter</button>
       </div>
-      <h2 style="margin:0 0 0.9rem;">🚐 Stock embarqué</h2>
+      <h2 style="margin:0 0 0.9rem;">Stock véhicule</h2>
       <div id="stock-embarque-list"></div>
-      <div class="empty" id="stock-embarque-empty-msg" style="display:none;">Aucune pièce dans le stock embarqué.</div>
+      <div class="empty" id="stock-embarque-empty-msg" style="display:none;">Aucune pièce dans le stock véhicule.</div>
     </div>
   </div>
 
@@ -764,9 +764,9 @@ html.da2.dk .hj-tile-a{color:#5aa9f0}
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.9rem;gap:0.6rem;flex-wrap:wrap;">
         <button class="btn btn-outline" id="stock-pieces-back" style="padding:0.45rem 0.9rem;font-size:0.88rem;">← Retour</button>
-        <button class="btn btn-primary" id="stock-pieces-new-btn" style="padding:0.5rem 1rem;font-size:0.88rem;">➕ Ajouter</button>
+        <button class="btn btn-primary" id="stock-pieces-new-btn" style="padding:0.5rem 1rem;font-size:0.88rem;">Ajouter</button>
       </div>
-      <h2 style="margin:0 0 0.9rem;">📥 Stock pièces (commandées)</h2>
+      <h2 style="margin:0 0 0.9rem;">Stock pièces (commandées)</h2>
       <div id="stock-pieces-list"></div>
       <div class="empty" id="stock-pieces-empty-msg" style="display:none;">Aucune pièce en stock pour le moment.</div>
     </div>
@@ -776,11 +776,11 @@ html.da2.dk .hj-tile-a{color:#5aa9f0}
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.9rem;gap:0.6rem;flex-wrap:wrap;">
         <button class="btn btn-outline" id="stock-atelier-back" style="padding:0.45rem 0.9rem;font-size:0.88rem;">← Retour</button>
-        <button class="btn btn-primary" id="stock-atelier-new-btn" style="padding:0.5rem 1rem;font-size:0.88rem;">➕ Ajouter une pièce</button>
+        <button class="btn btn-primary" id="stock-atelier-new-btn" style="padding:0.5rem 1rem;font-size:0.88rem;">Ajouter une pièce</button>
       </div>
-      <h2 style="margin:0 0 0.9rem;">🏭 Stock atelier</h2>
+      <h2 style="margin:0 0 0.9rem;">Stock atelier</h2>
 
-      <input type="text" id="stock-atelier-recherche-globale" placeholder="🔍 Rechercher une pièce dans tout le stock atelier…" style="width:100%;padding:0.6rem 0.8rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;margin-bottom:1rem;font-size:0.9rem;">
+      <input type="text" id="stock-atelier-recherche-globale" placeholder="Rechercher une pièce dans tout le stock atelier…" style="width:100%;padding:0.6rem 0.8rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;margin-bottom:1rem;font-size:0.9rem;">
       <div id="stock-atelier-resultats-globaux" style="display:none;margin-bottom:1rem;"></div>
 
       <div id="stock-atelier-categories-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:0.7rem;margin-bottom:0.9rem;"></div>

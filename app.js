@@ -1505,8 +1505,8 @@ async function loadStockEmbarque(){
     if(error) throw error;
     return data || [];
   }catch(e){
-    console.error('Erreur chargement stock embarqué :', e);
-    showToast('Connexion au cloud impossible (stock embarqué)', true);
+    console.error('Erreur chargement stock véhicule :', e);
+    showToast('Connexion au cloud impossible (stock véhicule)', true);
     return [];
   }
 }
@@ -2182,7 +2182,7 @@ function openStockEdit(type, appId){
     trBtn.textContent = '↔️ Déplacer vers un autre stock';
   } else {
     document.getElementById('stock-edit-transfer-btn').style.display = 'none';
-    document.getElementById('stock-edit-title').textContent = type === 'embarque' ? 'Ajouter au stock embarqué' : 'Ajouter au stock pièces';
+    document.getElementById('stock-edit-title').textContent = type === 'embarque' ? 'Ajouter au stock véhicule' : 'Ajouter au stock pièces';
     document.getElementById('stock-edit-nom').value = '';
     document.getElementById('stock-edit-ref').value = '';
     document.getElementById('stock-edit-quantite').value = 1;
@@ -2257,7 +2257,7 @@ document.getElementById('stock-edit-save-btn').addEventListener('click', async (
 });
 
 // Déplace une pièce d'un stock à un autre (embarqué / pièces commandées / atelier) en cas d'erreur ou de changement d'usage
-const STOCK_LABELS_DEPLACEMENT = { embarque: 'Stock embarqué', pieces: 'Stock pièces commandées', atelier: 'Stock atelier' };
+const STOCK_LABELS_DEPLACEMENT = { embarque: 'Stock véhicule', pieces: 'Stock pièces commandées', atelier: 'Stock atelier' };
 const STOCK_TABLES_DEPLACEMENT = { embarque: 'stock_embarque', pieces: 'stock_pieces', atelier: 'stock_atelier' };
 
 function ouvrirDeplacementStock(src){
@@ -2406,7 +2406,7 @@ function renderStockPickerList(filterText){
 
   listEl.innerHTML = allItems.map(p => {
     const badge = p._type === 'embarque'
-      ? '<span class="badge orange" style="font-size:0.7rem;">Stock embarqué</span>'
+      ? '<span class="badge orange" style="font-size:0.7rem;">Stock véhicule</span>'
       : '<span class="badge green" style="font-size:0.7rem;">Pièce commandée</span>';
     return `
       <div class="list-item" data-pick-id="${escapeHtml(p.app_id)}" data-pick-type="${p._type}" style="cursor:pointer;">
@@ -4664,22 +4664,22 @@ document.getElementById('depot-detail-create-cr').addEventListener('click', () =
 // ==================== DÉPÔT : APPAREILS D'ATELIER, MARQUE, ACCESSOIRES ====================
 const DEPOT_ACC_TV = ['Télécommande','Câble d\'alimentation','Pied / support','Câble HDMI'];
 const DEPOT_APPAREILS_ATELIER = [
-  { nom:'Téléviseur', ico:'📺', acc:DEPOT_ACC_TV, marques:['Samsung','LG','Sony','Philips','Panasonic','Thomson','Hisense','TCL','Toshiba','Sharp'] },
-  { nom:'Console de jeux', ico:'🎮', acc:['Manette','Câble d\'alimentation','Câble HDMI','Socle','Jeu / cartouche'], marques:['Sony','Microsoft','Nintendo','Sega','Valve'] },
-  { nom:'Manette', ico:'🕹️', acc:['Câble USB','Housse'], marques:['Sony','Microsoft','Nintendo','Razer','Hori'] },
-  { nom:'Ordinateur portable', ico:'💻', acc:['Chargeur','Souris','Sacoche'], marques:['HP','Dell','Lenovo','Asus','Acer','Apple','MSI','Toshiba'] },
-  { nom:'Ordinateur fixe', ico:'🖥️', acc:['Câble d\'alimentation','Clavier','Souris','Écran'], marques:['HP','Dell','Lenovo','Asus','Acer','Apple','MSI'] },
-  { nom:'Écran PC', ico:'🖵', acc:['Câble d\'alimentation','Câble HDMI / DP','Pied'], marques:['Samsung','LG','Dell','Asus','Acer','BenQ','Philips','HP'] },
-  { nom:'Imprimante', ico:'🖨️', acc:['Câble d\'alimentation','Câble USB','Cartouches'], marques:['HP','Canon','Epson','Brother','Xerox'] },
-  { nom:'Barre de son', ico:'🔊', acc:['Télécommande','Câble d\'alimentation','Caisson de basses','Câble HDMI'], marques:['Samsung','LG','Sony','Bose','JBL','Philips','Yamaha'] },
-  { nom:'Chaîne Hi-Fi', ico:'📻', acc:['Télécommande','Câble d\'alimentation','Enceintes'], marques:['Sony','Pioneer','Yamaha','Denon','Marantz','Panasonic','Philips'] },
-  { nom:'Enceinte', ico:'🔈', acc:['Chargeur','Câble d\'alimentation'], marques:['JBL','Bose','Sony','Marshall','Bang & Olufsen','Philips'] },
-  { nom:'Vidéoprojecteur', ico:'📽️', acc:['Télécommande','Câble d\'alimentation','Câble HDMI','Sacoche'], marques:['Epson','BenQ','Optoma','LG','Sony','Xiaomi'] },
-  { nom:'Aspirateur', ico:'🧹', acc:['Câble d\'alimentation','Chargeur','Accessoires / brosses','Batterie'], marques:['Dyson','Rowenta','Miele','Bosch','Samsung','Philips','Shark'] },
-  { nom:'Robot cuiseur', ico:'🍲', acc:['Câble d\'alimentation','Bol','Lames','Accessoires de base','Notice'], marques:['Thermomix','Moulinex','Magimix','Monsieur Cuisine','Kenwood','Cookeo'] },
-  { nom:'Cafetière', ico:'☕', acc:['Câble d\'alimentation','Réservoir','Porte-filtre'], marques:['Nespresso','De\'Longhi','Krups','Philips','Senseo','Siemens','Tassimo'] },
-  { nom:'Autre petit électroménager', ico:'🔌', acc:['Câble d\'alimentation','Accessoires de base','Notice'], marques:['Moulinex','Rowenta','Krups','Philips','Seb','Tefal','Bosch'] },
-  { nom:'Autre', ico:'📦', acc:[], marques:['Samsung','LG','Sony','Philips','Bosch'] }
+  { nom:'Téléviseur', acc:DEPOT_ACC_TV, marques:['Samsung','LG','Sony','Philips','Panasonic','Thomson','Hisense','TCL','Toshiba','Sharp'] },
+  { nom:'Console de jeux', acc:['Manette','Câble d\'alimentation','Câble HDMI','Socle','Jeu / cartouche'], marques:['Sony','Microsoft','Nintendo','Sega','Valve'] },
+  { nom:'Manette', acc:['Câble USB','Housse'], marques:['Sony','Microsoft','Nintendo','Razer','Hori'] },
+  { nom:'Ordinateur portable', acc:['Chargeur','Souris','Sacoche'], marques:['HP','Dell','Lenovo','Asus','Acer','Apple','MSI','Toshiba'] },
+  { nom:'Ordinateur fixe', acc:['Câble d\'alimentation','Clavier','Souris','Écran'], marques:['HP','Dell','Lenovo','Asus','Acer','Apple','MSI'] },
+  { nom:'Écran PC', acc:['Câble d\'alimentation','Câble HDMI / DP','Pied'], marques:['Samsung','LG','Dell','Asus','Acer','BenQ','Philips','HP'] },
+  { nom:'Imprimante', acc:['Câble d\'alimentation','Câble USB','Cartouches'], marques:['HP','Canon','Epson','Brother','Xerox'] },
+  { nom:'Barre de son', acc:['Télécommande','Câble d\'alimentation','Caisson de basses','Câble HDMI'], marques:['Samsung','LG','Sony','Bose','JBL','Philips','Yamaha'] },
+  { nom:'Chaîne Hi-Fi', acc:['Télécommande','Câble d\'alimentation','Enceintes'], marques:['Sony','Pioneer','Yamaha','Denon','Marantz','Panasonic','Philips'] },
+  { nom:'Enceinte', acc:['Chargeur','Câble d\'alimentation'], marques:['JBL','Bose','Sony','Marshall','Bang & Olufsen','Philips'] },
+  { nom:'Vidéoprojecteur', acc:['Télécommande','Câble d\'alimentation','Câble HDMI','Sacoche'], marques:['Epson','BenQ','Optoma','LG','Sony','Xiaomi'] },
+  { nom:'Aspirateur', acc:['Câble d\'alimentation','Chargeur','Accessoires / brosses','Batterie'], marques:['Dyson','Rowenta','Miele','Bosch','Samsung','Philips','Shark'] },
+  { nom:'Robot cuiseur', acc:['Câble d\'alimentation','Bol','Lames','Accessoires de base','Notice'], marques:['Thermomix','Moulinex','Magimix','Monsieur Cuisine','Kenwood','Cookeo'] },
+  { nom:'Cafetière', acc:['Câble d\'alimentation','Réservoir','Porte-filtre'], marques:['Nespresso','De\'Longhi','Krups','Philips','Senseo','Siemens','Tassimo'] },
+  { nom:'Autre petit électroménager', acc:['Câble d\'alimentation','Accessoires de base','Notice'], marques:['Moulinex','Rowenta','Krups','Philips','Seb','Tefal','Bosch'] },
+  { nom:'Autre', acc:[], marques:['Samsung','LG','Sony','Philips','Bosch'] }
 ];
 
 function depotAppareilCfg(nom){
@@ -4737,7 +4737,7 @@ function depotRenderAppChips(){
   const box = document.getElementById('depot-appareil-chips');
   if(!box) return;
   const cur = document.getElementById('depot-edit-appareil').value.trim().toLowerCase();
-  box.innerHTML = DEPOT_APPAREILS_ATELIER.map(a => `<button type="button" class="v2-chip${a.nom.toLowerCase()===cur?' on':''}" data-app="${escapeHtml(a.nom)}">${a.ico} ${escapeHtml(a.nom)}</button>`).join('');
+  box.innerHTML = DEPOT_APPAREILS_ATELIER.map(a => `<button type="button" class="v2-chip${a.nom.toLowerCase()===cur?' on':''}" data-app="${escapeHtml(a.nom)}">${escapeHtml(a.nom)}</button>`).join('');
 }
 function depotAccSwitchMaj(){
   const on = document.getElementById('depot-acc-switch').checked;
@@ -13325,7 +13325,7 @@ document.getElementById('tab-journee').addEventListener('click', () => { showVie
   const info = {
     journee:['Ma journée',''], agenda:['Agenda','Rendez-vous, créneaux et capacité'],
     list:['Dossiers-clients','Historique, factures, devis et SAV'], depot:['Dépôts',"Appareils laissés à l'atelier"],
-    stock:['Stock','Embarqué, commandé et atelier'], clients:['Clients','Coordonnées et historique'],
+    stock:['Stock','Véhicule, commandé et atelier'], clients:['Clients','Coordonnées et historique'],
     stats:['Statistiques','Activité facturée'], codes:['Codes défauts','Recherche par marque et code'],
     parametres:['Paramètres','Agenda, tarifs, thème'], form:['Compte-rendu','Étapes de l\'intervention'], detail:['Dossier','Détail, factures et documents'], plus:['Plus','Tous les outils']
   };
