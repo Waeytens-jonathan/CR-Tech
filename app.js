@@ -5358,7 +5358,7 @@ document.getElementById('agenda-detail-sms-avis').addEventListener('click', () =
 
 document.getElementById('agenda-detail-cancel-btn').addEventListener('click', () => {
   if(!currentAgendaRdv) return;
-  document.getElementById('annulation-rdv-motif').value = '';
+  document.getElementById('annulation-rdv-motif').value = 'Demande annulée à la demande du client pour empêchement';
   document.getElementById('annulation-rdv-modal').style.display = 'flex';
 });
 
