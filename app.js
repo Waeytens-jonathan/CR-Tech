@@ -13964,9 +13964,8 @@ function v2RdvAgencer(){
     complLigne.style.cssText = 'margin-bottom:0.7rem;';
     complLigne.innerHTML = '<div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted,#778);">Accès / complément</div><div class="v2-compl">' + escapeHtml(compl) + '</div>';
   }
-  function carte(titre, noms, extra){
-    const els = noms.map(n => lignes[n]).filter(Boolean);
-    if(extra) els.splice(extra.apres, 0, extra.el);
+  function carte(titre, els){
+    els = els.filter(Boolean);
     if(!els.length) return null;
     const c = document.createElement('div');
     c.className = 'v2-rdv-card';
@@ -13974,12 +13973,15 @@ function v2RdvAgencer(){
     els.forEach(e => c.appendChild(e));
     return c;
   }
-  const idxAdr = ['Téléphone', 'Email', 'Adresse'].filter(n => lignes[n]).length;
+  // La note pour le technicien est mise en évidence dans la carte Client (ex. « ne pas sonner »)
+  const noteLigne = lignes['Note pour le technicien'];
+  if(noteLigne && noteLigne.children[1]){ noteLigne.children[1].classList.add('v2-note'); noteLigne.firstElementChild.style.color = '#e0584f'; noteLigne.firstElementChild.style.fontWeight = '700'; }
+  const L = n => lignes[n];
   const cartes = [
-    carte('Client', ['Téléphone', 'Email', 'Adresse', 'Distance depuis Lens'], complLigne ? { apres: idxAdr, el: complLigne } : null),
-    carte('Appareil', ['Appareils']),
-    carte('Notes', ['Note pour le technicien', "Preuve d'absence", 'Photo de la plaque signalétique']),
-    carte('Confirmation par email', ['Confirmation email'])
+    carte('Client', [L('Téléphone'), L('Email'), L('Adresse'), complLigne, noteLigne, L('Distance depuis Lens')]),
+    carte('Appareil', [L('Appareils'), L('Photo de la plaque signalétique')]),
+    carte('Absence', [L("Preuve d'absence")]),
+    carte('Confirmation par email', [L('Confirmation email')])
   ].filter(Boolean);
   // Ce qui reste (lignes inattendues) est conservé à la suite
   const reste = [...cont.children];
