@@ -2603,7 +2603,7 @@ function renderDepotList(){
             ${badge}
           </div>
           <div style="color:#778;font-size:0.88rem;margin-top:0.2rem;">
-            ${escapeHtml(d.appareil || '')} — déposé le ${escapeHtml(d.date_depot || '')}
+            ${escapeHtml(d.appareil || '')}${depotMarqueDe(d) ? ' ' + escapeHtml(depotMarqueDe(d)) : ''} — déposé le ${escapeHtml(d.date_depot || '')}
           </div>
         </div>`;
     }).join('');
@@ -2673,7 +2673,9 @@ async function showDepotDetail(appId){
     ['Email', d.email],
     ['Adresse', `${d.adresse || ''}, ${d.cp || ''} ${d.ville || ''}`],
     ['Appareil', d.appareil],
-    ['Description', d.description],
+    ['Marque', depotMarqueDe(d)],
+    ['Accessoires fournis', depotAccTexte(d)],
+    ['Description', depotDescPropre(d)],
     ['Acompte versé', (parseFloat(d.acompte_montant) > 0) ? parseFloat(d.acompte_montant).toFixed(2) + ' €' + (d.acompte_mode ? ' (' + d.acompte_mode + ')' : '') + (d.acompte_date ? ' — le ' + new Date(d.acompte_date + 'T00:00:00').toLocaleDateString('fr-FR') : '') : ''],
   ];
   let html = '';
@@ -2984,15 +2986,20 @@ function generateFicheIdentificationPdf(depot){
 
   // Bloc appareil
   doc.setFillColor(245,247,250);
-  doc.roundedRect(margin, y, W-margin*2, 40, 3, 3, 'F');
+  const _accTxt = depotAccTexte(depot);
+  const _accLignes = _accTxt ? doc.splitTextToSize('Accessoires : ' + _accTxt, W-margin*2-12) : [];
+  const _hBloc = 40 + (_accLignes.length ? _accLignes.length * 5 + 3 : 0);
+  doc.roundedRect(margin, y, W-margin*2, _hBloc, 3, 3, 'F');
   doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(245,166,35);
   doc.text('APPAREIL', margin+6, y+8);
   doc.setFont('helvetica','bold'); doc.setFontSize(16); doc.setTextColor(13,27,42);
   doc.text(depot.appareil || '—', margin+6, y+18);
   doc.setFont('helvetica','normal'); doc.setFontSize(11); doc.setTextColor(60,60,60);
-  if(depot.marque) doc.text(depot.marque, margin+6, y+26);
+  const _marqueFiche = depotMarqueDe(depot);
+  if(_marqueFiche) doc.text(_marqueFiche, margin+6, y+26);
   if(depot.modele) doc.text(depot.modele, margin+6, y+33);
-  y += 48;
+  if(_accLignes.length){ doc.setFontSize(10); doc.text(_accLignes, margin+6, y+40); doc.setFontSize(11); }
+  y += _hBloc + 8;
 
   // Référence + date de dépôt
   doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(80,80,80);
@@ -3073,13 +3080,18 @@ function generateRecuRemisePdf(depot, signatureDataUrl, dateVal, heureVal){
   y += 28;
 
   doc.setFillColor(245,247,250);
-  doc.roundedRect(margin, y, W-margin*2, 22, 3, 3, 'F');
+  const _accR = depotAccTexte(depot);
+  const _accRL = _accR ? doc.splitTextToSize('Accessoires remis : ' + _accR, W-margin*2-8) : [];
+  const _hR = 22 + (_accRL.length ? _accRL.length * 5 + 1 : 0);
+  doc.roundedRect(margin, y, W-margin*2, _hR, 3, 3, 'F');
   doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(245,166,35);
   doc.text('APPAREIL RESTITUÉ', margin+4, y+6);
   doc.setFont('helvetica','normal'); doc.setTextColor(40,40,40);
   doc.text(`Appareil : ${depot.appareil||''}`, margin+4, y+13);
-  if(depot.marque || depot.modele) doc.text(`Marque / Modèle : ${depot.marque||''}${depot.modele?' — '+depot.modele:''}`, margin+4, y+19);
-  y += 30;
+  const _marqueR = depotMarqueDe(depot);
+  if(_marqueR || depot.modele) doc.text(`Marque / Modèle : ${_marqueR}${depot.modele?' — '+depot.modele:''}`, margin+4, y+19);
+  if(_accRL.length) doc.text(_accRL, margin+4, y+25);
+  y += _hR + 8;
 
   doc.setFontSize(9); doc.setTextColor(100,100,100);
   const mentionText = "Ce reçu vaut décharge de responsabilité pour Technik-Home à compter de la date de remise indiquée ci-dessus.";
@@ -4553,7 +4565,7 @@ document.getElementById('depot-detail-sms-btn').addEventListener('click', () => 
   if(!tel){ showToast('Numéro de téléphone manquant', true); return; }
   const dateLabel = dateFrLongFromISO(currentDepot.date_depot);
   const heureLabel = currentDepot.heure_depot || '';
-  const message = `Bonjour ${currentDepot.prenom||''}, je vous confirme le dépôt de votre appareil (${currentDepot.appareil||''}) le ${dateLabel} à ${heureLabel}. ${(parseFloat(currentDepot.acompte_montant) > 0) ? 'Acompte reçu : ' + parseFloat(currentDepot.acompte_montant).toFixed(2) + ' €' + (currentDepot.acompte_mode ? ' (' + currentDepot.acompte_mode + ')' : '') + ', qui sera déduit de la facture finale. ' : ''}Je vous recontacte dès le diagnostic effectué. Jonathan – Technik-Home.`;
+  const message = `Bonjour ${currentDepot.prenom||''}, je vous confirme le dépôt de votre appareil (${[currentDepot.appareil, depotMarqueDe(currentDepot)].filter(Boolean).join(' ')}) le ${dateLabel} à ${heureLabel}. ${depotAccTexte(currentDepot) ? (/^Aucun/.test(depotAccTexte(currentDepot)) ? 'Aucun accessoire remis. ' : 'Accessoires remis : ' + depotAccTexte(currentDepot) + '. ') : ''}${(parseFloat(currentDepot.acompte_montant) > 0) ? 'Acompte reçu : ' + parseFloat(currentDepot.acompte_montant).toFixed(2) + ' €' + (currentDepot.acompte_mode ? ' (' + currentDepot.acompte_mode + ')' : '') + ', qui sera déduit de la facture finale. ' : ''}Je vous recontacte dès le diagnostic effectué. Jonathan – Technik-Home.`;
   ouvrirSms(tel, message);
 });
 
@@ -4622,7 +4634,8 @@ document.getElementById('depot-detail-create-cr').addEventListener('click', () =
   document.getElementById('f-entreprise-siret').value = d.entreprise_siret || '';
   setAppareilValue(document.getElementById('f-appareil'), document.getElementById('f-appareil-autre'), d.appareil);
   autoFillMainOeuvre(document.getElementById('f-appareil').value);
-  document.getElementById('f-panne').value = d.description || '';
+  if(depotMarqueDe(d)) document.getElementById('f-marque').value = depotMarqueDe(d);
+  document.getElementById('f-panne').value = depotDescPropre(d) || '';
   window._creatingFromDepotAppId = d.app_id;
   // Acompte déjà versé à la dépose : reporté dans la facturation du CR
   if(parseFloat(d.acompte_montant) > 0){
@@ -4647,6 +4660,143 @@ document.getElementById('depot-detail-create-cr').addEventListener('click', () =
   goToStep(1);
   showToast(d.is_sav ? 'Infos pré-remplies — compte-rendu SAV lié au dossier d\'origine' : 'Infos client pré-remplies depuis le bon de dépôt');
 });
+
+// ==================== DÉPÔT : APPAREILS D'ATELIER, MARQUE, ACCESSOIRES ====================
+const DEPOT_ACC_TV = ['Télécommande','Câble d\'alimentation','Pied / support','Câble HDMI'];
+const DEPOT_APPAREILS_ATELIER = [
+  { nom:'Téléviseur', ico:'📺', acc:DEPOT_ACC_TV, marques:['Samsung','LG','Sony','Philips','Panasonic','Thomson','Hisense','TCL','Toshiba','Sharp'] },
+  { nom:'Console de jeux', ico:'🎮', acc:['Manette','Câble d\'alimentation','Câble HDMI','Socle','Jeu / cartouche'], marques:['Sony','Microsoft','Nintendo','Sega','Valve'] },
+  { nom:'Manette', ico:'🕹️', acc:['Câble USB','Housse'], marques:['Sony','Microsoft','Nintendo','Razer','Hori'] },
+  { nom:'Ordinateur portable', ico:'💻', acc:['Chargeur','Souris','Sacoche'], marques:['HP','Dell','Lenovo','Asus','Acer','Apple','MSI','Toshiba'] },
+  { nom:'Ordinateur fixe', ico:'🖥️', acc:['Câble d\'alimentation','Clavier','Souris','Écran'], marques:['HP','Dell','Lenovo','Asus','Acer','Apple','MSI'] },
+  { nom:'Écran PC', ico:'🖵', acc:['Câble d\'alimentation','Câble HDMI / DP','Pied'], marques:['Samsung','LG','Dell','Asus','Acer','BenQ','Philips','HP'] },
+  { nom:'Imprimante', ico:'🖨️', acc:['Câble d\'alimentation','Câble USB','Cartouches'], marques:['HP','Canon','Epson','Brother','Xerox'] },
+  { nom:'Barre de son', ico:'🔊', acc:['Télécommande','Câble d\'alimentation','Caisson de basses','Câble HDMI'], marques:['Samsung','LG','Sony','Bose','JBL','Philips','Yamaha'] },
+  { nom:'Chaîne Hi-Fi', ico:'📻', acc:['Télécommande','Câble d\'alimentation','Enceintes'], marques:['Sony','Pioneer','Yamaha','Denon','Marantz','Panasonic','Philips'] },
+  { nom:'Enceinte', ico:'🔈', acc:['Chargeur','Câble d\'alimentation'], marques:['JBL','Bose','Sony','Marshall','Bang & Olufsen','Philips'] },
+  { nom:'Vidéoprojecteur', ico:'📽️', acc:['Télécommande','Câble d\'alimentation','Câble HDMI','Sacoche'], marques:['Epson','BenQ','Optoma','LG','Sony','Xiaomi'] },
+  { nom:'Aspirateur', ico:'🧹', acc:['Câble d\'alimentation','Chargeur','Accessoires / brosses','Batterie'], marques:['Dyson','Rowenta','Miele','Bosch','Samsung','Philips','Shark'] },
+  { nom:'Robot cuiseur', ico:'🍲', acc:['Câble d\'alimentation','Bol','Lames','Accessoires de base','Notice'], marques:['Thermomix','Moulinex','Magimix','Monsieur Cuisine','Kenwood','Cookeo'] },
+  { nom:'Cafetière', ico:'☕', acc:['Câble d\'alimentation','Réservoir','Porte-filtre'], marques:['Nespresso','De\'Longhi','Krups','Philips','Senseo','Siemens','Tassimo'] },
+  { nom:'Autre petit électroménager', ico:'🔌', acc:['Câble d\'alimentation','Accessoires de base','Notice'], marques:['Moulinex','Rowenta','Krups','Philips','Seb','Tefal','Bosch'] },
+  { nom:'Autre', ico:'📦', acc:[], marques:['Samsung','LG','Sony','Philips','Bosch'] }
+];
+
+function depotAppareilCfg(nom){
+  const n = String(nom||'').trim().toLowerCase();
+  return DEPOT_APPAREILS_ATELIER.find(a => a.nom.toLowerCase() === n) || null;
+}
+function depotColExiste(col){ return Array.isArray(window._depotColsAll) && window._depotColsAll.indexOf(col) !== -1; }
+
+// Quand les colonnes n'existent pas encore (SQL non lancé), marque et accessoires sont gardés en bas de la description
+function depotSplitDesc(desc){
+  let t = String(desc||''), marque = '', acc = null;
+  t = t.replace(/(?:^|\n)Marque : ([^\n]*)/, (m, v) => { marque = v.trim(); return ''; });
+  t = t.replace(/(?:^|\n)Accessoires fournis : ([^\n]*)/, (m, v) => { acc = v.trim(); return ''; });
+  return { desc: t.trim(), marque, acc };
+}
+function depotAccObj(d){
+  if(!d) return null;
+  if(d.accessoires){
+    try{ const o = JSON.parse(d.accessoires); if(o && typeof o === 'object') return { f: !!o.f, l: Array.isArray(o.l) ? o.l : [] }; }catch(e){}
+  }
+  const s = depotSplitDesc(d.description).acc;
+  if(s == null) return null;
+  if(/^aucun/i.test(s)) return { f:false, l:[] };
+  return { f:true, l: s.split(',').map(x => x.trim()).filter(Boolean) };
+}
+function depotAccTexte(d){
+  const o = depotAccObj(d);
+  if(!o) return '';
+  if(!o.f || !o.l.length) return 'Aucun accessoire fourni';
+  return o.l.join(', ');
+}
+function depotMarqueDe(d){ return (d && d.marque) || depotSplitDesc(d && d.description).marque || ''; }
+function depotDescPropre(d){ return depotSplitDesc(d && d.description).desc; }
+
+window._depotAccTouched = false;
+function depotAccMarquer(){ window._depotAccTouched = true; }
+
+function depotAccListeCourante(){
+  return [...document.querySelectorAll('#depot-acc-chips .v2-chip.on')].map(b => b.dataset.v);
+}
+function depotRenderAccChips(cochees){
+  const box = document.getElementById('depot-acc-chips');
+  if(!box) return;
+  const cfg = depotAppareilCfg(document.getElementById('depot-edit-appareil').value) || depotAppareilCfg('Autre');
+  const sel = cochees || depotAccListeCourante();
+  box.innerHTML = cfg.acc.map(a => `<button type="button" class="v2-chip${sel.indexOf(a)!==-1?' on':''}" data-v="${escapeHtml(a)}">${escapeHtml(a)}</button>`).join('');
+  box.style.display = cfg.acc.length ? '' : 'none';
+}
+function depotRenderMarques(){
+  const cfg = depotAppareilCfg(document.getElementById('depot-edit-appareil').value) || depotAppareilCfg('Autre');
+  const dl = document.getElementById('depot-marques-list');
+  if(dl) dl.innerHTML = cfg.marques.map(m => `<option value="${escapeHtml(m)}"></option>`).join('');
+}
+function depotRenderAppChips(){
+  const box = document.getElementById('depot-appareil-chips');
+  if(!box) return;
+  const cur = document.getElementById('depot-edit-appareil').value.trim().toLowerCase();
+  box.innerHTML = DEPOT_APPAREILS_ATELIER.map(a => `<button type="button" class="v2-chip${a.nom.toLowerCase()===cur?' on':''}" data-app="${escapeHtml(a.nom)}">${a.ico} ${escapeHtml(a.nom)}</button>`).join('');
+}
+function depotAccSwitchMaj(){
+  const on = document.getElementById('depot-acc-switch').checked;
+  document.getElementById('depot-acc-switch-txt').textContent = on ? 'Oui' : 'Non';
+  document.getElementById('depot-acc-box').style.display = on ? '' : 'none';
+}
+// Remplit les 3 champs à l'ouverture du formulaire (d = dépôt existant, ou null pour un nouveau)
+function depotChampsCharger(d){
+  window._depotAccTouched = false;
+  document.getElementById('depot-edit-marque').value = d ? depotMarqueDe(d) : '';
+  const o = d ? depotAccObj(d) : null;
+  const sw = document.getElementById('depot-acc-switch');
+  sw.checked = !!(o && o.f);
+  const cfg = depotAppareilCfg(document.getElementById('depot-edit-appareil').value) || depotAppareilCfg('Autre');
+  const liste = o ? o.l : [];
+  const connus = liste.filter(x => cfg.acc.indexOf(x) !== -1);
+  const autres = liste.filter(x => cfg.acc.indexOf(x) === -1);
+  document.getElementById('depot-acc-autre').value = autres.join(', ');
+  depotRenderAppChips(); depotRenderMarques(); depotRenderAccChips(connus); depotAccSwitchMaj();
+}
+// Ajoute marque / accessoires à la ligne à enregistrer (colonnes si elles existent, sinon description)
+function depotChampsLire(row, ancien){
+  const marque = document.getElementById('depot-edit-marque').value.trim();
+  const sw = document.getElementById('depot-acc-switch').checked;
+  const connus = sw ? depotAccListeCourante() : [];
+  const autres = sw ? document.getElementById('depot-acc-autre').value.split(',').map(x => x.trim()).filter(Boolean) : [];
+  const liste = connus.concat(autres);
+  const avait = ancien ? depotAccObj(ancien) : null;
+  const ecrireAcc = !ancien || window._depotAccTouched || !!avait;
+  const accJson = JSON.stringify({ f: sw && liste.length > 0, l: sw ? liste : [] });
+  const accTxt = (sw && liste.length) ? liste.join(', ') : 'Aucun';
+  let desc = row.description || '';
+  if(depotColExiste('marque')) row.marque = marque || null;
+  else if(marque) desc += (desc ? '\n' : '') + 'Marque : ' + marque;
+  if(ecrireAcc){
+    if(depotColExiste('accessoires')) row.accessoires = accJson;
+    else desc += (desc ? '\n' : '') + 'Accessoires fournis : ' + accTxt;
+  }
+  row.description = desc;
+  return row;
+}
+(function(){
+  const g = id => document.getElementById(id);
+  const app = g('depot-edit-appareil');
+  if(!app) return;
+  g('depot-appareil-chips').addEventListener('click', e => {
+    const b = e.target.closest('[data-app]'); if(!b) return;
+    app.value = b.dataset.app === 'Autre' ? '' : b.dataset.app;
+    if(b.dataset.app === 'Autre') app.focus();
+    depotAccMarquer(); depotRenderAppChips(); depotRenderMarques(); depotRenderAccChips([]);
+  });
+  app.addEventListener('input', () => { depotRenderAppChips(); depotRenderMarques(); depotRenderAccChips(); });
+  g('depot-acc-chips').addEventListener('click', e => {
+    const b = e.target.closest('.v2-chip'); if(!b) return;
+    b.classList.toggle('on'); depotAccMarquer();
+  });
+  g('depot-acc-switch').addEventListener('change', () => { depotAccMarquer(); depotAccSwitchMaj(); });
+  g('depot-acc-autre').addEventListener('input', depotAccMarquer);
+})();
 
 // ---------- Ajout/édition d'un bon de dépôt ----------
 function renderDepotPhotosGrid(){
@@ -4709,7 +4859,8 @@ async function openDepotEdit(appId){
     document.getElementById('depot-edit-tel').value = d.tel || '';
     document.getElementById('depot-edit-email').value = d.email || '';
     document.getElementById('depot-edit-appareil').value = d.appareil || '';
-    document.getElementById('depot-edit-description').value = d.description || '';
+    document.getElementById('depot-edit-description').value = depotDescPropre(d);
+    depotChampsCharger(d);
     document.getElementById('depot-edit-acompte').value = parseFloat(d.acompte_montant) > 0 ? d.acompte_montant : '';
     document.getElementById('depot-edit-acompte-mode').value = d.acompte_mode || 'Espèces';
     try{ depotPhotos = d.photos ? JSON.parse(d.photos) : []; }catch(e){ depotPhotos = []; }
@@ -4718,6 +4869,7 @@ async function openDepotEdit(appId){
     ['prenom','nom','adresse','cp','ville','tel','email','appareil','description'].forEach(f => {
       document.getElementById('depot-edit-' + f).value = '';
     });
+    depotChampsCharger(null);
     document.getElementById('depot-edit-acompte').value = '';
     document.getElementById('depot-edit-acompte-mode').value = 'Espèces';
     depotPhotos = [];
@@ -4780,6 +4932,7 @@ document.getElementById('depot-edit-save-btn').addEventListener('click', async (
     description: document.getElementById('depot-edit-description').value.trim(),
     photos: JSON.stringify(depotPhotos)
   };
+  depotChampsLire(row, editingDepotAppId ? depots.find(x => x.app_id === editingDepotAppId) : null);
   // Acompte : colonnes envoyées seulement s'il y a un acompte (ou s'il faut l'effacer), pour ne pas dépendre de la migration SQL sinon
   const acompteSaisi = parseFloat(document.getElementById('depot-edit-acompte').value) || 0;
   const ancienDepot = editingDepotAppId ? depots.find(x => x.app_id === editingDepotAppId) : null;

@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-<link rel="stylesheet" href="styles.css?v=20261228e">
+<link rel="stylesheet" href="styles.css?v=20261228f">
 <style>
 #v2-nav{display:none}
 @media (max-width:760px){
@@ -212,6 +212,20 @@ html.da2.dk .hj-num[style*="b3261e"]{color:#ff7b72 !important}
 html.da2.dk .hj-num[style*="1a73c8"]{color:#5aa9f0 !important}
 html.da2.dk .hj-num[style*="1e7a4c"]{color:#4cd08b !important}
 html.da2.dk .hj-tile-a{color:#5aa9f0}
+</style>
+<style id="v2-depot-chips">
+.v2-chips{display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.5rem}
+.v2-chip{border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:999px;padding:0.4rem 0.8rem;font-size:0.83rem;cursor:pointer;font-family:inherit;line-height:1.2}
+.v2-chip:hover{border-color:#f5a623}
+.v2-chip.on{background:#f5a623;border-color:#f5a623;color:#0d1b2a;font-weight:700}
+.v2-switch{display:inline-flex;align-items:center;gap:0.6rem;cursor:pointer;margin:0}
+.v2-switch input{position:absolute;opacity:0;width:0;height:0}
+.v2-switch-track{width:46px;height:26px;border-radius:999px;background:#9aa5b1;position:relative;transition:background .15s;flex:none}
+.v2-switch-dot{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.v2-switch input:checked + .v2-switch-track{background:#f5a623}
+.v2-switch input:checked + .v2-switch-track .v2-switch-dot{left:23px}
+.v2-switch input:focus-visible + .v2-switch-track{outline:2px solid #f5a623;outline-offset:2px}
+.v2-switch-txt{font-weight:700;font-size:0.9rem}
 </style>
 </head>
 <body>
@@ -1002,9 +1016,23 @@ html.da2.dk .hj-tile-a{color:#5aa9f0}
         <label>Email</label>
         <input type="email" id="depot-edit-email">
       </div>
-      <div class="field">
+      <div class="field" style="grid-column:1/-1;">
         <label>Appareil déposé</label>
-        <input type="text" id="depot-edit-appareil" placeholder="ex : Lave-linge Bosch">
+        <div id="depot-appareil-chips" class="v2-chips"></div>
+        <input type="text" id="depot-edit-appareil" placeholder="Choisis ci-dessus ou écris l'appareil" autocomplete="off">
+      </div>
+      <div class="field" style="grid-column:1/-1;">
+        <label>Marque</label>
+        <input type="text" id="depot-edit-marque" list="depot-marques-list" placeholder="ex : Samsung, Sony…" autocomplete="off">
+        <datalist id="depot-marques-list"></datalist>
+      </div>
+      <div class="field" style="grid-column:1/-1;">
+        <label>Accessoires fournis</label>
+        <label class="v2-switch"><input type="checkbox" id="depot-acc-switch"><span class="v2-switch-track"><span class="v2-switch-dot"></span></span><span id="depot-acc-switch-txt" class="v2-switch-txt">Non</span></label>
+        <div id="depot-acc-box" style="display:none;margin-top:0.6rem;">
+          <div id="depot-acc-chips" class="v2-chips"></div>
+          <input type="text" id="depot-acc-autre" placeholder="Autre accessoire (facultatif)" autocomplete="off" style="margin-top:0.5rem;">
+        </div>
       </div>
       <div class="field">
         <label>Description / panne signalée</label>
@@ -2204,7 +2232,7 @@ html.da2.dk .hj-tile-a{color:#5aa9f0}
   <button data-nav="depot"><span class="ic">📥</span>Dépôts</button>
   <button data-nav="plus"><span class="ic">☰</span>Plus</button>
 </nav>
-<script src="app.js?v=20261228e"></script>
+<script src="app.js?v=20261228f"></script>
 
 <!-- ===================== MODALE SMS ARRIVÉE ===================== -->
 <div id="sms-arrival-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;">
