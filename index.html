@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-<link rel="stylesheet" href="styles.css?v=20261228w">
+<link rel="stylesheet" href="styles.css?v=20261228x">
 <style>
 #v2-nav{display:none}
 @media (max-width:760px){
@@ -329,6 +329,25 @@ html.da2 .stock-row:hover{box-shadow:0 0 0 2px #f5a623}
 .tel-fill{flex:1 1 0.5rem;min-width:0;border-bottom:1px dotted var(--text-muted);opacity:.45;transform:translateY(-0.3rem)}
 .tel-act{color:#2563eb;text-decoration:underline;font-size:0.9rem;font-weight:500;white-space:nowrap}
 html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
+
+/* ===== Responsive mobile : correctifs ===== */
+.detail-row>.v2-copier{align-self:center;flex:0 0 auto;height:auto;min-height:0;line-height:1.2;padding:0.35rem 0.9rem;margin-left:auto;white-space:nowrap;width:auto}
+.detail-row:has(>.v2-copier){flex-wrap:wrap;row-gap:0.4rem}
+.detail-row>.dvalue.v2-lien-adresse{flex:1 1 9rem;min-width:0;overflow-wrap:anywhere;word-break:normal}
+.detail-row .dvalue,.detail-row .dvalue *{min-width:0}
+.v2-adr-ligne .v2-lien-adresse{flex:1 1 7rem;min-width:0;text-align:left;overflow-wrap:anywhere}
+.v2-adr-ligne .v2-copier{align-self:center;height:auto;min-height:0;line-height:1.2;padding:0.35rem 0.9rem;white-space:nowrap}
+.tel-row{flex-wrap:wrap;justify-content:flex-start;max-width:100%}
+.dvalue .tel-row{justify-content:flex-end}
+input[type=date],input[type=time],input[type=datetime-local]{min-width:0;max-width:100%;box-sizing:border-box}
+div:has(>input[type=date]),div:has(>input[type=time]){min-width:0}
+@media (max-width:480px){
+  .tel-lab{flex:0 0 auto}
+  :not(.dvalue)>.tel-row .tel-lab{flex:0 0 100%}
+  .tel-fill{display:none}
+  .tel-row{gap:0.2rem 0.7rem}
+  #calc-fab-btn{width:46px !important;height:46px !important;opacity:.92}
+}
 </style>
 </head>
 <body>
@@ -2328,7 +2347,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
   <button data-nav="depot">Dépôts</button>
   <button data-nav="plus">Plus</button>
 </nav>
-<script src="app.js?v=20261228w"></script>
+<script src="app.js?v=20261228x"></script>
 
 <!-- ===================== MODALE SMS ARRIVÉE ===================== -->
 <div id="sms-arrival-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;">
