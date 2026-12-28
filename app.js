@@ -2078,64 +2078,78 @@ function backToStockMenu(){
 document.getElementById('stock-embarque-back').addEventListener('click', backToStockMenu);
 document.getElementById('stock-pieces-back').addEventListener('click', backToStockMenu);
 
-function renderStockEmbarqueList(){
-  const listEl = document.getElementById('stock-embarque-list');
-  const emptyEl = document.getElementById('stock-embarque-empty-msg');
-
-  if(!stockEmbarque.length){
+// Liste de stock (véhicule / pièces commandées) : colonnes alignées, quantité en couleur, recherche et filtres
+const _stockFiltres = { embarque: { q: '', f: 'tout' }, pieces: { q: '', f: 'tout' } };
+function stockPrixAff(v){
+  const n = parseFloat(v);
+  if(!(n > 0)) return '';
+  return (Math.round(n) === n ? String(n) : n.toFixed(2)) + ' €';
+}
+function renderStockPlate(type, arr, listEl, emptyEl){
+  const st = _stockFiltres[type];
+  if(!arr.length){
     listEl.innerHTML = '';
+    const old = document.getElementById('stock-' + type + '-tools'); if(old) old.style.display = 'none';
     emptyEl.style.display = 'block';
     return;
   }
   emptyEl.style.display = 'none';
-
-  listEl.innerHTML = stockEmbarque.map(p => {
-    const qte = p.quantite ?? 1;
-    const badge = qte > 0
-      ? `<span class="badge green">En stock ×${qte}</span>`
-      : '<span class="badge red">Rupture</span>';
-    return `
-      <div class="list-item" data-stock-id="${escapeHtml(p.app_id)}" data-stock-type="embarque" style="cursor:pointer;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;">
-          <strong>${escapeHtml(p.nom || '')}</strong>
-          ${badge}
+  let tools = document.getElementById('stock-' + type + '-tools');
+  if(!tools){
+    tools = document.createElement('div');
+    tools.id = 'stock-' + type + '-tools';
+    tools.style.cssText = 'margin-bottom:0.8rem;';
+    tools.innerHTML = '<input type="text" class="stock-q" placeholder="Rechercher une pièce ou une référence" autocomplete="off" style="width:100%;padding:0.6rem 0.8rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;margin-bottom:0.6rem;"><div class="v2-chips stock-chips" style="margin-bottom:0;"></div>';
+    listEl.parentNode.insertBefore(tools, listEl);
+    tools.querySelector('.stock-q').addEventListener('input', e => { st.q = e.target.value; renderStockPlate(type, type === 'embarque' ? stockEmbarque : stockPieces, listEl, emptyEl); });
+    tools.querySelector('.stock-chips').addEventListener('click', e => {
+      const b = e.target.closest('[data-f]'); if(!b) return;
+      st.f = b.dataset.f; renderStockPlate(type, type === 'embarque' ? stockEmbarque : stockPieces, listEl, emptyEl);
+    });
+  }
+  tools.style.display = '';
+  const qte = p => (p.quantite ?? 1);
+  const nBas = arr.filter(p => qte(p) === 1).length;
+  const nRup = arr.filter(p => qte(p) <= 0).length;
+  tools.querySelector('.stock-chips').innerHTML =
+    `<button type="button" class="v2-chip${st.f==='tout'?' on':''}" data-f="tout">Tout (${arr.length})</button>` +
+    `<button type="button" class="v2-chip${st.f==='bas'?' on':''}" data-f="bas">Dernière pièce (${nBas})</button>` +
+    `<button type="button" class="v2-chip${st.f==='rupture'?' on':''}" data-f="rupture">Rupture (${nRup})</button>`;
+  const q = st.q.trim().toLowerCase();
+  const liste = arr.filter(p => {
+    if(st.f === 'bas' && qte(p) !== 1) return false;
+    if(st.f === 'rupture' && qte(p) > 0) return false;
+    if(!q) return true;
+    return (p.nom||'').toLowerCase().includes(q) || (p.ref||'').toLowerCase().includes(q);
+  });
+  if(!liste.length){ listEl.innerHTML = '<div class="empty">Aucune pièce ne correspond.</div>'; return; }
+  const col = 'display:grid;grid-template-columns:minmax(0,1fr) 56px 84px;gap:0.6rem;align-items:center;';
+  listEl.innerHTML =
+    `<div style="${col}padding:0 1rem 0.3rem 1.2rem;font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;"><span>Pièce</span><span style="text-align:center;">Qté</span><span style="text-align:right;">Prix</span></div>` +
+    liste.map(p => {
+      const n = qte(p);
+      const cls = n <= 0 ? 'red' : (n === 1 ? 'orange' : 'green');
+      return `
+      <div class="list-item" data-stock-id="${escapeHtml(p.app_id)}" data-stock-type="${type}" style="cursor:pointer;${col}">
+        <div style="min-width:0;">
+          <strong style="display:block;">${escapeHtml(p.nom || '')}</strong>
+          ${p.ref ? `<div style="color:var(--text-muted);font-size:0.8rem;margin-top:0.15rem;">Réf. ${escapeHtml(String(p.ref).replace(/^#/, ''))}</div>` : ''}
         </div>
-        <div style="color:#778;font-size:0.88rem;margin-top:0.2rem;">
-          ${escapeHtml(p.ref || '')} — ${p.prix_vente ? parseFloat(p.prix_vente).toFixed(2) + ' €' : ''}
-        </div>
+        <div style="text-align:center;"><span class="badge ${cls}">${n <= 0 ? '0' : n}</span></div>
+        <div style="text-align:right;font-weight:700;">${stockPrixAff(p.prix_vente)}</div>
       </div>`;
-  }).join('');
-
+    }).join('');
   listEl.querySelectorAll('[data-stock-id]').forEach(card => {
-    card.addEventListener('click', () => openStockEdit('embarque', card.dataset.stockId));
+    card.addEventListener('click', () => openStockEdit(type, card.dataset.stockId));
   });
 }
 
+function renderStockEmbarqueList(){
+  renderStockPlate('embarque', stockEmbarque, document.getElementById('stock-embarque-list'), document.getElementById('stock-embarque-empty-msg'));
+}
+
 function renderStockPiecesList(){
-  const listEl = document.getElementById('stock-pieces-list');
-  const emptyEl = document.getElementById('stock-pieces-empty-msg');
-
-  if(!stockPieces.length){
-    listEl.innerHTML = '';
-    emptyEl.style.display = 'block';
-    return;
-  }
-  emptyEl.style.display = 'none';
-
-  listEl.innerHTML = stockPieces.map(p => `
-    <div class="list-item" data-stock-id="${escapeHtml(p.app_id)}" data-stock-type="pieces" style="cursor:pointer;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;">
-        <strong>${escapeHtml(p.nom || '')}</strong>
-        <span class="badge ${(p.quantite ?? 1) > 0 ? 'green' : 'red'}">${(p.quantite ?? 1) > 0 ? '×'+(p.quantite ?? 1) : 'Rupture'}</span>
-      </div>
-      <div style="color:#778;font-size:0.88rem;margin-top:0.2rem;">
-        ${escapeHtml(p.ref || '')} — ${p.prix_vente ? parseFloat(p.prix_vente).toFixed(2) + ' €' : ''}
-      </div>
-    </div>`).join('');
-
-  listEl.querySelectorAll('[data-stock-id]').forEach(card => {
-    card.addEventListener('click', () => openStockEdit('pieces', card.dataset.stockId));
-  });
+  renderStockPlate('pieces', stockPieces, document.getElementById('stock-pieces-list'), document.getElementById('stock-pieces-empty-msg'));
 }
 
 const GARANTIE_PRESETS = [
