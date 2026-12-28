@@ -10342,11 +10342,7 @@ document.getElementById('params-panel-theme')?.addEventListener('change', majThe
 // Accordéon des sections de Paramètres
 const PARAMS_SECTIONS = [
   { slug: 'agenda', titre: 'Agenda', icone: '📅' },
-  { slug: 'banniere', titre: 'Bannière de fermeture', icone: '📢' },
-  { slug: 'theme', titre: 'Thème du site', icone: '🎨' },
-  { slug: 'avis-clients', titre: 'Avis clients', icone: '⭐' },
-  { slug: 'message-avis', titre: "Message d'avis", icone: '⭐' },
-  { slug: 'logo-waze', titre: 'Logo Waze', icone: '🗺️' },
+  { slug: 'site-avis', titre: 'Site et avis', icone: '🌐' },
   { slug: 'tarifs-em', titre: 'Tarifs', icone: '🔧' },
   { slug: 'gestion', titre: 'Gestion', icone: '🗂️' }
 ];

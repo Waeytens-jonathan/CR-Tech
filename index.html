@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-<link rel="stylesheet" href="styles.css?v=20261228d">
+<link rel="stylesheet" href="styles.css?v=20261228e">
 <style>
 #v2-nav{display:none}
 @media (max-width:760px){
@@ -1670,13 +1670,47 @@ html.da2.dk .hj-tile-a{color:#5aa9f0}
             <div><label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Au</label><input type="date" id="p-bloc-fin" style="width:100%;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;"></div>
           </div>
           <button class="btn btn-secondary" id="p-bloc-add-btn" style="width:100%;padding:0.6rem 0.7rem;margin-top:0.5rem;">+ Ajouter</button>
+          <div style="margin-top:1.1rem;padding-top:0.9rem;border-top:1px solid var(--border);">
+            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.6rem;">📢 Bannière de fermeture</div>
+          <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.8rem;">
+            <input type="checkbox" id="p-banniere-active" style="width:1.1rem;height:1.1rem;">
+            <label for="p-banniere-active" style="font-size:0.85rem;">Afficher la bannière sur technikhome.fr</label>
+          </div>
+          <div style="margin-bottom:0.6rem;">
+            <label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Message</label>
+            <input type="text" id="p-banniere-message" placeholder="Nous sommes actuellement fermés" style="width:100%;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;margin-bottom:0.6rem;">
+            <div><label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Fermé du</label><input type="date" id="p-banniere-date-debut" style="width:100%;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;"></div>
+            <div><label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Au</label><input type="date" id="p-banniere-date-fin" style="width:100%;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;"></div>
+          </div>
+          <p style="font-size:0.75rem;color:var(--text-muted);margin:0;">Laissez vide pour une fermeture sans date de fin connue.</p>
+          </div>
         </div>
       </div>
 
       <!-- THEME SAISONNIER -->
-      <div class="settings-section" data-section="theme" id="params-panel-theme">
-        <div class="settings-section-header"><h3>🎨 Thème du site (événements)</h3><span class="settings-section-chevron">▼</span></div>
+
+      <!-- BANNIERE FERMETURE -->
+
+      <!-- AVIS CLIENTS -->
+
+      <!-- CHARGES -->
+      <!-- MESSAGE AVIS -->
+
+
+
+      <!-- LOGO WAZE -->
+
+
+
+
+      <!-- SITE ET AVIS -->
+      <div class="settings-section" data-section="site-avis" id="params-panel-site-avis">
+        <div class="settings-section-header"><h3>🌐 Site et avis</h3><span class="settings-section-chevron">▼</span></div>
         <div class="settings-section-body">
+          <div style="">
+            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.6rem;">🎨 Thème du site (événements)</div>
           <label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Mode</label>
           <select id="p-theme-site" style="width:100%;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;margin-bottom:0.5rem;">
             <option value="auto">🔄 Automatique (selon les dates ci-dessous)</option>
@@ -1693,69 +1727,32 @@ html.da2.dk .hj-tile-a{color:#5aa9f0}
           </div>
           <div id="p-theme-events"></div>
           <p style="font-size:0.75rem;color:var(--text-muted);margin-top:0.5rem;">Dates vides = dates par défaut (indiquées sous chaque événement, Pâques est calculé chaque année). Pense à enregistrer les paramètres : le site se met à jour à la prochaine visite.</p>
-        </div>
-      </div>
-
-      <!-- BANNIERE FERMETURE -->
-      <div class="settings-section" data-section="banniere" id="params-panel-banniere">
-        <div class="settings-section-header"><h3>📢 Bannière de fermeture</h3><span class="settings-section-chevron">▼</span></div>
-        <div class="settings-section-body">
-          <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.8rem;">
-            <input type="checkbox" id="p-banniere-active" style="width:1.1rem;height:1.1rem;">
-            <label for="p-banniere-active" style="font-size:0.85rem;">Afficher la bannière sur technikhome.fr</label>
           </div>
-          <div style="margin-bottom:0.6rem;">
-            <label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Message</label>
-            <input type="text" id="p-banniere-message" placeholder="Nous sommes actuellement fermés" style="width:100%;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;">
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;margin-bottom:0.6rem;">
-            <div><label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Fermé du</label><input type="date" id="p-banniere-date-debut" style="width:100%;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;"></div>
-            <div><label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Au</label><input type="date" id="p-banniere-date-fin" style="width:100%;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;"></div>
-          </div>
-          <p style="font-size:0.75rem;color:var(--text-muted);margin:0;">Laissez vide pour une fermeture sans date de fin connue.</p>
-        </div>
-      </div>
-
-      <!-- AVIS CLIENTS -->
-      <div class="settings-section" data-section="avis" id="params-panel-avis-clients">
-        <div class="settings-section-header"><h3>⭐ Alerte faux avis (site public)</h3><span class="settings-section-chevron">▼</span></div>
-        <div class="settings-section-body">
+          <div style="margin-top:1.1rem;padding-top:0.9rem;border-top:1px solid var(--border);">
+            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.6rem;">⭐ Alerte faux avis (site public)</div>
           <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.6rem;">
             <input type="checkbox" id="p-alerte-avis-active" style="width:1.1rem;height:1.1rem;">
             <label for="p-alerte-avis-active" style="font-size:0.85rem;">Afficher une alerte "faux avis" au-dessus du bouton Google</label>
           </div>
           <textarea id="p-alerte-avis-texte" placeholder="ex : Nous avons récemment constaté la présence de faux avis négatifs sur notre fiche Google. Nous avons signalé ces avis et travaillons avec Google pour les faire retirer." rows="3"
             style="width:100%;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;resize:vertical;"></textarea>
-        </div>
-      </div>
-
-      <!-- CHARGES -->
-      <!-- MESSAGE AVIS -->
-      <div class="settings-section" data-section="avis" id="params-panel-message-avis">
-        <div class="settings-section-header"><h3>⭐ Message de demande d'avis</h3><span class="settings-section-chevron">▼</span></div>
-        <div class="settings-section-body">
+          </div>
+          <div style="margin-top:1.1rem;padding-top:0.9rem;border-top:1px solid var(--border);">
+            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.6rem;">⭐ Message de demande d'avis</div>
           <label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Texte envoyé par SMS quand tu cliques sur "⭐ Avis"</label>
           <textarea id="p-message-avis" rows="5" style="width:100%;padding:0.6rem 0.8rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;font-family:inherit;font-size:0.9rem;resize:vertical;"></textarea>
           <p style="font-size:0.75rem;color:var(--text-muted);margin:0.5rem 0 0;">Pense à garder le lien vers ton avis Google dans le texte.</p>
-        </div>
-      </div>
-
-
-
-      <!-- LOGO WAZE -->
-      <div class="settings-section" data-section="logo-waze" id="params-panel-logo-waze">
-        <div class="settings-section-header"><h3>🗺️ Logo Waze</h3><span class="settings-section-chevron">▼</span></div>
-        <div class="settings-section-body">
+          </div>
+          <div style="margin-top:1.1rem;padding-top:0.9rem;border-top:1px solid var(--border);">
+            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.6rem;">🗺️ Logo Waze</div>
           <div style="display:flex;align-items:center;gap:0.8rem;margin-bottom:0.7rem;">
             <img id="p-logo-waze-apercu" src="" style="width:36px;height:36px;object-fit:contain;border-radius:6px;display:none;">
             <input type="file" id="p-logo-waze-input" accept="image/*" style="font-size:0.85rem;">
           </div>
           <p style="font-size:0.75rem;color:var(--text-muted);margin:0;">Remplace l'icône 🗺️ par défaut sur le bouton "Waze" affiché dans le détail d'un RDV ou d'un dépôt.</p>
+          </div>
         </div>
       </div>
-
-
-
 
       <!-- TARIFS ÉLECTROMÉNAGER -->
       <div class="settings-section" data-section="tarifs-em" id="params-panel-tarifs-em">
@@ -2207,7 +2204,7 @@ html.da2.dk .hj-tile-a{color:#5aa9f0}
   <button data-nav="depot"><span class="ic">📥</span>Dépôts</button>
   <button data-nav="plus"><span class="ic">☰</span>Plus</button>
 </nav>
-<script src="app.js?v=20261228d"></script>
+<script src="app.js?v=20261228e"></script>
 
 <!-- ===================== MODALE SMS ARRIVÉE ===================== -->
 <div id="sms-arrival-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;">
