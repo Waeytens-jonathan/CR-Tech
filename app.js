@@ -14073,7 +14073,7 @@ function v2DqLignes(r){
   }));
   // Lignes standard toujours présentes, même si le montant n'était pas encore saisi
   if(!rows.some(x => x.titre === "Main d'œuvre")) rows.unshift(newDevisRow({ titre: "Main d'œuvre", description: [r.appareil, `${r.marque || ''} ${r.modele || ''}`.trim()].filter(Boolean).join(' — '), prix_unitaire: 0 }));
-  if(!rows.some(x => x.titre === 'Déplacement')) rows.push(newDevisRow({ titre: 'Déplacement', prix_unitaire: 0 }));
+  if(!rows.some(x => x.titre === 'Déplacement')) rows.push(newDevisRow({ titre: 'Déplacement', description: 'Second déplacement : pose de la pièce', prix_unitaire: parseFloat((_agendaConfigCache || {}).tarifDeplacement2 ?? 25) || 0 }));
   return rows;
 }
 // Une ligne standard laissée à 0 € n'apparaît pas sur le devis
@@ -14170,7 +14170,8 @@ function v2DqPiecesPersister(r, rows, autres){
   return true;
 }
 
-function ouvrirDevisRapide(r, apres){
+async function ouvrirDevisRapide(r, apres){
+  if(!_agendaConfigCache){ try{ await getAgendaParams(); }catch(e){} }
   const fin = () => { const o = document.getElementById('v2-dq-ov'); if(o) o.remove(); if(typeof apres === 'function') apres(); };
   const dejaPosees = (Array.isArray(r.piecesPosees) && r.piecesPosees.length) || r.pieceDeposeNom || (Array.isArray(r.stockPieces) && r.stockPieces.length);
   const detailOk = Array.isArray(r.piecesCommandees) && r.piecesCommandees.length;
