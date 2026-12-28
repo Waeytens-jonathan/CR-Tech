@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-<link rel="stylesheet" href="styles.css?v=20261228v">
+<link rel="stylesheet" href="styles.css?v=20261228w">
 <style>
 #v2-nav{display:none}
 @media (max-width:760px){
@@ -384,35 +384,27 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
 
   <div class="tabs" style="justify-content:space-between;">
     <div class="tile-grid" style="flex:1;">
-      <button class="tab-btn tab-tile active" data-tile="journee" data-view="journee" id="tab-journee">
-        <span class="tile-icon">☀️</span><span>Ma journée</span>
+      <button class="tab-btn tab-tile active" data-tile="journee" data-view="journee" id="tab-journee"><span>Ma journée</span>
       </button>
-      <button class="tab-btn tab-tile" data-tile="agenda" data-view="agenda" id="tab-agenda" style="position:relative;">
-        <span class="tile-icon">📅</span><span>Agenda</span>
+      <button class="tab-btn tab-tile" data-tile="agenda" data-view="agenda" id="tab-agenda" style="position:relative;"><span>Agenda</span>
         <span id="agenda-badge-nouveaux" style="display:none;position:absolute;top:4px;right:8px;background:var(--red,#e0584f);color:#fff;font-size:0.68rem;font-weight:700;min-width:18px;height:18px;border-radius:50%;align-items:center;justify-content:center;padding:0 3px;"></span>
       </button>
-      <button class="tab-btn tab-tile" data-tile="list" data-view="list">
-        <span class="tile-icon">📁</span><span>Dossiers-clients</span>
+      <button class="tab-btn tab-tile" data-tile="list" data-view="list"><span>Dossiers-clients</span>
       </button>
-      <button class="tab-btn tab-tile" data-tile="stock" data-view="stock" id="tab-stock">
-        <span class="tile-icon">📦</span><span>Stock</span>
+      <button class="tab-btn tab-tile" data-tile="stock" data-view="stock" id="tab-stock"><span>Stock</span>
       </button>
-      <button class="tab-btn tab-tile" data-tile="depot" data-view="depot" id="tab-depot">
-        <span class="tile-icon">📥</span><span>Dépôt</span>
+      <button class="tab-btn tab-tile" data-tile="depot" data-view="depot" id="tab-depot"><span>Dépôt</span>
       </button>
-      <button class="tab-btn tab-tile" data-tile="clients" data-view="clients" id="tab-clients">
-        <span class="tile-icon">👤</span><span>Clients</span>
+      <button class="tab-btn tab-tile" data-tile="clients" data-view="clients" id="tab-clients"><span>Clients</span>
       </button>
-      <button class="tab-btn tab-tile" data-tile="stats" data-view="stats" id="tab-stats">
-        <span class="tile-icon">📊</span><span>Stats</span>
+      <button class="tab-btn tab-tile" data-tile="stats" data-view="stats" id="tab-stats"><span>Stats</span>
       </button>
-      <button class="tab-btn tab-tile" data-tile="codes" data-view="codes" id="tab-codes">
-        <span class="tile-icon">🔍</span><span>Codes défauts</span>
+      <button class="tab-btn tab-tile" data-tile="codes" data-view="codes" id="tab-codes"><span>Codes défauts</span>
       </button>
     </div>
   </div>
 
-  <button class="tab-btn" data-view="parametres" id="tab-parametres" style="margin-bottom:1.5rem;">⚙️ Paramètres</button>
+  <button class="tab-btn" data-view="parametres" id="tab-parametres" style="margin-bottom:1.5rem;">Paramètres</button>
 
   <!-- ===================== V2 : MA JOURNÉE ===================== -->
   <div class="view active" id="view-journee">
@@ -424,12 +416,12 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
     <div class="card">
       <h2 style="margin:0 0 0.8rem;">☰ Plus</h2>
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.7rem;">
-        <button class="btn btn-outline" data-plus="stock" style="text-align:left;padding:1rem;">📦 Stock</button>
-        <button class="btn btn-outline" data-plus="clients" style="text-align:left;padding:1rem;">👤 Clients</button>
-        <button class="btn btn-outline" data-plus="stats" style="text-align:left;padding:1rem;">📊 Statistiques</button>
-        <button class="btn btn-outline" data-plus="codes" style="text-align:left;padding:1rem;">🔍 Codes défauts</button>
-                <button class="btn btn-outline" id="theme-toggle" style="text-align:left;padding:1rem;grid-column:1 / -1;">🎨 Thème : clair (cliquer pour passer au sombre)</button>
-        <button class="btn btn-outline" data-plus="parametres" style="text-align:left;padding:1rem;grid-column:1 / -1;">⚙️ Paramètres</button>
+        <button class="btn btn-outline" data-plus="stock" style="text-align:left;padding:1rem;">Stock</button>
+        <button class="btn btn-outline" data-plus="clients" style="text-align:left;padding:1rem;">Clients</button>
+        <button class="btn btn-outline" data-plus="stats" style="text-align:left;padding:1rem;">Statistiques</button>
+        <button class="btn btn-outline" data-plus="codes" style="text-align:left;padding:1rem;">Codes défauts</button>
+                <button class="btn btn-outline" id="theme-toggle" style="text-align:left;padding:1rem;grid-column:1 / -1;">Thème : clair (cliquer pour passer au sombre)</button>
+        <button class="btn btn-outline" data-plus="parametres" style="text-align:left;padding:1rem;grid-column:1 / -1;">Paramètres</button>
       </div>
     </div>
   </div>
@@ -440,8 +432,8 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.9rem;gap:0.5rem;flex-wrap:wrap;">
         <h2 style="margin:0;">Dossiers-clients</h2>
         <div style="display:flex;gap:0.5rem;">
-          <button class="btn btn-outline" id="export-non-factures-btn" style="padding:0.5rem 0.9rem;font-size:0.85rem;">📤 Export non facturés (0)</button>
-          <button class="btn btn-primary" id="tab-new" style="padding:0.5rem 1rem;">➕ Nouveau dossier</button>
+          <button class="btn btn-outline" id="export-non-factures-btn" style="padding:0.5rem 0.9rem;font-size:0.85rem;">Export non facturés (0)</button>
+          <button class="btn btn-primary" id="tab-new" style="padding:0.5rem 1rem;">Nouveau dossier</button>
         </div>
       </div>
       <div class="search-bar">
@@ -462,7 +454,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
 
       <!-- Recherche client existant -->
       <div class="field" style="position:relative;">
-        <label>🔍 Client existant <span style="color:var(--text-muted);font-weight:400;font-size:0.8rem;">(optionnel)</span></label>
+        <label>Client existant <span style="color:var(--text-muted);font-weight:400;font-size:0.8rem;">(optionnel)</span></label>
         <input type="text" id="nd-client-search" placeholder="Rechercher par nom, tél ou email…" autocomplete="off">
         <div id="nd-client-results" style="display:none;position:absolute;top:100%;left:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;max-height:200px;overflow-y:auto;z-index:100;box-shadow:0 4px 16px rgba(0,0,0,0.4);"></div>
       </div>
@@ -534,12 +526,12 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
     <div class="card" style="padding:0.8rem;">
       <!-- Header -->
       <div style="display:flex;flex-direction:column;margin-bottom:0.8rem;gap:0.5rem;">
-        <h2 style="margin:0;font-size:1.1rem;">📅 Agenda</h2>
+        <h2 style="margin:0;font-size:1.1rem;">Agenda</h2>
         <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
-          <button class="btn btn-outline" id="agenda-carte-btn" style="flex:1 1 auto;white-space:nowrap;padding:0.45rem 0.6rem;font-size:0.82rem;" title="Voir la carte du jour">📍 Carte</button>
-          <button class="btn btn-outline" id="agenda-optimize-btn" style="flex:1 1 auto;white-space:nowrap;padding:0.45rem 0.6rem;font-size:0.82rem;" title="Optimiser la tournée">🗺️ Tournée</button>
-          <button class="btn btn-outline" id="agenda-lien-rdv-btn" style="flex:1 1 auto;white-space:nowrap;padding:0.45rem 0.6rem;font-size:0.82rem;" title="Copier le message avec le lien de réservation">🔗 Lien RDV</button>
-          <button class="btn btn-primary" id="agenda-new-btn" style="flex:1 1 auto;white-space:nowrap;padding:0.45rem 0.6rem;font-size:0.88rem;">➕ RDV</button>
+          <button class="btn btn-outline" id="agenda-carte-btn" style="flex:1 1 auto;white-space:nowrap;padding:0.45rem 0.6rem;font-size:0.82rem;" title="Voir la carte du jour">Carte</button>
+          <button class="btn btn-outline" id="agenda-optimize-btn" style="flex:1 1 auto;white-space:nowrap;padding:0.45rem 0.6rem;font-size:0.82rem;" title="Optimiser la tournée">Tournée</button>
+          <button class="btn btn-outline" id="agenda-lien-rdv-btn" style="flex:1 1 auto;white-space:nowrap;padding:0.45rem 0.6rem;font-size:0.82rem;" title="Copier le message avec le lien de réservation">Lien RDV</button>
+          <button class="btn btn-primary" id="agenda-new-btn" style="flex:1 1 auto;white-space:nowrap;padding:0.45rem 0.6rem;font-size:0.88rem;">RDV</button>
         </div>
       </div>
 
@@ -552,7 +544,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
         </div>
         <button id="agenda-next-week" class="btn btn-outline" style="padding:0.5rem 1rem;font-size:1.1rem;">›</button>
       </div>
-      <button id="agenda-today-btn" class="btn btn-outline" style="width:100%;margin-bottom:0.7rem;font-size:0.85rem;padding:0.4rem;">📍 Aujourd'hui</button>
+      <button id="agenda-today-btn" class="btn btn-outline" style="width:100%;margin-bottom:0.7rem;font-size:0.85rem;padding:0.4rem;">Aujourd'hui</button>
 
       <!-- Mémo dépôts du jour -->
       <div id="agenda-memo-widget" style="margin-bottom:0.7rem;"></div>
@@ -571,20 +563,20 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.9rem;">
         <button class="btn btn-outline" id="agenda-detail-back" style="padding:0.45rem 0.9rem;font-size:0.88rem;">← Retour</button>
-        <button class="btn btn-danger" id="agenda-detail-delete-btn" style="padding:0.45rem 0.9rem;font-size:0.88rem;">🗑️ Supprimer</button>
+        <button class="btn btn-danger" id="agenda-detail-delete-btn" style="padding:0.45rem 0.9rem;font-size:0.88rem;">Supprimer</button>
       </div>
       <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.6rem;">
-        <button class="btn btn-secondary" id="agenda-detail-sms-arrival-btn">💬 J'arrive</button>
-        <button class="btn btn-secondary" id="agenda-detail-sms-avis">⭐ Avis</button>
+        <button class="btn btn-secondary" id="agenda-detail-sms-arrival-btn">J'arrive</button>
+        <button class="btn btn-secondary" id="agenda-detail-sms-avis">Avis</button>
         <button class="btn btn-outline" id="agenda-detail-edit-btn">Modifier</button>
-        <button class="btn btn-outline" id="agenda-detail-cancel-btn">🚫 Annuler le RDV</button>
-        <button class="btn btn-outline" id="agenda-detail-absent-btn" style="border-color:#e0584f;color:#e0584f;">🚪 Client absent</button>
-        <button class="btn btn-outline" id="agenda-detail-done-btn">✅ Marquer effectué</button>
+        <button class="btn btn-outline" id="agenda-detail-cancel-btn">Annuler le RDV</button>
+        <button class="btn btn-outline" id="agenda-detail-absent-btn" style="border-color:#e0584f;color:#e0584f;">Client absent</button>
+        <button class="btn btn-outline" id="agenda-detail-done-btn">Marquer effectué</button>
       </div>
       <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem;">
-        <button class="btn btn-primary" id="agenda-detail-create-cr" style="flex:1;min-width:200px;">📝 Faire le compte-rendu</button>
-        <button class="btn btn-primary" id="agenda-detail-resume-cr" style="display:none;flex:1;min-width:200px;background:var(--orange);color:#0d1b2a;">▶️ Reprendre les appareils restants</button>
-        <button class="btn btn-primary" id="agenda-detail-view-cr" style="display:none;flex:1;min-width:200px;background:var(--green);color:#0d1b2a;">📂 Voir le compte-rendu</button>
+        <button class="btn btn-primary" id="agenda-detail-create-cr" style="flex:1;min-width:200px;">Faire le compte-rendu</button>
+        <button class="btn btn-primary" id="agenda-detail-resume-cr" style="display:none;flex:1;min-width:200px;background:var(--orange);color:#0d1b2a;">Reprendre les appareils restants</button>
+        <button class="btn btn-primary" id="agenda-detail-view-cr" style="display:none;flex:1;min-width:200px;background:var(--green);color:#0d1b2a;">Voir le compte-rendu</button>
       </div>
       <div id="agenda-detail-content"></div>
     </div>
@@ -599,7 +591,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
       <h2>Nouveau rendez-vous</h2>
       <!-- Recherche client existant -->
       <div class="field" style="position:relative;">
-        <label>🔍 Client existant <span style="color:var(--text-muted);font-weight:400;font-size:0.8rem;">(optionnel — pré-remplit les champs)</span></label>
+        <label>Client existant <span style="color:var(--text-muted);font-weight:400;font-size:0.8rem;">(optionnel — pré-remplit les champs)</span></label>
         <input type="text" id="newrdv-client-search" placeholder="Rechercher par nom, tél ou email…" autocomplete="off">
         <div id="newrdv-client-results" style="display:none;position:absolute;top:100%;left:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;max-height:200px;overflow-y:auto;z-index:100;box-shadow:0 4px 16px rgba(0,0,0,0.4);"></div>
       </div>
@@ -611,9 +603,9 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
         <label>Type de RDV</label>
         <select id="newrdv-type">
           <option value="">Standard</option>
-          <option value="pose_piece">🔧 Pose pièce</option>
-          <option value="diagnostic">🔍 Diagnostic</option>
-          <option value="sav">🛠️ SAV</option>
+          <option value="pose_piece">Pose pièce</option>
+          <option value="diagnostic">Diagnostic</option>
+          <option value="sav">SAV</option>
         </select>
       </div>
       <div class="field">
@@ -635,7 +627,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
         <label>Adresse</label>
         <input type="text" id="newrdv-adresse" autocomplete="off">
         <div id="newrdv-adresse-suggestions" style="display:none;margin-top:0.4rem;background:rgba(255,255,255,0.04);border-radius:8px;overflow:hidden;position:relative;z-index:10;"></div>
-        <div id="newrdv-distance-info" style="display:none;background:rgba(26,115,200,0.08);border:1px solid rgba(26,115,200,0.25);border-radius:8px;padding:0.45rem 0.7rem;margin-top:0.4rem;font-size:0.82rem;color:var(--blue);">🗺️ Distance depuis Lens : <strong id="newrdv-distance-km"></strong></div>
+        <div id="newrdv-distance-info" style="display:none;background:rgba(26,115,200,0.08);border:1px solid rgba(26,115,200,0.25);border-radius:8px;padding:0.45rem 0.7rem;margin-top:0.4rem;font-size:0.82rem;color:var(--blue);">Distance depuis Lens : <strong id="newrdv-distance-km"></strong></div>
       </div>
       <div class="field">
         <label>Complément d'adresse <span style="font-weight:400;color:var(--text-muted);">(bâtiment, étage, code d'accès...)</span></label>
@@ -695,7 +687,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
       <div id="newrdv-appareils-sup-rows"></div>
       <div class="checkbox-row" style="margin-top:0.6rem;">
         <input type="checkbox" id="newrdv-longue">
-        <label for="newrdv-longue">⏱ Intervention longue <span style="font-weight:400;color:var(--text-muted);">(compte pour 2 places dans l'agenda)</span></label>
+        <label for="newrdv-longue">Intervention longue <span style="font-weight:400;color:var(--text-muted);">(compte pour 2 places dans l'agenda)</span></label>
       </div>
       <button type="button" class="btn btn-outline" id="newrdv-add-appareil-btn" style="width:100%;margin-top:1rem;margin-bottom:0.8rem;">+ Ajouter un autre appareil</button>
 
@@ -790,17 +782,17 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
 
       <div style="display:flex;gap:0.5rem;margin-bottom:0.7rem;">
         <div style="flex:1;min-width:0;background:var(--bg-soft,#1a2a3d);border-radius:10px;padding:0.7rem 0.6rem;">
-          <div style="font-size:0.65rem;color:#778;text-transform:uppercase;letter-spacing:0.03em;">🏆 Meilleure journée</div>
+          <div style="font-size:0.65rem;color:#778;text-transform:uppercase;letter-spacing:0.03em;">Meilleure journée</div>
           <div style="font-size:1.15rem;font-weight:700;" id="stat-meilleure-journee-montant">—</div>
           <div style="font-size:0.72rem;color:#aab;margin-top:0.1rem;" id="stat-meilleure-journee-date"></div>
         </div>
         <div style="flex:1;min-width:0;background:var(--bg-soft,#1a2a3d);border-radius:10px;padding:0.7rem 0.6rem;">
-          <div style="font-size:0.65rem;color:#778;text-transform:uppercase;letter-spacing:0.03em;">🥇 Depuis le début</div>
+          <div style="font-size:0.65rem;color:#778;text-transform:uppercase;letter-spacing:0.03em;">Depuis le début</div>
           <div style="font-size:1.15rem;font-weight:700;" id="stat-meilleure-debut-montant">—</div>
           <div style="font-size:0.72rem;color:#aab;margin-top:0.1rem;" id="stat-meilleure-debut-date"></div>
         </div>
         <div style="flex:1;min-width:0;background:var(--bg-soft,#1a2a3d);border-radius:10px;padding:0.7rem 0.6rem;">
-          <div style="font-size:0.65rem;color:#778;text-transform:uppercase;letter-spacing:0.03em;">📅 Ce mois</div>
+          <div style="font-size:0.65rem;color:#778;text-transform:uppercase;letter-spacing:0.03em;">Ce mois</div>
           <div style="font-size:1.15rem;font-weight:700;" id="stat-meilleure-mois-montant">—</div>
           <div style="font-size:0.72rem;color:#aab;margin-top:0.1rem;" id="stat-meilleure-mois-date"></div>
         </div>
@@ -905,13 +897,13 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.9rem;gap:0.6rem;flex-wrap:wrap;">
         <button class="btn btn-outline" id="stock-atelier-categorie-back" style="padding:0.45rem 0.9rem;font-size:0.88rem;">← Retour aux catégories</button>
-        <button class="btn btn-primary" id="stock-atelier-categorie-new-btn" style="padding:0.5rem 1rem;font-size:0.88rem;">➕ Ajouter une pièce</button>
+        <button class="btn btn-primary" id="stock-atelier-categorie-new-btn" style="padding:0.5rem 1rem;font-size:0.88rem;">Ajouter une pièce</button>
       </div>
       <div style="display:flex;align-items:center;gap:0.7rem;margin-bottom:0.9rem;">
         <img id="stock-atelier-categorie-logo-img" src="" style="width:44px;height:44px;object-fit:contain;border-radius:8px;display:none;">
         <h2 id="stock-atelier-categorie-titre" style="margin:0;flex:1;"></h2>
-        <button class="btn btn-outline" id="stock-atelier-categorie-renommer-btn" style="font-size:0.78rem;padding:0.4rem 0.7rem;display:none;">✏️ Renommer</button>
-        <button class="btn btn-outline" id="stock-atelier-categorie-logo-btn" style="font-size:0.78rem;padding:0.4rem 0.7rem;display:none;">🖼️ Logo</button>
+        <button class="btn btn-outline" id="stock-atelier-categorie-renommer-btn" style="font-size:0.78rem;padding:0.4rem 0.7rem;display:none;">Renommer</button>
+        <button class="btn btn-outline" id="stock-atelier-categorie-logo-btn" style="font-size:0.78rem;padding:0.4rem 0.7rem;display:none;">Logo</button>
       </div>
       <div id="stock-atelier-categorie-renommer-form" style="display:none;margin-bottom:0.9rem;">
         <div style="display:flex;gap:0.5rem;">
@@ -919,7 +911,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
           <button class="btn btn-primary" id="stock-atelier-categorie-renommer-valider" style="padding:0.5rem 0.9rem;">Valider</button>
         </div>
       </div>
-      <input type="text" id="stock-atelier-search" placeholder="🔍 Rechercher une pièce (nom ou précision)…" style="width:100%;padding:0.6rem 0.8rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;margin-bottom:1rem;font-size:0.9rem;">
+      <input type="text" id="stock-atelier-search" placeholder="Rechercher une pièce (nom ou précision)…" style="width:100%;padding:0.6rem 0.8rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;margin-bottom:1rem;font-size:0.9rem;">
       <div id="stock-atelier-list"></div>
       <div class="empty" id="stock-atelier-empty-msg" style="display:none;">Aucune pièce dans cette catégorie pour le moment.</div>
     </div>
@@ -989,8 +981,8 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
       </div>
 
       <button class="btn btn-primary" id="stock-atelier-save-btn" style="width:100%;margin-bottom:0.6rem;">Enregistrer</button>
-      <button class="btn btn-outline" id="stock-atelier-transfer-btn" style="width:100%;margin-bottom:0.6rem;display:none;">↔️ Déplacer vers un autre stock</button>
-      <button class="btn btn-outline" id="stock-atelier-delete-btn" style="width:100%;color:var(--red,#e05252);display:none;">🗑️ Supprimer cette pièce</button>
+      <button class="btn btn-outline" id="stock-atelier-transfer-btn" style="width:100%;margin-bottom:0.6rem;display:none;">Déplacer vers un autre stock</button>
+      <button class="btn btn-outline" id="stock-atelier-delete-btn" style="width:100%;color:var(--red,#e05252);display:none;">Supprimer cette pièce</button>
     </div>
   </div>
 
@@ -1036,7 +1028,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
       </div>
       <button class="btn btn-primary" id="stock-edit-save-btn" style="width:100%;margin-top:0.6rem;">Enregistrer</button>
       <button class="btn btn-outline" id="stock-edit-transfer-btn" style="width:100%;margin-top:0.6rem;display:none;"></button>
-      <button class="btn btn-danger" id="stock-edit-delete-btn" style="width:100%;margin-top:0.6rem;display:none;">🗑️ Supprimer</button>
+      <button class="btn btn-danger" id="stock-edit-delete-btn" style="width:100%;margin-top:0.6rem;display:none;">Supprimer</button>
     </div>
   </div>
 
@@ -1044,9 +1036,9 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
   <div class="view" id="view-depot">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.9rem;gap:0.6rem;flex-wrap:wrap;">
-        <h2 style="margin:0;">📥 Bons de dépôt</h2>
-        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;"><button class="btn btn-outline" id="depot-modalites-btn" style="padding:0.5rem 1rem;font-size:0.88rem;">📋 Copier les modalités</button>
-        <button class="btn btn-primary" id="depot-new-btn" style="padding:0.5rem 1rem;font-size:0.88rem;">➕ Nouveau dépôt</button></div>
+        <h2 style="margin:0;">Bons de dépôt</h2>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;"><button class="btn btn-outline" id="depot-modalites-btn" style="padding:0.5rem 1rem;font-size:0.88rem;">Copier les modalités</button>
+        <button class="btn btn-primary" id="depot-new-btn" style="padding:0.5rem 1rem;font-size:0.88rem;">Nouveau dépôt</button></div>
       </div>
       <div id="depot-list"></div>
       <div class="empty" id="depot-empty-msg" style="display:none;">Aucun bon de dépôt enregistré.</div>
@@ -1058,18 +1050,18 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.9rem;">
         <button class="btn btn-outline" id="depot-detail-back" style="padding:0.45rem 0.9rem;font-size:0.88rem;">← Retour</button>
-        <button class="btn btn-danger" id="depot-detail-delete-btn" style="padding:0.45rem 0.9rem;font-size:0.88rem;">🗑️ Supprimer</button>
+        <button class="btn btn-danger" id="depot-detail-delete-btn" style="padding:0.45rem 0.9rem;font-size:0.88rem;">Supprimer</button>
       </div>
       <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.6rem;">
-        <button class="btn btn-secondary" id="depot-detail-sms-btn">💬 Envoyer le bon de dépôt</button>
-        <button class="btn btn-secondary" id="depot-detail-dispo-btn">📣 Appareil disponible</button>
-        <button class="btn btn-outline" id="depot-detail-edit-btn">✏️ Modifier</button>
+        <button class="btn btn-secondary" id="depot-detail-sms-btn">Envoyer le bon de dépôt</button>
+        <button class="btn btn-secondary" id="depot-detail-dispo-btn">Appareil disponible</button>
+        <button class="btn btn-outline" id="depot-detail-edit-btn">Modifier</button>
         <button class="btn btn-outline" id="depot-detail-statut-btn"></button>
-        <button class="btn btn-outline" id="depot-detail-recu-btn" style="display:none;">📄 Télécharger le reçu</button>
-        <button class="btn btn-outline" id="depot-detail-fiche-btn">🏷️ Fiche d'identification</button>
+        <button class="btn btn-outline" id="depot-detail-recu-btn" style="display:none;">Télécharger le reçu</button>
+        <button class="btn btn-outline" id="depot-detail-fiche-btn">Fiche d'identification</button>
       </div>
       <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem;">
-        <button class="btn btn-primary" id="depot-detail-create-cr" style="flex:1;min-width:200px;">📝 Faire le compte-rendu</button>
+        <button class="btn btn-primary" id="depot-detail-create-cr" style="flex:1;min-width:200px;">Faire le compte-rendu</button>
       </div>
       <div id="depot-detail-content"></div>
     </div>
@@ -1084,7 +1076,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
       <h2 id="depot-edit-title">Nouveau dépôt</h2>
       <!-- Recherche client existant -->
       <div class="field" style="position:relative;">
-        <label>🔍 Client existant <span style="color:var(--text-muted);font-weight:400;font-size:0.8rem;">(optionnel — pré-remplit les champs)</span></label>
+        <label>Client existant <span style="color:var(--text-muted);font-weight:400;font-size:0.8rem;">(optionnel — pré-remplit les champs)</span></label>
         <input type="text" id="depot-client-search" placeholder="Rechercher par nom, tél ou email…" autocomplete="off">
         <div id="depot-client-results" style="display:none;position:absolute;top:100%;left:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;max-height:200px;overflow-y:auto;z-index:100;box-shadow:0 4px 16px rgba(0,0,0,0.4);"></div>
       </div>
@@ -1157,7 +1149,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
         <label>Photos de l'appareil (3 max)</label>
         <div class="grid" id="depot-photo-grid" style="grid-template-columns:repeat(auto-fill, minmax(100px,1fr)); gap:0.6rem;"></div>
         <label class="btn btn-outline" for="depot-photo-input" style="cursor:pointer; display:inline-block; margin-top:0.5rem;">
-          📷 Ajouter une photo
+          Ajouter une photo
         </label>
         <input type="file" id="depot-photo-input" accept="image/*" multiple style="display:none;">
       </div>
@@ -1174,21 +1166,21 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
   <div class="view" id="view-clients">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
-        <h2 style="margin:0;">👤 Clients <span id="clients-total-count" style="font-size:0.75rem;font-weight:400;color:var(--text-muted);vertical-align:middle;"></span></h2>
-        <button class="btn btn-primary" id="client-new-btn" style="padding:0.5rem 1rem;font-size:0.88rem;">➕ Nouveau client</button>
+        <h2 style="margin:0;">Clients <span id="clients-total-count" style="font-size:0.75rem;font-weight:400;color:var(--text-muted);vertical-align:middle;"></span></h2>
+        <button class="btn btn-primary" id="client-new-btn" style="padding:0.5rem 1rem;font-size:0.88rem;">Nouveau client</button>
       </div>
-      <input type="text" id="client-search" placeholder="🔍 Rechercher un client (nom, tél, email)…"
+      <input type="text" id="client-search" placeholder="Rechercher un client (nom, tél, email)…"
         style="width:100%;padding:0.7rem 0.9rem;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,0.04);color:var(--text);font-size:0.95rem;box-sizing:border-box;margin-bottom:1rem;">
       <div style="display:flex;gap:0.5rem;margin-bottom:1rem;">
-        <button class="btn btn-primary" id="clients-mode-clients" style="flex:1;font-size:0.85rem;padding:0.5rem;">👤 Clients</button>
-        <button class="btn btn-outline" id="clients-mode-devis" style="flex:1;font-size:0.85rem;padding:0.5rem;">📝 Devis créés</button>
+        <button class="btn btn-primary" id="clients-mode-clients" style="flex:1;font-size:0.85rem;padding:0.5rem;">Clients</button>
+        <button class="btn btn-outline" id="clients-mode-devis" style="flex:1;font-size:0.85rem;padding:0.5rem;">Devis créés</button>
       </div>
       <select id="devis-filtre-statut" style="display:none;width:100%;padding:0.6rem 0.8rem;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:0.9rem;box-sizing:border-box;margin-bottom:1rem;">
         <option value="">Tous les statuts</option>
-        <option value="en_attente">⏳ En attente</option>
-        <option value="accepte">✅ Accepté</option>
-        <option value="refuse">❌ Refusé</option>
-        <option value="expire">⏰ Expiré</option>
+        <option value="en_attente">En attente</option>
+        <option value="accepte">Accepté</option>
+        <option value="refuse">Refusé</option>
+        <option value="expire">Expiré</option>
       </select>
       <div id="clients-list"><div class="empty">Chargement…</div></div>
     </div>
@@ -1200,8 +1192,8 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
         <button class="btn btn-outline" id="client-detail-back" style="padding:0.45rem 0.9rem;font-size:0.88rem;">← Retour</button>
         <div style="display:flex;gap:0.5rem;">
-          <button class="btn btn-secondary" id="client-detail-edit-btn" style="padding:0.45rem 0.9rem;font-size:0.88rem;">✏️ Modifier</button>
-          <button class="btn btn-danger" id="client-detail-delete-btn" style="padding:0.45rem 0.9rem;font-size:0.88rem;">🗑️</button>
+          <button class="btn btn-secondary" id="client-detail-edit-btn" style="padding:0.45rem 0.9rem;font-size:0.88rem;">Modifier</button>
+          <button class="btn btn-danger" id="client-detail-delete-btn" style="padding:0.45rem 0.9rem;font-size:0.88rem;">Supprimer</button>
         </div>
       </div>
       <div id="client-detail-content"></div>
@@ -1237,7 +1229,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
       <div class="field"><label>Code postal</label><input type="text" id="cf-cp" placeholder="62300"></div>
       <div class="field"><label>Ville</label><input type="text" id="cf-ville" placeholder="Lens"></div>
       <div class="field"><label>Note</label><textarea id="cf-note" rows="3" placeholder="Note interne…" style="width:100%;padding:0.6rem 0.8rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:0.95rem;box-sizing:border-box;resize:vertical;"></textarea></div>
-      <button class="btn btn-primary" id="client-form-save" style="width:100%;margin-top:0.5rem;">Enregistrer ✓</button>
+      <button class="btn btn-primary" id="client-form-save" style="width:100%;margin-top:0.5rem;">Enregistrer</button>
     </div>
   </div>
 
@@ -1275,7 +1267,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
   <div id="codes-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:10002;align-items:center;justify-content:center;padding:1rem;">
     <div style="background:var(--card-bg);border-radius:16px;padding:1.2rem;max-width:760px;width:100%;max-height:92vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,0.5);">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;">
-        <h3 style="margin:0;color:var(--orange);">🔍 Codes défauts</h3>
+        <h3 style="margin:0;color:var(--orange);">Codes défauts</h3>
         <button id="codes-modal-close" class="btn btn-outline" style="padding:0.3rem 0.7rem;">✕</button>
       </div>
       <div id="codes-modal-root"></div>
@@ -1285,24 +1277,24 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
   <div id="documents-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:10001;align-items:center;justify-content:center;padding:1.2rem;">
     <div style="background:var(--card-bg);border-radius:16px;padding:1.5rem;max-width:400px;width:100%;box-shadow:0 8px 32px rgba(0,0,0,0.5);">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
-        <h3 style="margin:0;color:var(--orange);">📄 Documents</h3>
+        <h3 style="margin:0;color:var(--orange);">Documents</h3>
         <button id="documents-modal-close" class="btn btn-outline" style="padding:0.3rem 0.7rem;">✕</button>
       </div>
       <div style="display:flex;flex-direction:column;gap:0.6rem;">
-        <button class="btn btn-outline" id="telecharger-cr-btn" style="width:100%;">📋 Télécharger le compte-rendu</button>
-        <button class="btn btn-outline" id="envoyer-cr-seul-btn" style="width:100%;">📧 Envoyer le compte-rendu</button>
+        <button class="btn btn-outline" id="telecharger-cr-btn" style="width:100%;">Télécharger le compte-rendu</button>
+        <button class="btn btn-outline" id="envoyer-cr-seul-btn" style="width:100%;">Envoyer le compte-rendu</button>
         <hr style="border:none;border-top:1px solid var(--border);width:100%;margin:0.3rem 0;">
-        <button class="btn btn-primary" id="generer-facture-btn" style="display:none;width:100%;">🧾 Générer la facture</button>
-        <button class="btn btn-outline" id="voir-facture-btn" style="display:none;width:100%;">🧾 Voir la facture</button>
-        <button class="btn btn-outline" id="envoyer-facture-btn" style="display:none;width:100%;">📧 Envoyer la facture</button>
+        <button class="btn btn-primary" id="generer-facture-btn" style="display:none;width:100%;">Générer la facture</button>
+        <button class="btn btn-outline" id="voir-facture-btn" style="display:none;width:100%;">Voir la facture</button>
+        <button class="btn btn-outline" id="envoyer-facture-btn" style="display:none;width:100%;">Envoyer la facture</button>
         <hr style="border:none;border-top:1px solid var(--border);width:100%;margin:0.3rem 0;">
-        <button class="btn btn-primary" id="generer-devis-btn" style="display:none;width:100%;">📝 Générer un devis</button>
-        <button class="btn btn-outline" id="voir-devis-btn" style="display:none;width:100%;">📝 Voir le devis</button>
-        <button class="btn btn-outline" id="envoyer-devis-btn" style="display:none;width:100%;">📧 Envoyer le devis</button>
+        <button class="btn btn-primary" id="generer-devis-btn" style="display:none;width:100%;">Générer un devis</button>
+        <button class="btn btn-outline" id="voir-devis-btn" style="display:none;width:100%;">Voir le devis</button>
+        <button class="btn btn-outline" id="envoyer-devis-btn" style="display:none;width:100%;">Envoyer le devis</button>
         <div id="devis-statut-client" style="display:none;margin-top:0.6rem;padding:0.6rem 0.8rem;border-radius:8px;font-size:0.85rem;"></div>
         <hr style="border:none;border-top:1px solid var(--border);width:100%;margin:0.3rem 0;">
-        <button class="btn btn-outline" id="apercu-test-facture-btn" style="width:100%;border-color:#778;color:#aab;font-size:0.85rem;">🧪 Aperçu test facture (rien n'est enregistré)</button>
-        <button class="btn btn-outline" id="apercu-test-devis-btn" style="width:100%;border-color:#778;color:#aab;font-size:0.85rem;">🧪 Aperçu test devis (rien n'est enregistré)</button>
+        <button class="btn btn-outline" id="apercu-test-facture-btn" style="width:100%;border-color:#778;color:#aab;font-size:0.85rem;">Aperçu test facture (rien n'est enregistré)</button>
+        <button class="btn btn-outline" id="apercu-test-devis-btn" style="width:100%;border-color:#778;color:#aab;font-size:0.85rem;">Aperçu test devis (rien n'est enregistré)</button>
       </div>
     </div>
   </div>
@@ -1311,13 +1303,13 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
   <div id="more-actions-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:10001;align-items:flex-end;justify-content:center;">
     <div style="background:var(--card-bg);border-radius:20px 20px 0 0;padding:1.2rem;width:100%;max-width:480px;">
       <button class="btn btn-outline" id="detail-copy-addr-btn" style="width:100%;text-align:left;margin-bottom:0.5rem;">Copier l'adresse</button>
-      <button class="btn btn-secondary" id="detail-avis-btn" style="width:100%;text-align:left;margin-bottom:0.5rem;">⭐ Avis</button>
-      <button class="btn btn-outline" id="detail-add-appareil-btn" style="width:100%;text-align:left;border-color:var(--blue);color:var(--blue);margin-bottom:0.5rem;">➕ Ajouter un appareil</button>
-      <button class="btn btn-outline" id="detail-rouvrir-sav-btn" style="display:none;width:100%;text-align:left;border-color:#e0584f;color:#e0584f;margin-bottom:0.5rem;">🛠️ Ouvrir un SAV</button>
-      <button class="btn btn-outline" id="detail-archiver-btn" style="display:none;width:100%;text-align:left;margin-bottom:0.5rem;">📦 Archiver</button>
-      <button class="btn btn-outline" id="attestation-btn" style="display:none;width:100%;text-align:left;border-color:#e0584f;color:#e0584f;margin-bottom:0.5rem;">📋 Attestation</button>
+      <button class="btn btn-secondary" id="detail-avis-btn" style="width:100%;text-align:left;margin-bottom:0.5rem;">Avis</button>
+      <button class="btn btn-outline" id="detail-add-appareil-btn" style="width:100%;text-align:left;border-color:var(--blue);color:var(--blue);margin-bottom:0.5rem;">Ajouter un appareil</button>
+      <button class="btn btn-outline" id="detail-rouvrir-sav-btn" style="display:none;width:100%;text-align:left;border-color:#e0584f;color:#e0584f;margin-bottom:0.5rem;">Ouvrir un SAV</button>
+      <button class="btn btn-outline" id="detail-archiver-btn" style="display:none;width:100%;text-align:left;margin-bottom:0.5rem;">Archiver</button>
+      <button class="btn btn-outline" id="attestation-btn" style="display:none;width:100%;text-align:left;border-color:#e0584f;color:#e0584f;margin-bottom:0.5rem;">Attestation</button>
       <hr style="border:none;border-top:1px solid var(--border);margin:0.5rem 0;">
-      <button class="btn btn-danger" id="detail-delete-btn" style="width:100%;text-align:left;">🗑️ Supprimer le dossier</button>
+      <button class="btn btn-danger" id="detail-delete-btn" style="width:100%;text-align:left;">Supprimer le dossier</button>
       <button class="btn btn-outline" id="more-actions-close" style="width:100%;margin-top:0.8rem;">Fermer</button>
     </div>
   </div>
@@ -1349,6 +1341,12 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
 
     <div class="card step" data-step="1">
       <h2>Référence</h2>
+      <div class="field" style="position:relative;margin-bottom:1rem;">
+        <label>Client <span style="color:var(--text-muted);font-weight:400;font-size:0.8rem;">(optionnel : choisir un client existant pré-remplit le dossier)</span></label>
+        <input type="text" id="f-client-search" placeholder="Rechercher par nom, téléphone ou email…" autocomplete="off">
+        <div id="f-client-actuel" style="font-size:0.82rem;color:var(--text-muted);margin-top:0.3rem;"></div>
+        <div id="f-client-results" style="display:none;position:absolute;top:100%;left:0;right:0;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;max-height:200px;overflow-y:auto;z-index:100;box-shadow:0 4px 16px rgba(0,0,0,0.4);"></div>
+      </div>
       <div class="grid">
         <div class="field">
           <label>Référence intervention</label>
@@ -1375,8 +1373,8 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
         <div class="field">
           <label>Lieu d'intervention</label>
           <select id="f-lieu-inter">
-            <option value="domicile">🏠 À domicile</option>
-            <option value="atelier">🛠️ En atelier</option>
+            <option value="domicile">À domicile</option>
+            <option value="atelier">En atelier</option>
           </select>
         </div>
         <div class="field">
@@ -1450,7 +1448,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
           </label>
           <input type="file" id="plaque-input" accept="image/*" style="display:none;">
           <button type="button" id="plaque-analyze-btn" class="btn btn-primary" style="display:none;margin-left:0.5rem;">
-            🔍 Analyser la plaque
+            Analyser la plaque
           </button>
           <div id="plaque-analyze-status" style="display:none;font-size:0.85rem;color:var(--text-muted);margin-top:0.5rem;"></div>
         </div>
@@ -1474,7 +1472,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
         </div>
         <div class="field full">
           <label style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">Diagnostic technicien
-            <button type="button" class="btn btn-outline" id="f-codes-btn" style="padding:0.25rem 0.7rem;font-size:0.8rem;">🔍 Code défaut</button></label>
+            <button type="button" class="btn btn-outline" id="f-codes-btn" style="padding:0.25rem 0.7rem;font-size:0.8rem;">Code défaut</button></label>
           <textarea id="f-diagnostic" placeholder="Diagnostic posé après examen"></textarea>
         </div>
         <div class="field full v2-besoin-field">
@@ -1564,7 +1562,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
         <div class="field" style="grid-column:1/-1;">
           <label>Prestations complémentaires <span style="font-weight:400;color:var(--text-muted);">(ex : réparation de carte — en plus du forfait, jamais en « pièce »)</span></label>
           <div id="prestations-rows"></div>
-          <button type="button" class="btn btn-outline" id="prestation-add-btn" style="font-size:0.85rem;padding:0.4rem 0.8rem;">➕ Ajouter une prestation</button>
+          <button type="button" class="btn btn-outline" id="prestation-add-btn" style="font-size:0.85rem;padding:0.4rem 0.8rem;">Ajouter une prestation</button>
         </div>
         <div class="field">
           <label>Remise</label>
@@ -1663,8 +1661,8 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
       <h2>Validation & envoi</h2>
       <div class="actions">
         <button class="btn btn-primary" id="save-btn" style="display:none;">Enregistrer</button>
-        <button class="btn btn-secondary" id="pdf-btn">📄 Exporter en PDF</button>
-        <button class="btn btn-outline" id="email-btn">✅ Terminer et envoyer (CR + facture)</button>
+        <button class="btn btn-secondary" id="pdf-btn">Exporter en PDF</button>
+        <button class="btn btn-outline" id="email-btn">Terminer et envoyer (CR + facture)</button>
       </div>
     </div>
 
@@ -1689,7 +1687,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
 <!-- ===================== MODAL RENDRE L'APPAREIL ===================== -->
 <div id="rendre-appareil-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:10000;align-items:center;justify-content:center;padding:1.2rem;">
   <div style="background:var(--card-bg);border-radius:16px;padding:1.5rem;max-width:480px;width:100%;max-height:92vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,0.5);">
-    <h3 style="margin:0 0 1rem;color:var(--orange);">📤 Rendre l'appareil</h3>
+    <h3 style="margin:0 0 1rem;color:var(--orange);">Rendre l'appareil</h3>
 
     <div class="grid" style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;margin-bottom:1rem;">
       <div class="field"><label>Date</label><input type="date" id="rendre-date"></div>
@@ -1703,7 +1701,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
 
     <div class="checkbox-row" id="rendre-sms-row" style="margin-bottom:1rem;">
       <input type="checkbox" id="rendre-sms-toggle" checked>
-      <label for="rendre-sms-toggle">📱 Envoyer un SMS de confirmation au client</label>
+      <label for="rendre-sms-toggle">Envoyer un SMS de confirmation au client</label>
     </div>
 
     <div id="rendre-abandon-fields" style="display:none;margin-bottom:1rem;">
@@ -1723,19 +1721,19 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
       <label style="font-size:0.85rem;display:block;margin-bottom:0.4rem;font-weight:600;">Signature du client</label>
       <canvas id="rendre-signature-canvas" width="420" height="120"
         style="width:100%;height:120px;background:#fff;border-radius:8px;border:1px solid var(--border);cursor:crosshair;touch-action:none;display:block;margin-bottom:0.4rem;"></canvas>
-      <button id="rendre-signature-clear" class="btn btn-outline" style="font-size:0.78rem;padding:0.3rem 0.7rem;margin-bottom:1rem;">🗑 Effacer la signature</button>
+      <button id="rendre-signature-clear" class="btn btn-outline" style="font-size:0.78rem;padding:0.3rem 0.7rem;margin-bottom:1rem;">Effacer la signature</button>
     </div>
 
     <div style="display:flex;gap:0.7rem;justify-content:flex-end;">
       <button class="btn btn-outline" id="rendre-appareil-cancel">Annuler</button>
-      <button class="btn btn-primary" id="rendre-appareil-confirm">Confirmer la remise ✓</button>
+      <button class="btn btn-primary" id="rendre-appareil-confirm">Confirmer la remise</button>
     </div>
   </div>
 </div>
 
 <div id="attestation-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:10000;align-items:center;justify-content:center;padding:1.2rem;">
   <div style="background:var(--card-bg);border-radius:16px;padding:1.5rem;max-width:480px;width:100%;max-height:92vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,0.5);">
-    <h3 style="margin:0 0 1rem;color:#e0584f;">📋 Attestation de non-réparabilité</h3>
+    <h3 style="margin:0 0 1rem;color:#e0584f;">Attestation de non-réparabilité</h3>
 
     <label style="font-size:0.85rem;display:block;margin-bottom:0.4rem;font-weight:600;">Raison de non-réparabilité</label>
     <div style="display:flex;flex-direction:column;gap:0.6rem;margin-bottom:1rem;">
@@ -1757,7 +1755,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
       <canvas id="signature-canvas" width="420" height="120"
         style="width:100%;height:120px;background:#fff;border-radius:8px;border:1px solid var(--border);cursor:crosshair;touch-action:none;display:block;"></canvas>
     </div>
-    <button id="signature-clear" class="btn btn-outline" style="font-size:0.78rem;padding:0.3rem 0.7rem;margin-bottom:1rem;">🗑 Effacer la signature</button>
+    <button id="signature-clear" class="btn btn-outline" style="font-size:0.78rem;padding:0.3rem 0.7rem;margin-bottom:1rem;">Effacer la signature</button>
 
     <div style="display:flex;gap:0.7rem;justify-content:flex-end;margin-top:0.5rem;">
       <button class="btn btn-outline" id="attestation-cancel">Annuler</button>
@@ -1769,7 +1767,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
 <!-- ===================== VUE PARAMÈTRES ===================== -->
   <div class="view" id="view-parametres" style="max-width:900px;margin:0 auto;">
     <div class="card">
-      <h2 style="margin:0 0 1.2rem;">⚙️ Paramètres</h2>
+      <h2 style="margin:0 0 1.2rem;">Paramètres</h2>
 
       <button class="btn btn-outline" id="params-back-btn" style="display:none;margin-bottom:1rem;padding:0.45rem 0.9rem;font-size:0.88rem;">← Retour aux réglages</button>
 
@@ -1777,7 +1775,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
 
       <!-- AGENDA -->
       <div class="settings-section open" data-section="agenda" id="params-panel-agenda">
-        <div class="settings-section-header"><h3>📅 Agenda</h3><span class="settings-section-chevron">▼</span></div>
+        <div class="settings-section-header"><h3>Agenda</h3><span class="settings-section-chevron">▼</span></div>
         <div class="settings-section-body">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;margin-bottom:0.6rem;">
             <div><label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Matin début</label><input type="time" id="p-matin-debut" style="width:100%;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;"></div>
@@ -1797,7 +1795,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
           </div>
           <button class="btn btn-secondary" id="p-bloc-add-btn" style="width:100%;padding:0.6rem 0.7rem;margin-top:0.5rem;">+ Ajouter</button>
           <div style="margin-top:1.1rem;padding-top:0.9rem;border-top:1px solid var(--border);">
-            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.6rem;">📢 Bannière de fermeture</div>
+            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.6rem;">Bannière de fermeture</div>
           <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.8rem;">
             <input type="checkbox" id="p-banniere-active" style="width:1.1rem;height:1.1rem;">
             <label for="p-banniere-active" style="font-size:0.85rem;">Afficher la bannière sur technikhome.fr</label>
@@ -1833,18 +1831,18 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
 
       <!-- SITE ET AVIS -->
       <div class="settings-section" data-section="site-avis" id="params-panel-site-avis">
-        <div class="settings-section-header"><h3>🌐 Site et avis</h3><span class="settings-section-chevron">▼</span></div>
+        <div class="settings-section-header"><h3>Site et avis</h3><span class="settings-section-chevron">▼</span></div>
         <div class="settings-section-body">
           <div style="">
-            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.6rem;">🎨 Thème du site (événements)</div>
+            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.6rem;">Thème du site (événements)</div>
           <label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Mode</label>
           <select id="p-theme-site" style="width:100%;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;margin-bottom:0.5rem;">
-            <option value="auto">🔄 Automatique (selon les dates ci-dessous)</option>
-            <option value="aucun">⛔ Aucun thème (site normal)</option>
-            <option value="noel">🎄 Forcer Noël</option>
-            <option value="nouvelan">✨ Forcer Nouvel an</option>
-            <option value="paques">🐣 Forcer Pâques</option>
-            <option value="halloween">🎃 Forcer Halloween</option>
+            <option value="auto">Automatique (selon les dates ci-dessous)</option>
+            <option value="aucun">Aucun thème (site normal)</option>
+            <option value="noel">Forcer Noël</option>
+            <option value="nouvelan">Forcer Nouvel an</option>
+            <option value="paques">Forcer Pâques</option>
+            <option value="halloween">Forcer Halloween</option>
           </select>
           <div id="p-theme-statut" style="font-size:0.82rem;margin-bottom:0.8rem;padding:0.45rem 0.7rem;border-radius:8px;background:rgba(255,255,255,0.04);"></div>
           <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.9rem;">
@@ -1855,7 +1853,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
           <p style="font-size:0.75rem;color:var(--text-muted);margin-top:0.5rem;">Dates vides = dates par défaut (indiquées sous chaque événement, Pâques est calculé chaque année). Pense à enregistrer les paramètres : le site se met à jour à la prochaine visite.</p>
           </div>
           <div style="margin-top:1.1rem;padding-top:0.9rem;border-top:1px solid var(--border);">
-            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.6rem;">⭐ Alerte faux avis (site public)</div>
+            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.6rem;">Alerte faux avis (site public)</div>
           <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.6rem;">
             <input type="checkbox" id="p-alerte-avis-active" style="width:1.1rem;height:1.1rem;">
             <label for="p-alerte-avis-active" style="font-size:0.85rem;">Afficher une alerte "faux avis" au-dessus du bouton Google</label>
@@ -1864,25 +1862,25 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
             style="width:100%;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;resize:vertical;"></textarea>
           </div>
           <div style="margin-top:1.1rem;padding-top:0.9rem;border-top:1px solid var(--border);">
-            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.6rem;">⭐ Message de demande d'avis</div>
-          <label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Texte envoyé par SMS quand tu cliques sur "⭐ Avis"</label>
+            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.6rem;">Message de demande d'avis</div>
+          <label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Texte envoyé par SMS quand tu cliques sur "Avis"</label>
           <textarea id="p-message-avis" rows="5" style="width:100%;padding:0.6rem 0.8rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;font-family:inherit;font-size:0.9rem;resize:vertical;"></textarea>
           <p style="font-size:0.75rem;color:var(--text-muted);margin:0.5rem 0 0;">Pense à garder le lien vers ton avis Google dans le texte.</p>
           </div>
           <div style="margin-top:1.1rem;padding-top:0.9rem;border-top:1px solid var(--border);">
-            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.6rem;">🗺️ Logo Waze</div>
+            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.6rem;">Logo Waze</div>
           <div style="display:flex;align-items:center;gap:0.8rem;margin-bottom:0.7rem;">
             <img id="p-logo-waze-apercu" src="" style="width:36px;height:36px;object-fit:contain;border-radius:6px;display:none;">
             <input type="file" id="p-logo-waze-input" accept="image/*" style="font-size:0.85rem;">
           </div>
-          <p style="font-size:0.75rem;color:var(--text-muted);margin:0;">Remplace l'icône 🗺️ par défaut sur le bouton "Waze" affiché dans le détail d'un RDV ou d'un dépôt.</p>
+          <p style="font-size:0.75rem;color:var(--text-muted);margin:0;">Remplace l'icône par défaut sur le bouton "Waze" affiché dans le détail d'un RDV ou d'un dépôt.</p>
           </div>
         </div>
       </div>
 
       <!-- TARIFS ÉLECTROMÉNAGER -->
       <div class="settings-section" data-section="tarifs-em" id="params-panel-tarifs-em">
-        <div class="settings-section-header"><h3>🔧 Tarifs</h3><span class="settings-section-chevron">▼</span></div>
+        <div class="settings-section-header"><h3>Tarifs</h3><span class="settings-section-chevron">▼</span></div>
         <div class="settings-section-body">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;">
             <div><label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Forfait à domicile (€) — gros et petit électro</label><input type="number" id="p-tarif-forfait" min="0" step="1" style="width:100%;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;"></div>
@@ -1895,7 +1893,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
             <div><label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Diagnostic irréparable (€)</label><input type="number" id="p-tarif-irreparable" min="0" step="1" style="width:100%;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;"></div>
           </div>
           <div style="margin-top:1.1rem;padding-top:0.9rem;border-top:1px solid var(--border);">
-            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.6rem;">🚚 Livraison des pièces</div>
+            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.6rem;">Livraison des pièces</div>
           <div id="p-livraison-rows" style="margin-bottom:0.6rem;"></div>
           <button type="button" class="btn btn-outline" id="p-livraison-add-btn" style="font-size:0.82rem;padding:0.4rem 0.8rem;">+ Ajouter un tarif</button>
           <p style="font-size:0.75rem;color:var(--text-muted);margin:0.6rem 0 0;">Ces options apparaissent dans le menu déroulant "Livraison" lors d'une commande de pièce.</p>
@@ -1905,28 +1903,28 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
 
       <!-- GESTION -->
       <div class="settings-section" data-section="gestion" id="params-panel-gestion">
-        <div class="settings-section-header"><h3>🗂️ Gestion</h3><span class="settings-section-chevron">▼</span></div>
+        <div class="settings-section-header"><h3>Gestion</h3><span class="settings-section-chevron">▼</span></div>
         <div class="settings-section-body">
           <div>
-            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.6rem;">💼 Charges (statistiques)</div>
+            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.6rem;">Charges (statistiques)</div>
           <label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Taux URSSAF (%)</label>
           <input type="number" id="p-urssaf-taux" min="0" max="100" step="0.1" style="width:140px;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;">
           <p style="font-size:0.75rem;color:var(--text-muted);margin:0.5rem 0 0;">Utilisé dans l'onglet Stats pour calculer l'argent réellement gagné. À ajuster si votre taux de cotisation change.</p>
           </div>
           <div style="margin-top:1.1rem;padding-top:0.9rem;border-top:1px solid var(--border);">
-            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.6rem;">📦 Archivage automatique</div>
+            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.6rem;">Archivage automatique</div>
           <label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Délai avant archivage automatique (heures)</label>
           <input type="number" id="p-archivage-delai" min="1" step="1" style="width:140px;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;">
           <p style="font-size:0.75rem;color:var(--text-muted);margin:0.5rem 0 0;">Un dossier Terminé et intégralement payé est archivé automatiquement passé ce délai (48h par défaut). L'archivage se déclenche à l'ouverture de l'app.</p>
           </div>
           <div style="margin-top:1.1rem;padding-top:0.9rem;border-top:1px solid var(--border);">
-            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.6rem;">📥 Export des comptes-rendus archivés</div>
+            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.6rem;">Export des comptes-rendus archivés</div>
           <p style="font-size:0.8rem;color:var(--text-muted);margin:0 0 0.8rem;">Régénère et télécharge en un ZIP tous les comptes-rendus des dossiers archivés, directement sur cet appareil — indépendamment du récap hebdomadaire automatique par email.</p>
-          <button class="btn btn-primary" id="export-cr-archives-local-btn" style="width:100%;">📦 Télécharger tous les CR archivés (ZIP)</button>
+          <button class="btn btn-primary" id="export-cr-archives-local-btn" style="width:100%;">Télécharger tous les CR archivés (ZIP)</button>
           <p id="export-cr-archives-progress" style="font-size:0.78rem;color:var(--text-muted);margin:0.6rem 0 0;"></p>
           </div>
           <div style="margin-top:1.1rem;padding-top:0.9rem;border-top:1px solid var(--border);">
-            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.6rem;">🔢 Numérotation factures & devis</div>
+            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.6rem;">Numérotation factures & devis</div>
           <div id="p-numero-preview" style="background:var(--bg-soft,#1a2a3d);border-radius:8px;padding:0.7rem 0.9rem;margin-bottom:1rem;font-size:0.85rem;">
             <div>Prochaine facture : <strong id="p-numero-preview-facture">…</strong></div>
             <div>Prochain devis : <strong id="p-numero-preview-devis">…</strong></div>
@@ -1938,7 +1936,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
           <p style="font-size:0.75rem;color:var(--text-muted);margin:0.5rem 0 0;">À utiliser une seule fois pour reprendre la continuité d'une numérotation existante (ex : Qonto). Le champ se vide automatiquement après utilisation et la numérotation continue ensuite toute seule.</p>
           </div>
           <div style="margin-top:1.1rem;padding-top:0.9rem;border-top:1px solid var(--border);">
-            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.6rem;">🏦 Coordonnées bancaires (RIB)</div>
+            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.6rem;">Coordonnées bancaires (RIB)</div>
           <p style="font-size:0.75rem;color:var(--text-muted);margin:0 0 0.8rem;">Affichées en bas de vos factures pour les règlements par virement. Laissez vide pour ne rien afficher.</p>
           <label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Titulaire du compte</label>
           <input type="text" id="p-rib-titulaire" placeholder="ex : Jonathan Waeytens" style="width:100%;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;margin-bottom:0.8rem;">
@@ -1952,7 +1950,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
 
       <!-- TARIFS GAMING -->
       <div class="settings-section" data-section="tarifs-gaming" id="params-panel-tarifs-gaming">
-        <div class="settings-section-header"><h3>🎮 Tarifs gaming</h3><span class="settings-section-chevron">▼</span></div>
+        <div class="settings-section-header"><h3>Tarifs gaming</h3><span class="settings-section-chevron">▼</span></div>
         <div class="settings-section-body">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;">
             <div><label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Manette à partir de (€)</label><input type="number" id="p-tarif-manette" min="0" step="1" style="width:100%;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;"></div>
@@ -1965,7 +1963,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
 
       <!-- TARIFS INFORMATIQUE -->
       <div class="settings-section" data-section="tarifs-info" id="params-panel-tarifs-info">
-        <div class="settings-section-header"><h3>💻 Tarifs informatique</h3><span class="settings-section-chevron">▼</span></div>
+        <div class="settings-section-header"><h3>Tarifs informatique</h3><span class="settings-section-chevron">▼</span></div>
         <div class="settings-section-body">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;">
             <div><label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Téléphone / Tablette à partir de (€)</label><input type="number" id="p-tarif-tel" min="0" step="1" style="width:100%;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;"></div>
@@ -1976,18 +1974,18 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
         </div>
       </div>
 
-      <button class="btn btn-primary" id="p-save-btn" style="width:100%;margin-top:0.8rem;">Enregistrer tous les paramètres ✓</button>
+      <button class="btn btn-primary" id="p-save-btn" style="width:100%;margin-top:0.8rem;">Enregistrer tous les paramètres</button>
     </div>
   </div>
 
 <!-- ===================== MODALE POSE PIÈCE (reprise dossier) ===================== -->
 <div id="pose-piece-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;padding:1.2rem;">
   <div style="background:var(--card-bg);border-radius:16px;padding:1.5rem;max-width:420px;width:100%;max-height:85vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,0.4);">
-    <h3 style="margin:0 0 0.8rem;color:var(--orange);">🔧 Poser la pièce</h3>
+    <h3 style="margin:0 0 0.8rem;color:var(--orange);">Poser la pièce</h3>
     <p style="font-size:0.85rem;color:var(--text-muted);margin:0 0 1rem;">Renseignez la pièce posée sur ce dossier. Vous choisirez ensuite le nouveau statut.</p>
 
     <!-- Sélection depuis le stock -->
-    <label style="font-size:0.85rem;display:block;margin-bottom:0.4rem;">📦 Choisir depuis le stock <span style="color:var(--text-muted);font-size:0.78rem;">(optionnel)</span></label>
+    <label style="font-size:0.85rem;display:block;margin-bottom:0.4rem;">Choisir depuis le stock <span style="color:var(--text-muted);font-size:0.78rem;">(optionnel)</span></label>
     <div style="position:relative;margin-bottom:0.8rem;">
       <input type="text" id="pose-piece-stock-search" placeholder="Rechercher une pièce en stock…"
         style="width:100%;padding:0.6rem 0.8rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:0.9rem;box-sizing:border-box;">
@@ -2002,7 +2000,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
     <label style="font-size:0.85rem;display:block;margin-bottom:0.4rem;">Photo(s) de la pièce posée (2 max)</label>
     <div class="grid" id="pose-piece-photo-grid" style="grid-template-columns:repeat(auto-fill, minmax(90px,1fr)); gap:0.5rem;margin-bottom:0.6rem;"></div>
     <label class="btn btn-outline" for="pose-piece-photo-input" style="cursor:pointer; display:inline-block; margin-bottom:1rem;">
-      📷 Ajouter une photo
+      Ajouter une photo
     </label>
     <input type="file" id="pose-piece-photo-input" accept="image/*" multiple style="display:none;">
 
@@ -2020,14 +2018,14 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
     <div id="pose-piece-solder-block" style="display:none;background:rgba(245,166,35,0.1);border:1px solid var(--orange);border-radius:10px;padding:1rem;margin-bottom:1rem;">
       <p id="pose-piece-solder-texte" style="font-size:0.85rem;margin:0 0 0.8rem;color:var(--text);"></p>
       <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-        <button type="button" class="btn btn-primary" id="pose-piece-solder-especes-btn" style="flex:1;min-width:120px;">💶 Solder en espèces</button>
-        <button type="button" class="btn btn-primary" id="pose-piece-solder-carte-btn" style="flex:1;min-width:120px;">💳 Solder en carte</button>
+        <button type="button" class="btn btn-primary" id="pose-piece-solder-especes-btn" style="flex:1;min-width:120px;">Solder en espèces</button>
+        <button type="button" class="btn btn-primary" id="pose-piece-solder-carte-btn" style="flex:1;min-width:120px;">Solder en carte</button>
       </div>
       <button type="button" class="btn btn-outline" id="pose-piece-solder-autre-btn" style="width:100%;margin-top:0.5rem;font-size:0.8rem;">Autre répartition…</button>
     </div>
 
     <div id="pose-piece-paiement-classique">
-    <label style="font-size:0.85rem;display:block;margin-bottom:0.4rem;">💰 Statut de paiement</label>
+    <label style="font-size:0.85rem;display:block;margin-bottom:0.4rem;">Statut de paiement</label>
     <select id="pose-piece-paiement-statut" style="width:100%;padding:0.6rem 0.8rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:0.95rem;box-sizing:border-box;margin-bottom:0.8rem;">
       <option value="Paye_total">Payé en totalité</option>
       <option value="Acompte">Acompte versé</option>
@@ -2065,7 +2063,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
 
     <div style="display:flex;gap:0.7rem;justify-content:flex-end;">
       <button class="btn btn-outline" id="pose-piece-cancel-btn">Annuler</button>
-      <button class="btn btn-primary" id="pose-piece-save-btn">Valider ✓</button>
+      <button class="btn btn-primary" id="pose-piece-save-btn">Valider</button>
     </div>
   </div>
 </div>
@@ -2078,7 +2076,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
 <!-- Ouvrir un SAV -->
 <div id="choix-appareil-depart-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;padding:1.2rem;">
   <div style="background:var(--card-bg);border-radius:16px;padding:1.5rem;max-width:400px;width:100%;box-shadow:0 8px 32px rgba(0,0,0,0.4);">
-    <h3 style="margin:0 0 0.5rem;color:var(--orange);">🔧 Par quel appareil commencer ?</h3>
+    <h3 style="margin:0 0 0.5rem;color:var(--orange);">Par quel appareil commencer ?</h3>
     <p style="font-size:0.85rem;color:var(--text-muted);margin:0 0 1rem;">Ce RDV a plusieurs appareils. Choisis celui par lequel tu veux commencer le diagnostic — les autres suivront ensuite.</p>
     <div id="choix-appareil-depart-list" style="display:flex;flex-direction:column;gap:0.6rem;"></div>
     <button class="btn btn-outline" id="choix-appareil-depart-cancel" style="width:100%;margin-top:1rem;">Annuler</button>
@@ -2087,12 +2085,12 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
 
 <div id="client-absent-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:9999;align-items:center;justify-content:center;padding:1.2rem;overflow-y:auto;">
   <div style="background:var(--card-bg);border-radius:16px;padding:1.6rem;max-width:440px;width:100%;max-height:90vh;overflow-y:auto;">
-    <h3 style="margin:0 0 0.5rem;color:#e0584f;">🚪 Client absent</h3>
+    <h3 style="margin:0 0 0.5rem;color:#e0584f;">Client absent</h3>
     <p style="font-size:0.85rem;color:var(--text-muted);margin:0 0 1rem;">Une preuve photo (porte, sonnette, façade...) et une facture de déplacement seront générées et envoyées au client.</p>
 
     <label style="font-size:0.85rem;display:block;margin-bottom:0.4rem;font-weight:600;">Photo de preuve <span style="font-weight:400;color:var(--text-muted);">(obligatoire)</span></label>
     <input type="file" id="absent-photo-input" accept="image/*" style="display:none;">
-    <button type="button" id="absent-photo-btn" class="btn btn-outline" style="width:100%;margin-bottom:0.8rem;">📷 Prendre / choisir la photo</button>
+    <button type="button" id="absent-photo-btn" class="btn btn-outline" style="width:100%;margin-bottom:0.8rem;">Prendre / choisir la photo</button>
     <div id="absent-photo-thumb-wrap" style="display:none;margin-bottom:0.8rem;">
       <img id="absent-photo-thumb-img" style="width:100%;border-radius:8px;max-height:200px;object-fit:cover;">
     </div>
@@ -2107,11 +2105,11 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
       <textarea id="absent-commentaire" rows="2" placeholder="Ex : personne n'a répondu après plusieurs sonneries"></textarea>
     </div>
 
-    <button type="button" class="btn btn-outline" id="absent-apercu-btn" style="width:100%;margin-bottom:1rem;border-color:#778;color:#aab;font-size:0.85rem;">👁️ Aperçu de la facture (rien n'est enregistré)</button>
+    <button type="button" class="btn btn-outline" id="absent-apercu-btn" style="width:100%;margin-bottom:1rem;border-color:#778;color:#aab;font-size:0.85rem;">Aperçu de la facture (rien n'est enregistré)</button>
 
     <div style="display:flex;gap:0.7rem;justify-content:flex-end;">
       <button class="btn btn-outline" id="absent-cancel-btn">Annuler</button>
-      <button class="btn btn-primary" id="absent-confirm-btn" style="background:#e0584f;border-color:#e0584f;">Confirmer et facturer ✓</button>
+      <button class="btn btn-primary" id="absent-confirm-btn" style="background:#e0584f;border-color:#e0584f;">Confirmer et facturer</button>
     </div>
   </div>
 </div>
@@ -2136,7 +2134,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
 <div id="carte-jour-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:9999;align-items:center;justify-content:center;padding:1rem;">
   <div style="background:var(--card-bg);border-radius:16px;padding:1.2rem;max-width:600px;width:100%;max-height:90vh;display:flex;flex-direction:column;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;">
-      <h3 style="margin:0;color:var(--orange);" id="carte-jour-titre">📍 Interventions du jour</h3>
+      <h3 style="margin:0;color:var(--orange);" id="carte-jour-titre">Interventions du jour</h3>
       <button id="carte-jour-close-btn" style="background:transparent;border:none;color:var(--text-muted);font-size:1.3rem;cursor:pointer;line-height:1;">✕</button>
     </div>
     <div id="carte-jour-map" style="width:100%;height:60vh;border-radius:10px;background:var(--bg);"></div>
@@ -2146,7 +2144,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
 
 <div id="annulation-rdv-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;padding:1.2rem;">
   <div style="background:var(--card-bg);border-radius:16px;padding:1.5rem;max-width:380px;width:90%;box-shadow:0 8px 32px rgba(0,0,0,0.4);">
-    <h3 style="margin:0 0 0.8rem;color:var(--red,#e0584f);">🚫 Annuler le RDV</h3>
+    <h3 style="margin:0 0 0.8rem;color:var(--red,#e0584f);">Annuler le RDV</h3>
     <p style="font-size:0.88rem;color:var(--text-muted);margin:0 0 1rem;">Le client sera informé par email si son adresse est renseignée, avec le motif ci-dessous.</p>
     <label style="font-size:0.85rem;display:block;margin-bottom:0.4rem;">Motif de l'annulation</label>
     <textarea id="annulation-rdv-motif" rows="3" placeholder="Ex : indisponibilité, demande du client, appareil déjà réparé ailleurs…" style="width:100%;padding:0.6rem 0.8rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:0.9rem;box-sizing:border-box;margin-bottom:1rem;resize:vertical;"></textarea>
@@ -2159,7 +2157,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
 
 <div id="depot-dispo-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;padding:1.2rem;">
   <div style="background:var(--card-bg);border-radius:16px;padding:1.5rem;max-width:380px;width:90%;box-shadow:0 8px 32px rgba(0,0,0,0.4);">
-    <h3 style="margin:0 0 0.8rem;">📣 Appareil disponible</h3>
+    <h3 style="margin:0 0 0.8rem;">Appareil disponible</h3>
     <p style="font-size:0.88rem;color:var(--text-muted);margin:0 0 1rem;">Le SMS indique que l'appareil est prêt et récupérable du lundi au vendredi. Choisis les heures de retrait :</p>
     <div style="display:flex;gap:0.6rem;align-items:center;margin-bottom:1rem;">
       <div style="flex:1;"><label style="font-size:0.8rem;color:var(--text-muted);">De</label>
@@ -2169,14 +2167,14 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
     </div>
     <div style="display:flex;gap:0.6rem;">
       <button class="btn btn-outline" id="depot-dispo-cancel-btn" style="flex:1;">Annuler</button>
-      <button class="btn btn-primary" id="depot-dispo-send-btn" style="flex:1;">💬 Envoyer le SMS</button>
+      <button class="btn btn-primary" id="depot-dispo-send-btn" style="flex:1;">Envoyer le SMS</button>
     </div>
   </div>
 </div>
 
 <div id="client-motif-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;padding:1.2rem;">
   <div style="background:var(--card-bg);border-radius:16px;padding:1.5rem;max-width:380px;width:90%;box-shadow:0 8px 32px rgba(0,0,0,0.4);">
-    <h3 style="margin:0 0 0.8rem;color:#e05252;">🔴 Motif</h3>
+    <h3 style="margin:0 0 0.8rem;color:#e05252;">Motif</h3>
     <p style="font-size:0.88rem;color:var(--text-muted);margin:0 0 1rem;">Indique la raison de ce signalement (ex : impayé, comportement, litige…).</p>
     <textarea id="client-motif-text" rows="3" placeholder="Motif…" style="width:100%;padding:0.6rem 0.8rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:0.9rem;box-sizing:border-box;margin-bottom:1rem;resize:vertical;"></textarea>
     <div style="display:flex;gap:0.6rem;">
@@ -2189,7 +2187,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
 <div id="sav-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:10001;align-items:center;justify-content:center;padding:1.2rem;">
   <div style="background:var(--card-bg);border-radius:16px;padding:1.5rem;max-width:440px;width:100%;max-height:85vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,0.5);">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.3rem;">
-      <h3 style="margin:0;color:#e0584f;">🛠️ Ouvrir un SAV</h3>
+      <h3 style="margin:0;color:#e0584f;">Ouvrir un SAV</h3>
       <button id="sav-modal-close" class="btn btn-outline" style="padding:0.3rem 0.7rem;">✕</button>
     </div>
     <p style="font-size:0.78rem;color:var(--text-muted);margin:0 0 1rem;">L'historique de l'intervention d'origine est conservé, rien n'est écrasé.</p>
@@ -2210,9 +2208,9 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
 
     <label style="font-size:0.85rem;display:block;margin-bottom:0.5rem;">Comment récupérer l'appareil ?</label>
     <div style="display:flex;flex-direction:column;gap:0.6rem;">
-      <button class="btn btn-outline" id="sav-choix-depot-btn" style="width:100%;padding:0.8rem;text-align:left;">📥 Le client me le ramène (bon de dépôt)</button>
-      <button class="btn btn-outline" id="sav-choix-rdv-btn" style="width:100%;padding:0.8rem;text-align:left;">🚗 J'y retourne (prendre RDV)</button>
-      <button class="btn btn-primary" id="sav-choix-rapport-btn" style="width:100%;padding:0.8rem;text-align:left;">📝 Faire directement le rapport d'intervention SAV</button>
+      <button class="btn btn-outline" id="sav-choix-depot-btn" style="width:100%;padding:0.8rem;text-align:left;">Le client me le ramène (bon de dépôt)</button>
+      <button class="btn btn-outline" id="sav-choix-rdv-btn" style="width:100%;padding:0.8rem;text-align:left;">J'y retourne (prendre RDV)</button>
+      <button class="btn btn-primary" id="sav-choix-rapport-btn" style="width:100%;padding:0.8rem;text-align:left;">Faire directement le rapport d'intervention SAV</button>
     </div>
   </div>
 </div>
@@ -2221,7 +2219,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
 <div id="devis-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:10001;align-items:center;justify-content:center;padding:1.2rem;">
   <div style="background:var(--card-bg);border-radius:16px;padding:1.5rem;max-width:480px;width:100%;max-height:85vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,0.5);">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.3rem;">
-      <h3 style="margin:0;color:var(--orange);">📝 Éditeur de devis</h3>
+      <h3 style="margin:0;color:var(--orange);">Éditeur de devis</h3>
       <button id="devis-modal-close" class="btn btn-outline" style="padding:0.3rem 0.7rem;">✕</button>
     </div>
     <p style="font-size:0.78rem;color:var(--text-muted);margin:0 0 1rem;" id="devis-modal-subtitle">Pré-rempli depuis le compte-rendu — modifiez librement avant de générer.</p>
@@ -2324,18 +2322,18 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
 </div>
 
 <nav id="v2-nav" aria-label="Navigation principale">
-  <button data-nav="journee"><span class="ic">☀️</span>Journée</button>
-  <button data-nav="agenda"><span class="ic">📅</span>Agenda</button>
-  <button data-nav="list"><span class="ic">📁</span>Dossiers</button>
-  <button data-nav="depot"><span class="ic">📥</span>Dépôts</button>
-  <button data-nav="plus"><span class="ic">☰</span>Plus</button>
+  <button data-nav="journee">Journée</button>
+  <button data-nav="agenda">Agenda</button>
+  <button data-nav="list">Dossiers</button>
+  <button data-nav="depot">Dépôts</button>
+  <button data-nav="plus">Plus</button>
 </nav>
-<script src="app.js?v=20261228v"></script>
+<script src="app.js?v=20261228w"></script>
 
 <!-- ===================== MODALE SMS ARRIVÉE ===================== -->
 <div id="sms-arrival-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;">
   <div style="background:var(--card-bg);border-radius:16px;padding:1.5rem;max-width:380px;width:90%;box-shadow:0 8px 32px rgba(0,0,0,0.4);">
-    <h3 style="margin:0 0 0.8rem;color:var(--orange);">💬 SMS — J'arrive</h3>
+    <h3 style="margin:0 0 0.8rem;color:var(--orange);">SMS — J'arrive</h3>
     <p style="font-size:0.88rem;color:var(--text-muted);margin:0 0 1rem;">Le message sera pré-rempli dans votre app SMS. Modifiez le délai si besoin :</p>
     <div id="sms-arrival-destinataire-field" style="display:none;margin-bottom:1rem;">
       <label style="font-size:0.85rem;display:block;margin-bottom:0.4rem;">Envoyer à :</label>
@@ -2359,7 +2357,7 @@ html.dk .tel-act,html.da2.dk .tel-act{color:#6ea8ff}
     </select>
     <div style="display:flex;gap:0.7rem;justify-content:flex-end;">
       <button class="btn btn-outline" onclick="document.getElementById('sms-arrival-modal').style.display='none'">Annuler</button>
-      <button class="btn btn-primary" onclick="sendSmsArrival()">Envoyer 💬</button>
+      <button class="btn btn-primary" onclick="sendSmsArrival()">Envoyer</button>
     </div>
   </div>
 </div>

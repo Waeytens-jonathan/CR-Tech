@@ -250,12 +250,12 @@ async function envoyerRelanceImpaye(r){
       }
     });
     if(error) throw error;
-    showToast('Relance envoyée au client (en copie à toi-même) ✓');
+    showToast('Relance envoyée au client (en copie à toi-même)');
   }catch(e){
     console.error('Erreur envoi relance impayé :', e);
     showToast('Échec de l\'envoi : ' + (e.message || 'voir console'), true);
   }
-  if(btn){ btn.disabled = false; btn.textContent = '📧 Envoyer la relance (48h pour régulariser)'; }
+  if(btn){ btn.disabled = false; btn.textContent = 'Envoyer la relance (48h pour régulariser)'; }
 }
 
 // ---------- Prestations complémentaires (ex : réparation de carte électronique) ----------
@@ -651,7 +651,7 @@ function renderMemoWidget(iso){
   let html = `<div style="background:rgba(245,166,35,0.06);border:1px solid rgba(245,166,35,0.3);border-radius:10px;padding:0.7rem 0.9rem;">
     <div style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;" id="memo-widget-toggle">
       <div style="display:flex;align-items:center;gap:0.4rem;">
-        <span style="font-weight:700;font-size:0.9rem;color:var(--orange);">📦 Mémo dépôts</span>
+        <span style="font-weight:700;font-size:0.9rem;color:var(--orange);">Mémo dépôts</span>
         ${nonFaits ? `<span style="font-size:0.72rem;background:var(--orange);color:var(--navy);padding:0.1rem 0.5rem;border-radius:20px;font-weight:700;">${nonFaits}</span>` : ''}
       </div>
       <span style="font-size:0.85rem;color:var(--text-muted);">${agendaMemoExpanded ? '▲' : '▼'}</span>
@@ -665,7 +665,7 @@ function renderMemoWidget(iso){
           <input type="checkbox" class="memo-fait-checkbox" data-memo-id="${escapeHtml(m.app_id)}" ${m.fait?'checked':''} style="flex:0 0 auto;width:16px;height:16px;margin:0;">
           <div style="flex:1 1 auto;min-width:0;text-align:left;${m.fait?'opacity:0.5;text-decoration:line-through;':''}">
             <div style="font-size:0.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml([m.prenom,m.nom].filter(Boolean).join(' ')||'—')}${m.appareil ? ' <span style="font-weight:400;color:var(--text-muted);">— '+escapeHtml(m.appareil)+'</span>' : ''}</div>
-            ${m.horaire ? `<div style="font-size:0.75rem;color:var(--orange);margin-top:0.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🕐 ${escapeHtml(m.horaire)} heures</div>` : ''}
+            ${m.horaire ? `<div style="font-size:0.75rem;color:var(--orange);margin-top:0.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(m.horaire)} heures</div>` : ''}
           </div>
           <span class="memo-delete-btn" data-memo-id="${escapeHtml(m.app_id)}" style="flex:0 0 auto;cursor:pointer;padding:0.2rem;display:flex;align-items:center;">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e0584f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v11"></path><path d="M14 11v11"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
@@ -938,12 +938,12 @@ function renderAgendaList(){
   const restantAm    = Math.max(0, quotaAmJour - usedAm);
   const capaciteHtml = `<div style="display:flex;gap:0.6rem;margin-bottom:0.7rem;">
     <div style="flex:1;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:0.5rem 0.7rem;">
-      <div style="font-size:0.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.03em;">☀️ Matin</div>
+      <div style="font-size:0.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.03em;">Matin</div>
       <div style="font-size:0.9rem;font-weight:600;margin-top:0.15rem;">${usedMatin}/${quotaMatinJour} place${quotaMatinJour>1?'s':''}${usedMatin !== matinRdvs.length ? ' <span style="font-weight:400;font-size:0.75rem;color:var(--text-muted);">(' + matinRdvs.length + ' RDV)</span>' : ''}</div>
       <div style="font-size:0.78rem;color:${restantMatin > 0 ? 'var(--green,#3fbf6f)' : 'var(--red,#e0584f)'};margin-top:0.1rem;">${restantMatin > 0 ? restantMatin + ' place' + (restantMatin>1?'s':'') + ' restante' + (restantMatin>1?'s':'') : (quotaMatinJour === 0 ? 'Fermé' : 'Complet')}</div>
     </div>
     <div style="flex:1;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:0.5rem 0.7rem;">
-      <div style="font-size:0.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.03em;">🌤 Après-midi</div>
+      <div style="font-size:0.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.03em;">Après-midi</div>
       <div style="font-size:0.9rem;font-weight:600;margin-top:0.15rem;">${usedAm}/${quotaAmJour} place${quotaAmJour>1?'s':''}${usedAm !== amRdvs.length ? ' <span style="font-weight:400;font-size:0.75rem;color:var(--text-muted);">(' + amRdvs.length + ' RDV)</span>' : ''}</div>
       <div style="font-size:0.78rem;color:${restantAm > 0 ? 'var(--green,#3fbf6f)' : 'var(--red,#e0584f)'};margin-top:0.1rem;">${restantAm > 0 ? restantAm + ' place' + (restantAm>1?'s':'') + ' restante' + (restantAm>1?'s':'') : (quotaAmJour === 0 ? 'Fermé' : 'Complet')}</div>
     </div>
@@ -959,14 +959,14 @@ function renderAgendaList(){
   });
 
   const makeCard = r => {
-    const typeLabel = r.type_rdv === 'pose_piece' ? '🔧 Pose pièce' : r.type_rdv === 'sav' ? '🛠️ SAV' : '🔍 Diagnostic';
+    const typeLabel = r.type_rdv === 'pose_piece' ? 'Pose pièce' : r.type_rdv === 'sav' ? 'SAV' : 'Diagnostic';
     const doneLabel = r.statut === 'effectue' ? '<span class="badge green" style="font-size:0.7rem;">Effectué</span>' : '';
     const nouveauLabel = (!r.vu && r.statut !== 'annule' && r.statut !== 'effectue') ? '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red,#e0584f);flex-shrink:0;"></span>' : '';
     let nbAppareilsSup = 0;
     if(r.appareils_supplementaires){
       try{ const sup = JSON.parse(r.appareils_supplementaires); if(Array.isArray(sup)) nbAppareilsSup = sup.length; }catch(e){}
     }
-    const longueLabel = r.intervention_longue ? `<span class="badge" style="background:rgba(245,166,35,0.18);color:#f5a623;font-size:0.68rem;">⏱ Longue (2)</span>` : '';
+    const longueLabel = r.intervention_longue ? `<span class="badge" style="background:rgba(245,166,35,0.18);color:#f5a623;font-size:0.68rem;">Longue (2)</span>` : '';
     const multiLabel = nbAppareilsSup > 0 ? `<span class="badge" style="background:rgba(26,115,200,0.18);color:var(--blue);font-size:0.68rem;">+${nbAppareilsSup} appareil${nbAppareilsSup>1?'s':''}</span>` : '';
     const borderColor = r.statut === 'effectue' ? '#4caf50' : 'var(--orange)';
     const bgColor = r.statut === 'effectue' ? 'rgba(76,175,80,0.06)' : 'rgba(245,166,35,0.07)';
@@ -986,19 +986,19 @@ function renderAgendaList(){
   html += capaciteHtml;
 
   if(isBlocked){
-    html = `<div style="text-align:center;padding:0.6rem 0.5rem;color:#e0584f;font-size:0.82rem;background:rgba(224,88,79,0.08);border-radius:8px;margin-bottom:0.5rem;">🔴 Jour fermé — vos RDV restent visibles</div>`;
+    html = `<div style="text-align:center;padding:0.6rem 0.5rem;color:#e0584f;font-size:0.82rem;background:rgba(224,88,79,0.08);border-radius:8px;margin-bottom:0.5rem;">Jour fermé — vos RDV restent visibles</div>`;
   }
 
   if(!dayRdvs.length){
     html += `<div style="text-align:center;padding:1.5rem 1rem;color:var(--text-muted);font-size:0.9rem;">Aucun rendez-vous ce jour.</div>`;
   } else {
     if(matinRdvs.length){
-      html += `<div class="agenda-slot-label" style="font-size:0.8rem;margin-bottom:0.4rem;">☀️ Matin · ${params.matinDebut}–${params.matinFin}</div>`;
+      html += `<div class="agenda-slot-label" style="font-size:0.8rem;margin-bottom:0.4rem;">Matin · ${params.matinDebut}–${params.matinFin}</div>`;
       html += matinRdvs.map(makeCard).join('');
     }
     if(amRdvs.length){
       if(matinRdvs.length) html += '<hr class="agenda-slot-sep" style="margin:0.6rem 0;">';
-      html += `<div class="agenda-slot-label" style="font-size:0.8rem;margin-bottom:0.4rem;">🌤 Après-midi · ${params.amDebut}–${params.amFin}</div>`;
+      html += `<div class="agenda-slot-label" style="font-size:0.8rem;margin-bottom:0.4rem;">Après-midi · ${params.amDebut}–${params.amFin}</div>`;
       html += amRdvs.map(makeCard).join('');
     }
   }
@@ -1010,12 +1010,12 @@ function renderAgendaList(){
     const annuleSection = document.createElement('div');
     annuleSection.style.cssText = 'margin-top:1rem;border-top:1px dashed rgba(224,88,79,0.3);padding-top:0.8rem;';
     annuleSection.innerHTML = `
-      <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.07em;color:#e0584f;margin-bottom:0.5rem;text-transform:uppercase;">🚫 Annulés récemment</div>
+      <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.07em;color:#e0584f;margin-bottom:0.5rem;text-transform:uppercase;">Annulés récemment</div>
       ${annulesRecents.map(r => `
         <div class="list-item" data-rdv-id="${escapeHtml(r.app_id)}" style="cursor:pointer;border-left:4px solid #e0584f;background:rgba(224,88,79,0.06);opacity:0.85;padding:0.6rem 0.8rem;margin-bottom:0.4rem;">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <strong style="font-size:0.9rem;">${escapeHtml([r.prenom,r.nom].filter(Boolean).join(' ')||'—')}</strong>
-            <span style="font-size:0.72rem;color:#e0584f;">🚫 Annulé</span>
+            <span style="font-size:0.72rem;color:#e0584f;">Annulé</span>
           </div>
           <div style="font-size:0.82rem;color:var(--text-muted);margin-top:0.15rem;">${escapeHtml(r.appareil||'')}${r.tel ? ' · '+escapeHtml(r.tel) : ''}</div>
         </div>`).join('')}`;
@@ -1131,7 +1131,7 @@ function renderTrend(elId, current, previous){
   if(!el) return;
   if(previous === null){ el.textContent = ''; return; }
   if(previous === 0){
-    el.textContent = current > 0 ? '🆕 nouveau' : '';
+    el.textContent = current > 0 ? 'nouveau' : '';
     el.style.color = 'var(--text-muted)';
     return;
   }
@@ -1376,7 +1376,7 @@ async function renderStats(){
     const lignes = (window._diagCout || []).filter(d => d.cout > d.facture + 0.01)
       .sort((x,y) => (y.cout - y.facture) - (x.cout - x.facture));
     box.innerHTML = lignes.length
-      ? `<details style="margin-top:0.5rem;"><summary style="cursor:pointer;color:#f5a623;font-size:0.85rem;">🔍 ${lignes.length} dossier(s) où le coût fournisseur dépasse la pièce facturée</summary>`
+      ? `<details style="margin-top:0.5rem;"><summary style="cursor:pointer;color:#f5a623;font-size:0.85rem;">${lignes.length} dossier(s) où le coût fournisseur dépasse la pièce facturée</summary>`
         + lignes.map(d => `<div style="font-size:0.8rem;padding:0.25rem 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:0.5rem;"><span>${escapeHtml(((d.r.prenom||'') + ' ' + (d.r.nom||'')).trim() || 'Client')} · ${escapeHtml(d.r.date||'')} · ${escapeHtml(d.r['paiement-statut']||'')}${d.r['piece-suivi-statut'] ? ' · ' + escapeHtml(d.r['piece-suivi-statut']) : ''}</span><span>coût ${d.cout.toFixed(2)} € / facturé ${d.facture.toFixed(2)} €</span></div>`).join('')
         + `</details>`
       : '';
@@ -1554,9 +1554,9 @@ function renderStockAtelierCategoriesGrid(){
   const renderBoite = (id, nom, nb, nbAlerte, logo) => `
     <div class="stock-atelier-boite" data-cat-id="${id === null ? '' : escapeHtml(id)}" style="position:relative;border:1px solid var(--border);border-radius:12px;padding:1rem 0.8rem;text-align:center;cursor:pointer;background:rgba(255,255,255,0.02);${nbAlerte ? 'border-color:#e05252;' : ''}">
       ${id !== null ? `<span class="stock-atelier-boite-delete" data-cat-id="${escapeHtml(id)}" data-cat-nom="${escapeHtml(nom)}" style="position:absolute;top:0.3rem;right:0.4rem;color:var(--text-muted);font-size:0.9rem;cursor:pointer;padding:0.1rem 0.3rem;">✕</span>` : ''}
-      ${logo ? `<img src="${logo}" style="width:40px;height:40px;object-fit:contain;margin-bottom:0.3rem;border-radius:6px;">` : `<div style="font-size:1.6rem;margin-bottom:0.3rem;">📦</div>`}
+      ${logo ? `<img src="${logo}" style="width:40px;height:40px;object-fit:contain;margin-bottom:0.3rem;border-radius:6px;">` : ``}
       <div style="font-weight:600;font-size:0.88rem;margin-bottom:0.2rem;">${escapeHtml(nom)}</div>
-      <div style="font-size:0.78rem;color:var(--text-muted);">${nb} pièce${nb>1?'s':''}${nbAlerte ? ' · ⚠️ '+nbAlerte : ''}</div>
+      <div style="font-size:0.78rem;color:var(--text-muted);">${nb} pièce${nb>1?'s':''}${nbAlerte ? ' ·'+nbAlerte : ''}</div>
     </div>`;
 
   grid.innerHTML = boites.map(b => renderBoite(b.id, b.nom, b.nb, b.nbAlerte, b.logo)).join('')
@@ -1594,7 +1594,7 @@ document.getElementById('stock-atelier-changer-logo-input').addEventListener('ch
     const logoImg = document.getElementById('stock-atelier-categorie-logo-img');
     logoImg.src = logoCompresse;
     logoImg.style.display = 'block';
-    showToast('Logo mis à jour ✓');
+    showToast('Logo mis à jour');
   }catch(err){
     console.error('Erreur changement logo catégorie :', err);
     showToast('Échec de l\'import du logo', true);
@@ -1674,7 +1674,7 @@ document.getElementById('stock-atelier-categorie-renommer-valider').addEventList
     document.getElementById('stock-atelier-categorie-titre').textContent = nouveauNom;
     document.getElementById('stock-atelier-categorie-renommer-form').style.display = 'none';
     peuplerSelectCategorieAtelier();
-    showToast('Catégorie renommée ✓');
+    showToast('Catégorie renommée');
   }catch(e){
     console.error('Erreur renommage catégorie :', e);
     showToast('Échec du renommage', true);
@@ -1697,7 +1697,7 @@ document.getElementById('p-logo-waze-input').addEventListener('change', async (e
     if(_agendaConfigCache) _agendaConfigCache.logoWaze = logoCompresse;
     document.getElementById('p-logo-waze-apercu').src = logoCompresse;
     document.getElementById('p-logo-waze-apercu').style.display = 'block';
-    showToast('Logo Waze mis à jour ✓');
+    showToast('Logo Waze mis à jour');
   }catch(err){
     console.error('Erreur changement logo Waze :', err);
     showToast('Échec de l\'import du logo', true);
@@ -1749,7 +1749,7 @@ document.getElementById('stock-atelier-nouvelle-categorie-valider').addEventList
     document.getElementById('stock-atelier-nouvelle-categorie-form').style.display = 'none';
     renderStockAtelierCategoriesGrid();
     peuplerSelectCategorieAtelier();
-    showToast('Catégorie créée ✓');
+    showToast('Catégorie créée');
   }catch(e){
     console.error('Erreur création catégorie :', e);
     showToast('Échec de la création', true);
@@ -1795,9 +1795,9 @@ function renderPieceRow(p, avecCategorie){
           <strong>${escapeHtml(p.nom||'')}</strong>${p.precision ? ' <span style="color:var(--text-muted);font-size:0.85rem;">— ' + escapeHtml(p.precision) + '</span>' : ''}${p.prix != null ? ' <span style="color:var(--orange);font-size:0.85rem;font-weight:600;">' + parseFloat(p.prix).toFixed(2) + ' €</span>' : ''}
           <div style="margin-top:0.3rem;">
             <span class="badge" style="background:${typeInfo.couleur}22;color:${typeInfo.couleur};border:1px solid ${typeInfo.couleur};font-size:0.7rem;">${typeInfo.label}</span>
-            ${cat ? '<span class="badge" style="background:rgba(255,255,255,0.06);color:var(--text-muted);border:1px solid var(--border);font-size:0.7rem;margin-left:4px;">📦 ' + escapeHtml(cat.nom) + '</span>' : ''}
+            ${cat ? '<span class="badge" style="background:rgba(255,255,255,0.06);color:var(--text-muted);border:1px solid var(--border);font-size:0.7rem;margin-left:4px;">' + escapeHtml(cat.nom) + '</span>' : ''}
             ${avecCategorie && !p.categorie_id ? '<span class="badge" style="background:rgba(255,255,255,0.06);color:var(--text-muted);border:1px solid var(--border);font-size:0.7rem;margin-left:4px;">Sans catégorie</span>' : ''}
-            ${enAlerte ? '<span class="badge" style="background:rgba(224,82,82,0.2);color:#e05252;border:1px solid #e05252;font-size:0.7rem;margin-left:4px;">⚠️ Stock faible</span>' : ''}
+            ${enAlerte ? '<span class="badge" style="background:rgba(224,82,82,0.2);color:#e05252;border:1px solid #e05252;font-size:0.7rem;margin-left:4px;">Stock faible</span>' : ''}
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:0.5rem;flex-shrink:0;" class="stock-atelier-qte-controls" data-app-id="${escapeHtml(p.app_id)}">
@@ -1991,7 +1991,7 @@ document.getElementById('stock-atelier-save-btn').addEventListener('click', asyn
       const { error } = await sb.from('stock_atelier').insert(row);
       if(error) throw error;
     }
-    showToast('Enregistré ✓');
+    showToast('Enregistré');
     stockAtelier = await loadStockAtelier();
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     if(stockAtelierEditReturnView === 'view-stock-atelier-categorie'){
@@ -2055,7 +2055,7 @@ async function renderStock(){
     renderStockAtelierCategoriesGrid();
     peuplerSelectCategorieAtelier();
     const nbAlerte = stockAtelier.filter(p => (p.quantite ?? 0) <= (p.seuil_alerte ?? 0)).length;
-    document.getElementById('stock-menu-atelier-count').textContent = stockAtelier.length + ' pièce' + (stockAtelier.length > 1 ? 's' : '') + (nbAlerte ? ` · ⚠️ ${nbAlerte}` : '');
+    document.getElementById('stock-menu-atelier-count').textContent = stockAtelier.length + ' pièce' + (stockAtelier.length > 1 ? 's' : '') + (nbAlerte ? ` · ${nbAlerte}` : '');
   }
 }
 
@@ -2194,7 +2194,7 @@ function openStockEdit(type, appId){
     deleteBtn.style.display = 'block';
     const trBtn = document.getElementById('stock-edit-transfer-btn');
     trBtn.style.display = 'block';
-    trBtn.textContent = '↔️ Déplacer vers un autre stock';
+    trBtn.textContent = 'Déplacer vers un autre stock';
   } else {
     document.getElementById('stock-edit-transfer-btn').style.display = 'none';
     document.getElementById('stock-edit-title').textContent = type === 'embarque' ? 'Ajouter au stock véhicule' : 'Ajouter au stock pièces';
@@ -2282,7 +2282,7 @@ function ouvrirDeplacementStock(src){
   const ov = document.createElement('div');
   ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:1rem;';
   ov.innerHTML = `<div style="background:var(--card-bg);border:1px solid var(--border);border-radius:12px;padding:1.2rem;max-width:420px;width:100%;">
-    <h3 style="margin:0 0 0.4rem;">↔️ Déplacer « ${escapeHtml(src.nom)} »</h3>
+    <h3 style="margin:0 0 0.4rem;">Déplacer « ${escapeHtml(src.nom)} »</h3>
     <label>Vers quel stock ?</label>
     <select id="dpl-cible" style="${inp}">${cibles.map(k => `<option value="${k}">${STOCK_LABELS_DEPLACEMENT[k]}</option>`).join('')}</select>
     <div id="dpl-atelier" style="display:none;">
@@ -2326,7 +2326,7 @@ function ouvrirDeplacementStock(src){
         if(error) throw error;
       }
       ov.remove();
-      showToast(`Pièce déplacée vers : ${STOCK_LABELS_DEPLACEMENT[cible]} ✓`);
+      showToast(`Pièce déplacée vers : ${STOCK_LABELS_DEPLACEMENT[cible]}`);
       stockAtelier = await loadStockAtelier();
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       if(src.table === 'atelier'){
@@ -2635,7 +2635,7 @@ function renderDepotList(){
     wrap.id = 'depot-recuperes-wrap';
     wrap.style.marginTop = '0.8rem';
     wrap.innerHTML = `
-      <label style="font-size:0.82rem;color:var(--text-muted);display:block;margin-bottom:0.4rem;">📦 Appareils récupérés / abandonnés</label>
+      <label style="font-size:0.82rem;color:var(--text-muted);display:block;margin-bottom:0.4rem;">Appareils récupérés / abandonnés</label>
       <select id="depot-recuperes-select" style="width:100%;padding:0.6rem 0.8rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);"></select>
     `;
     listEl.parentElement.appendChild(wrap);
@@ -2713,20 +2713,20 @@ async function showDepotDetail(appId){
   document.getElementById('depot-detail-content').innerHTML = html;
 
   const statutBtn = document.getElementById('depot-detail-statut-btn');
-  statutBtn.textContent = (d.statut === 'recupere' || d.statut === 'abandonne') ? '↩️ Remettre en "Déposé"' : '📤 Rendre l\'appareil';
+  statutBtn.textContent = (d.statut === 'recupere' || d.statut === 'abandonne') ? 'Remettre en "Déposé"' : 'Rendre l\'appareil';
 
   document.getElementById('depot-detail-dispo-btn').style.display = (d.statut === 'recupere' || d.statut === 'abandonne') ? 'none' : 'inline-flex';
 
   const recuBtn = document.getElementById('depot-detail-recu-btn');
   if(d.statut === 'recupere' && d.signature_recuperation){
     recuBtn.style.display = 'inline-flex';
-    recuBtn.textContent = '📄 Revoir le reçu';
+    recuBtn.textContent = 'Revoir le reçu';
     recuBtn.onclick = () => {
       generateRecuRemisePdf(d, d.signature_recuperation, d.date_recuperation, d.heure_recuperation);
     };
   } else if(d.statut === 'abandonne'){
     recuBtn.style.display = 'inline-flex';
-    recuBtn.textContent = '📄 Revoir l\'attestation';
+    recuBtn.textContent = 'Revoir l\'attestation';
     recuBtn.onclick = () => {
       generateAttestationAbandonPdf(d, d.signature_abandon, d.date_abandon, d.heure_abandon, d.motif_abandon, d.abandon_a_distance);
     };
@@ -2739,7 +2739,7 @@ async function showDepotDetail(appId){
   document.getElementById('view-depot-detail').classList.add('active');
 
   const createCrBtn = document.getElementById('depot-detail-create-cr');
-  createCrBtn.textContent = findLinkedReportForDepot(d) ? '📂 Voir le compte-rendu' : '📝 Faire le compte-rendu';
+  createCrBtn.textContent = findLinkedReportForDepot(d) ? 'Voir le compte-rendu' : 'Faire le compte-rendu';
 }
 
 document.getElementById('depot-detail-back').addEventListener('click', () => {
@@ -2804,7 +2804,7 @@ function openRendreAppareilModal(){
   document.getElementById('rendre-abandon-motif').value = '';
   document.getElementById('rendre-abandon-distance').checked = false;
   document.getElementById('rendre-signature-wrap').style.display = 'none';
-  document.getElementById('rendre-appareil-confirm').textContent = 'Confirmer la remise ✓';
+  document.getElementById('rendre-appareil-confirm').textContent = 'Confirmer la remise';
   updateRendreMention();
   document.getElementById('rendre-appareil-modal').style.display = 'flex';
   initRendreSignatureCanvas();
@@ -2813,7 +2813,7 @@ function openRendreAppareilModal(){
 document.getElementById('rendre-abandon-toggle')?.addEventListener('change', (e) => {
   document.getElementById('rendre-abandon-fields').style.display = e.target.checked ? 'block' : 'none';
   document.getElementById('rendre-sms-row').style.display = e.target.checked ? 'none' : 'flex';
-  document.getElementById('rendre-appareil-confirm').textContent = e.target.checked ? 'Confirmer l\'abandon ✓' : 'Confirmer la remise ✓';
+  document.getElementById('rendre-appareil-confirm').textContent = e.target.checked ? 'Confirmer l\'abandon' : 'Confirmer la remise';
   // Signature demandée uniquement pour un abandon fait en personne (pas pour une remise normale, ni un abandon à distance)
   const aDistance = document.getElementById('rendre-abandon-distance').checked;
   document.getElementById('rendre-signature-wrap').style.display = (e.target.checked && !aDistance) ? 'block' : 'none';
@@ -3176,20 +3176,21 @@ async function synchroStatutsEnDevis(){
     if(typeof reports === 'undefined' || !Array.isArray(reports)) return;
     const encours = reports.filter(r => !r._isDraft && r.statut === 'En_devis' && r.id);
     if(!encours.length) return;
-    const { data, error } = await sb.from('devis').select('rapport_app_id,statut_client,date_emission').in('rapport_app_id', encours.map(r => r.id));
+    const { data, error } = await sb.from('devis').select('app_id,rapport_app_id,statut_client,motif_refus,date_emission').in('rapport_app_id', encours.map(r => r.id));
     if(error || !data) return;
     let change = 0;
     for(const r of encours){
       const liste = data.filter(d => d.rapport_app_id === r.id).sort((x, y) => String(y.date_emission || '').localeCompare(String(x.date_emission || '')));
       const dv = liste[0];
       if(!dv) continue;
-      let nouveau = null;
-      if(dv.statut_client === 'accepte') nouveau = 'Attente_piece';
-      else if(dv.statut_client === 'refuse' || dv.statut_client === 'expire') nouveau = 'Terminée';
-      if(!nouveau) continue;
-      r.statut = nouveau;
-      if(nouveau === 'Terminée' && !r.date_termine) r.date_termine = new Date().toISOString().slice(0,10);
-      try{ await saveReportToSupabase(r); change++; }catch(e){ console.error('Statut En devis :', e); r.statut = 'En_devis'; }
+      if(dv.statut_client === 'accepte'){
+        r.statut = 'Attente_piece';
+        try{ await saveReportToSupabase(r); change++; }catch(e){ console.error('Statut En devis :', e); r.statut = 'En_devis'; }
+      } else if(dv.statut_client === 'refuse' || dv.statut_client === 'expire'){
+        // Même nettoyage que le refus saisi à la main : pièce retirée du montant, dossier classé
+        try{ await classerDevisSansSuite(dv.app_id, r.id, dv.motif_refus || (dv.statut_client === 'expire' ? 'Sans suite : devis expiré' : 'Refusé par le client'), dv.statut_client); change++; }
+        catch(e){ console.error('Statut En devis (refus) :', e); }
+      }
     }
     if(change && typeof renderList === 'function'){ renderList(); showToast('Statut du dossier mis à jour suite à la réponse au devis'); }
   }catch(e){ console.error('synchroStatutsEnDevis :', e); }
@@ -3591,7 +3592,7 @@ async function envoyerFactureComplement(r, cp){
     body: { email: emailCible, nom: r.nom, prenom: r.prenom, numero: data.numero, montant: data.montant_total, pdf_base64: data.pdf_base64 }
   });
   if(res.error) throw res.error;
-  showToast('Facture envoyée au client ✓');
+  showToast('Facture envoyée au client');
 }
 
 function ouvrirComplementFacture(r){
@@ -3599,7 +3600,7 @@ function ouvrirComplementFacture(r){
   ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:1rem;';
   const inp = 'width:100%;padding:0.55rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:0.95rem;box-sizing:border-box;margin-bottom:0.6rem;';
   ov.innerHTML = `<div style="background:var(--card-bg);border:1px solid var(--border);border-radius:12px;padding:1.2rem;max-width:440px;width:100%;max-height:90vh;overflow-y:auto;">
-    <h3 style="margin:0 0 0.4rem;">➕ Facture complémentaire</h3>
+    <h3 style="margin:0 0 0.4rem;">Facture complémentaire</h3>
     <p style="font-size:0.8rem;color:var(--text-muted);margin:0 0 0.8rem;">La facture d'origine ne change pas. Seul ce complément est facturé (nouveau numéro).</p>
     <label>Pièce (nom)</label><input id="cpl-nom" type="text" style="${inp}" placeholder="ex : Résistance chauffante">
     <label>Référence (facultatif)</label><input id="cpl-ref" type="text" style="${inp}">
@@ -3649,7 +3650,7 @@ function ouvrirComplementFacture(r){
       if(idx !== -1) reports[idx].complements = r.complements;
       await saveReportToSupabase(r);
       ov.remove();
-      showToast(`Facture ${numero} créée ✓`);
+      showToast(`Facture ${numero} créée`);
       showDetail(reports[idx] || r);
       if(await getEmailAJour(r) && confirm(`Envoyer la facture ${numero} (${total.toFixed(2)} €) au client par email ?`)){
         try{ await envoyerFactureComplement(r, cp); }catch(e){ console.error(e); showToast('Échec de l\'envoi', true); }
@@ -3744,11 +3745,11 @@ function renderEnvoiBanner(){
   liste.innerHTML = entries.map(([id, e]) => {
     if(e.statut === 'echec'){
       return `<div style="display:flex;justify-content:space-between;align-items:center;gap:0.6rem;padding:0.3rem 0;">
-        <span style="font-size:0.85rem;color:#e0584f;">⚠️ ${escapeHtml(e.ref||'')} — échec d'envoi</span>
+        <span style="font-size:0.85rem;color:#e0584f;">${escapeHtml(e.ref||'')} — échec d'envoi</span>
         <button class="btn btn-outline retry-envoi-btn" data-id="${id}" style="font-size:0.78rem;padding:0.3rem 0.6rem;border-color:#e0584f;color:#e0584f;">Réessayer</button>
       </div>`;
     }
-    return `<div style="font-size:0.85rem;color:var(--blue,#1a73c8);padding:0.3rem 0;">📤 ${escapeHtml(e.ref||'')} — ${e.statut === 'preparation' ? 'préparation…' : 'envoi en cours…'}</div>`;
+    return `<div style="font-size:0.85rem;color:var(--blue,#1a73c8);padding:0.3rem 0;">${escapeHtml(e.ref||'')} — ${e.statut === 'preparation' ? 'préparation…' : 'envoi en cours…'}</div>`;
   }).join('');
   liste.querySelectorAll('.retry-envoi-btn').forEach(btn => {
     btn.addEventListener('click', () => reessayerEnvoi(btn.dataset.id));
@@ -3766,7 +3767,7 @@ async function lancerEnvoiEnArrierePlan(r){
     delete window._envoisEnCours[r.id];
     renderEnvoiBanner();
     await finaliserEnvoiReussi(r);
-    showToast(`✓ Compte-rendu et facture envoyés (${r.ref})`);
+    showToast(`Compte-rendu et facture envoyés (${r.ref})`);
   }catch(e){
     console.error('Erreur envoi en arrière-plan :', e);
     const entree = window._envoisEnCours[r.id] || { ref: r.ref, r };
@@ -3774,7 +3775,7 @@ async function lancerEnvoiEnArrierePlan(r){
     entree.erreur = e.message || 'Erreur inconnue';
     window._envoisEnCours[r.id] = entree;
     renderEnvoiBanner();
-    showToast(`⚠️ Échec de l'envoi (${r.ref}) — réessaie depuis le bandeau en bas`, true);
+    showToast(`Échec de l'envoi (${r.ref}) — réessaie depuis le bandeau en bas`, true);
   }
 }
 
@@ -3792,13 +3793,13 @@ async function reessayerEnvoi(reportId){
       delete window._envoisEnCours[reportId];
       renderEnvoiBanner();
       await finaliserEnvoiReussi(r);
-      showToast(`✓ Compte-rendu et facture envoyés (${r.ref})`);
+      showToast(`Compte-rendu et facture envoyés (${r.ref})`);
     }catch(e){
       console.error('Erreur reprise envoi :', e);
       entree.statut = 'echec';
       entree.erreur = e.message || 'Erreur inconnue';
       renderEnvoiBanner();
-      showToast(`⚠️ Toujours en échec pour ${r.ref}`, true);
+      showToast(`Toujours en échec pour ${r.ref}`, true);
     }
   } else {
     // Rien n'avait pu être préparé (ex : pas d'email) → on repart de zéro
@@ -3819,7 +3820,7 @@ document.getElementById('generer-facture-btn').addEventListener('click', async (
     if(!lignes.length){
       showToast('Aucun montant à facturer sur ce compte-rendu', true);
       btn.disabled = false;
-      btn.textContent = '🧾 Générer la facture';
+      btn.textContent = 'Générer la facture';
       return;
     }
     const sousTotal = lignes.reduce((s,l) => s + l.total, 0);
@@ -3854,14 +3855,14 @@ document.getElementById('generer-facture-btn').addEventListener('click', async (
     if(error) throw error;
 
     facturesLight.push({ app_id: factureAppId, numero, rapport_app_id: r.id, annee, sequence });
-    showToast(`Facture ${numero} générée et enregistrée ✓`);
+    showToast(`Facture ${numero} générée et enregistrée`);
     updateFactureButtons(r);
   }catch(e){
     console.error('Erreur génération facture :', e);
     showToast('Erreur lors de la génération de la facture', true);
   }
   btn.disabled = false;
-  btn.textContent = '🧾 Générer la facture';
+  btn.textContent = 'Générer la facture';
 });
 
 document.getElementById('export-cr-archives-local-btn').addEventListener('click', async () => {
@@ -3913,7 +3914,7 @@ document.getElementById('export-cr-archives-local-btn').addEventListener('click'
   }
 
   btn.disabled = false;
-  btn.textContent = '📦 Télécharger tous les CR archivés (ZIP)';
+  btn.textContent = 'Télécharger tous les CR archivés (ZIP)';
 });
 
 document.getElementById('apercu-test-facture-btn').addEventListener('click', () => {
@@ -4003,13 +4004,13 @@ document.getElementById('envoyer-cr-seul-btn').addEventListener('click', async (
       }
     });
     if(error) throw error;
-    showToast('Compte-rendu envoyé au client ✓');
+    showToast('Compte-rendu envoyé au client');
   }catch(e){
     console.error('Erreur envoi compte-rendu :', e);
     showToast('Échec de l\'envoi : ' + (e.message || 'voir console'), true);
   }
   btn.disabled = false;
-  btn.textContent = '📧 Envoyer le compte-rendu';
+  btn.textContent = 'Envoyer le compte-rendu';
 });
 
 document.getElementById('voir-facture-btn').addEventListener('click', async () => {
@@ -4352,12 +4353,12 @@ document.getElementById('devis-generer-final-btn').addEventListener('click', asy
     if(existant){
       const { error } = await sb.from('devis').update(devisRow).eq('app_id', devisAppId);
       if(error) throw error;
-      showToast(`Devis ${numero} régénéré avec les nouvelles données ✓`);
+      showToast(`Devis ${numero} régénéré avec les nouvelles données`);
     } else {
       const { error } = await sb.from('devis').insert(devisRow);
       if(error) throw error;
       if(!modeClient) devisLight.push({ app_id: devisAppId, numero, rapport_app_id: r.id, annee, sequence });
-      showToast(`Devis ${numero} généré et enregistré ✓`);
+      showToast(`Devis ${numero} généré et enregistré`);
     }
 
     document.getElementById('devis-modal').style.display = 'none';
@@ -4430,7 +4431,7 @@ function updateDevisButtons(r){
   const statutEl = document.getElementById('devis-statut-client');
   const existantDevis = devisLight.find(d => d.rapport_app_id === r.id);
   genBtn.style.display = 'inline-flex';
-  genBtn.textContent = existantDevis ? '🔄 Régénérer le devis (si le CR a changé)' : '📝 Générer un devis';
+  genBtn.textContent = existantDevis ? 'Régénérer le devis (si le CR a changé)' : 'Générer un devis';
   voirBtn.style.display = existantDevis ? 'inline-flex' : 'none';
   envoyerBtn.style.display = existantDevis ? 'inline-flex' : 'none';
 
@@ -4439,13 +4440,13 @@ function updateDevisButtons(r){
     statutEl.style.background = 'rgba(63,191,111,0.12)';
     statutEl.style.border = '1px solid rgba(63,191,111,0.3)';
     statutEl.style.color = 'var(--green,#3fbf6f)';
-    statutEl.innerHTML = `✅ Devis accepté par le client${existantDevis.date_reponse_client ? ' le ' + dateFrLong(existantDevis.date_reponse_client.slice(0,10)) : ''}`;
+    statutEl.innerHTML = `Devis accepté par le client${existantDevis.date_reponse_client ? ' le ' + dateFrLong(existantDevis.date_reponse_client.slice(0,10)) : ''}`;
   } else if(existantDevis && existantDevis.statut_client === 'refuse'){
     statutEl.style.display = 'block';
     statutEl.style.background = 'rgba(224,88,79,0.12)';
     statutEl.style.border = '1px solid rgba(224,88,79,0.3)';
     statutEl.style.color = 'var(--red,#e0584f)';
-    statutEl.innerHTML = `❌ Devis refusé par le client${existantDevis.date_reponse_client ? ' le ' + dateFrLong(existantDevis.date_reponse_client.slice(0,10)) : ''}${existantDevis.motif_refus ? '<br><span style="font-weight:400;">Motif : ' + escapeHtml(existantDevis.motif_refus) + '</span>' : ''}`;
+    statutEl.innerHTML = `Devis refusé par le client${existantDevis.date_reponse_client ? ' le ' + dateFrLong(existantDevis.date_reponse_client.slice(0,10)) : ''}${existantDevis.motif_refus ? '<br><span style="font-weight:400;">Motif : ' + escapeHtml(existantDevis.motif_refus) + '</span>' : ''}`;
   } else {
     statutEl.style.display = 'none';
   }
@@ -4492,13 +4493,13 @@ document.getElementById('envoyer-facture-btn').addEventListener('click', async (
       }
     });
     if(sendError) throw sendError;
-    showToast('Facture envoyée au client par email ✓');
+    showToast('Facture envoyée au client par email');
   }catch(e){
     console.error('Erreur envoi facture :', e);
     showToast('Échec de l\'envoi : ' + (e.message || 'voir console'), true);
   }
   btn.disabled = false;
-  btn.textContent = '📧 Envoyer la facture';
+  btn.textContent = 'Envoyer la facture';
 });
 
 document.getElementById('envoyer-devis-btn').addEventListener('click', async () => {
@@ -4530,13 +4531,13 @@ document.getElementById('envoyer-devis-btn').addEventListener('click', async () 
     });
     if(sendError) throw sendError;
     await sb.from('devis').update({ statut: 'envoye' }).eq('app_id', existant.app_id);
-    showToast('Devis envoyé au client par email ✓');
+    showToast('Devis envoyé au client par email');
   }catch(e){
     console.error('Erreur envoi devis :', e);
     showToast('Échec de l\'envoi : ' + (e.message || 'voir console'), true);
   }
   btn.disabled = false;
-  btn.textContent = '📧 Envoyer le devis';
+  btn.textContent = 'Envoyer le devis';
 });
 
 document.getElementById('rendre-appareil-confirm')?.addEventListener('click', async () => {
@@ -4574,7 +4575,7 @@ document.getElementById('rendre-appareil-confirm')?.addEventListener('click', as
     if(error) throw error;
     Object.assign(currentDepot, updatePayload);
     document.getElementById('rendre-appareil-modal').style.display = 'none';
-    showToast(estAbandon ? 'Abandon enregistré ✓' : 'Appareil rendu ✓');
+    showToast(estAbandon ? 'Abandon enregistré' : 'Appareil rendu');
 
     // Générer et télécharger automatiquement le document signé
     try{
@@ -4603,7 +4604,7 @@ document.getElementById('rendre-appareil-confirm')?.addEventListener('click', as
     console.error('Erreur remise appareil :', e);
     showToast('Échec de l\'enregistrement', true);
   }
-  btn.disabled = false; btn.textContent = estAbandon ? 'Confirmer l\'abandon ✓' : 'Confirmer la remise ✓';
+  btn.disabled = false; btn.textContent = estAbandon ? 'Confirmer l\'abandon' : 'Confirmer la remise';
 });
 
 document.getElementById('depot-detail-sms-btn').addEventListener('click', () => {
@@ -5075,7 +5076,7 @@ async function ajouterPiecesDevisAuStock(devisAppId){
     }));
     const { error: errIns } = await sb.from('stock_pieces').insert(rows);
     if(errIns) throw errIns;
-    showToast(`${rows.length} pièce${rows.length > 1 ? 's' : ''} ajoutée${rows.length > 1 ? 's' : ''} au stock ✓`);
+    showToast(`${rows.length} pièce${rows.length > 1 ? 's' : ''} ajoutée${rows.length > 1 ? 's' : ''} au stock`);
     return true;
   }catch(e){
     console.error('Erreur ajout pièces du devis au stock :', e);
@@ -5166,12 +5167,12 @@ async function showAgendaDetail(appId){
   }
 
   let statutLabel = '';
-  if(r.statut === 'effectue') statutLabel = '<span class="badge green">✅ Effectué</span>';
-  else if(r.statut === 'annule') statutLabel = '<span class="badge red">🚫 Annulé</span>';
-  else if(r.statut === 'absent') statutLabel = '<span class="badge" style="background:rgba(224,88,79,0.2);color:#e0584f;border:1px solid #e0584f;">🚪 Client absent</span>';
+  if(r.statut === 'effectue') statutLabel = '<span class="badge green">Effectué</span>';
+  else if(r.statut === 'annule') statutLabel = '<span class="badge red">Annulé</span>';
+  else if(r.statut === 'absent') statutLabel = '<span class="badge" style="background:rgba(224,88,79,0.2);color:#e0584f;border:1px solid #e0584f;">Client absent</span>';
   else statutLabel = '<span class="badge orange">En attente</span>';
 
-  const TYPE_RDV_LABELS = { pose_piece: '🔧 Pose pièce', diagnostic: '🔍 Diagnostic', sav: '🛠️ SAV' };
+  const TYPE_RDV_LABELS = { pose_piece: 'Pose pièce', diagnostic: 'Diagnostic', sav: 'SAV' };
   const linkedReport = findLinkedReport(r);
   currentAgendaRdv._linkedReportFound = linkedReport;
   const noteAffichee = (r.note_technicien || '').replace(/\[\[cr:[^\]]+\]\]/, '').trim();
@@ -5180,15 +5181,15 @@ async function showAgendaDetail(appId){
     ['Statut', statutLabel],
     ['Confirmation email', (() => {
       const statutHtml = r.email_confirmation_envoye === true
-        ? '<span style="color:var(--green,#3fbf6f);">✅ Envoyée avec succès</span>'
+        ? '<span style="color:var(--green,#3fbf6f);">Envoyée avec succès</span>'
         : r.email_confirmation_envoye === false
-          ? '<span style="color:var(--red,#e0584f);">⚠️ Échec de l\'envoi' + (r.email_confirmation_erreur ? ' — ' + escapeHtml(r.email_confirmation_erreur) : '') + '</span>'
+          ? '<span style="color:var(--red,#e0584f);">Échec de l\'envoi' + (r.email_confirmation_erreur ? ' — ' + escapeHtml(r.email_confirmation_erreur) : '') + '</span>'
           : '<span style="color:var(--text-muted);">Non envoyée</span>';
-      return '__HTML__' + statutHtml + '<br><button type="button" id="renvoyer-confirmation-btn" class="btn btn-outline" style="font-size:0.78rem;padding:0.3rem 0.7rem;margin-top:0.4rem;">🔁 Renvoyer la confirmation</button>';
+      return '__HTML__' + statutHtml + '<br><button type="button" id="renvoyer-confirmation-btn" class="btn btn-outline" style="font-size:0.78rem;padding:0.3rem 0.7rem;margin-top:0.4rem;">Renvoyer la confirmation</button>';
     })()],
     ['Preuve d\'absence', r.statut === 'absent' ? '__HTML__' + `
       <div style="color:var(--text-muted);font-size:0.85rem;margin-bottom:0.4rem;">${r.date_absence ? dateFrLong(r.date_absence) : ''}${r.heure_absence ? ' à ' + r.heure_absence : ''}${r.commentaire_absence ? '<br>' + escapeHtml(r.commentaire_absence) : ''}</div>
-      <div id="absence-photo-zone">${r.has_photo_absence ? '<button type="button" class="btn btn-outline voir-photo-absence-btn" style="font-size:0.85rem;padding:0.4rem 0.8rem;">📷 Voir la photo</button>' : '<span style="color:var(--text-muted);font-size:0.85rem;">Aucune photo disponible</span>'}</div>
+      <div id="absence-photo-zone">${r.has_photo_absence ? '<button type="button" class="btn btn-outline voir-photo-absence-btn" style="font-size:0.85rem;padding:0.4rem 0.8rem;">Voir la photo</button>' : '<span style="color:var(--text-muted);font-size:0.85rem;">Aucune photo disponible</span>'}</div>
     ` : null],
     ['Date', dateFrLong(r.date)],
     ['Créneau', RDV_SLOT_LABELS[r.creneau] || r.creneau],
@@ -5228,7 +5229,7 @@ async function showAgendaDetail(appId){
     html += `<div style="margin-bottom:0.7rem;"><div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted,#778);">${escapeHtml(label)}</div><div>${displayValue}</div></div>`;
   });
   if(r.has_plaque_photo){
-    html += `<div style="margin-bottom:0.7rem;"><div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted,#778);">Photo de la plaque signalétique</div><div id="plaque-photo-zone" style="margin-top:0.4rem;"><button type="button" class="btn btn-outline voir-photo-plaque-btn" style="font-size:0.85rem;padding:0.4rem 0.8rem;">📷 Voir la photo</button></div></div>`;
+    html += `<div style="margin-bottom:0.7rem;"><div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted,#778);">Photo de la plaque signalétique</div><div id="plaque-photo-zone" style="margin-top:0.4rem;"><button type="button" class="btn btn-outline voir-photo-plaque-btn" style="font-size:0.85rem;padding:0.4rem 0.8rem;">Voir la photo</button></div></div>`;
   }
 
   // Boutons Waze / Copier adresse
@@ -5236,9 +5237,9 @@ async function showAgendaDetail(appId){
   const addrCopie = `${r.adresse||''}${r.adresse2 ? ', ' + r.adresse2 : ''} ${r.cp||''} ${r.ville||''}`.trim();
   if(addrFull){
     html += '<div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:0.4rem;">';
-    const logoWazeHtml = (_agendaConfigCache && _agendaConfigCache.logoWaze) ? `<img src="${_agendaConfigCache.logoWaze}" style="width:16px;height:16px;object-fit:contain;vertical-align:-3px;margin-right:0.3rem;">` : '🗺️ ';
+    const logoWazeHtml = (_agendaConfigCache && _agendaConfigCache.logoWaze) ? `<img src="${_agendaConfigCache.logoWaze}" style="width:16px;height:16px;object-fit:contain;vertical-align:-3px;margin-right:0.3rem;">` : '';
     html += `<button class="btn btn-secondary" style="font-size:0.82rem;padding:0.35rem 0.8rem;" onclick="openWaze(decodeURIComponent('${encodeURIComponent(addrFull).replace(/'/g,'%27')}'))">${logoWazeHtml}Waze</button>`;
-    html += `<button class="btn btn-outline" style="font-size:0.82rem;padding:0.35rem 0.8rem;" onclick="copyAddr(decodeURIComponent('${encodeURIComponent(addrCopie).replace(/'/g,'%27')}'))">📋 Copier adresse</button>`;
+    html += `<button class="btn btn-outline" style="font-size:0.82rem;padding:0.35rem 0.8rem;" onclick="copyAddr(decodeURIComponent('${encodeURIComponent(addrCopie).replace(/'/g,'%27')}'))">Copier adresse</button>`;
     html += '</div>';
   }
 
@@ -5265,7 +5266,7 @@ async function showAgendaDetail(appId){
       if(error) throw error;
       r.email_confirmation_envoye = true;
       r.email_confirmation_erreur = null;
-      showToast('Confirmation renvoyée ✓');
+      showToast('Confirmation renvoyée');
       showAgendaDetail(r.app_id);
     }catch(err){
       console.error('Erreur renvoi confirmation :', err);
@@ -5307,8 +5308,8 @@ async function showAgendaDetail(appId){
   const doneBtn = document.getElementById('agenda-detail-done-btn');
   cancelBtn.style.display = r.statut === 'annule' ? 'none' : 'inline-flex';
   doneBtn.style.display = 'inline-flex';
-  cancelBtn.textContent = '🚫 Annuler le RDV';
-  doneBtn.textContent = r.statut === 'effectue' ? '↩️ Annuler le statut effectué' : '✅ Marquer effectué';
+  cancelBtn.textContent = 'Annuler le RDV';
+  doneBtn.textContent = r.statut === 'effectue' ? 'Annuler le statut effectué' : 'Marquer effectué';
 
   // Cacher "Faire le compte-rendu" si un CR existe déjà pour ce RDV, afficher "Voir le compte-rendu" à la place
   const createCrBtn = document.getElementById('agenda-detail-create-cr');
@@ -5322,7 +5323,7 @@ async function showAgendaDetail(appId){
   if(resumeCrBtn){
     const restants = crExiste ? appareilsRestantsDuRdv(r, linkedReport) : [];
     resumeCrBtn.style.display = restants.length ? 'inline-flex' : 'none';
-    resumeCrBtn.textContent = `▶️ Reprendre : ${restants.length} appareil${restants.length>1?'s':''} sans compte-rendu`;
+    resumeCrBtn.textContent = `Reprendre : ${restants.length} appareil${restants.length>1?'s':''} sans compte-rendu`;
   }
 
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -5748,7 +5749,7 @@ document.getElementById('absent-confirm-btn')?.addEventListener('click', async (
         await sb.functions.invoke('send-facture', {
           body: { email: emailCible, nom: newReport.nom, prenom: newReport.prenom, numero, montant: montantDeplacement, pdf_base64: pdfBase64 }
         });
-        showToast('Client marqué absent — facture de déplacement envoyée ✓');
+        showToast('Client marqué absent — facture de déplacement envoyée');
       }catch(sendErr){
         console.error('Erreur envoi facture absence :', sendErr);
         showToast('Absence enregistrée, mais échec de l\'envoi de la facture', true);
@@ -5763,7 +5764,7 @@ document.getElementById('absent-confirm-btn')?.addEventListener('click', async (
     console.error('Erreur traitement client absent :', e);
     showToast('Échec de l\'enregistrement : ' + (e.message || 'voir console'), true);
   }
-  btn.disabled = false; btn.textContent = 'Confirmer et facturer ✓';
+  btn.disabled = false; btn.textContent = 'Confirmer et facturer';
 });
 
 document.getElementById('agenda-detail-done-btn').addEventListener('click', async () => {
@@ -5813,7 +5814,7 @@ function renderNewrdvAppareilsSupRows(){
     <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:0.8rem;margin-bottom:0.8rem;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.6rem;">
         <strong style="font-size:0.85rem;color:var(--orange);">Appareil ${i+2}</strong>
-        <span class="as-remove-btn" data-id="${row.id}" style="cursor:pointer;color:var(--text-muted);font-size:0.85rem;">🗑️ Retirer</span>
+        <span class="as-remove-btn" data-id="${row.id}" style="cursor:pointer;color:var(--text-muted);font-size:0.85rem;">Retirer</span>
       </div>
       <div class="field" style="margin-bottom:0.6rem;">
         <label>Appareil</label>
@@ -5957,7 +5958,7 @@ document.getElementById('agenda-carte-btn').addEventListener('click', async () =
   }
 
   const btn = document.getElementById('agenda-carte-btn');
-  btn.disabled = true; btn.textContent = '⏳ Chargement…';
+  btn.disabled = true; btn.textContent = 'Chargement…';
 
   // Géocoder les RDV qui n'ont pas encore de coordonnées enregistrées (même logique que la Tournée)
   for(const r of dayRdvs){
@@ -5979,10 +5980,10 @@ document.getElementById('agenda-carte-btn').addEventListener('click', async () =
     }
   }
 
-  btn.disabled = false; btn.textContent = '📍 Carte';
+  btn.disabled = false; btn.textContent = 'Carte';
 
   const dayLabel = getDisplayDate(agendaDayOffset).toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
-  document.getElementById('carte-jour-titre').textContent = `📍 Interventions du ${dayLabel}`;
+  document.getElementById('carte-jour-titre').textContent = `Interventions du ${dayLabel}`;
   document.getElementById('carte-jour-modal').style.display = 'flex';
 
   setTimeout(() => renderCarteJour(dayRdvs), 50);
@@ -6018,7 +6019,7 @@ function renderCarteJour(dayRdvs){
         iconAnchor: [10,10]
       });
       carteJourMaPositionMarker = L.marker([latitude, longitude], { icon: monIcon, zIndexOffset: 1000 }).addTo(carteJourMap);
-      carteJourMaPositionMarker.bindTooltip('📍 Vous êtes ici', { direction: 'top', offset: [0,-10] });
+      carteJourMaPositionMarker.bindTooltip('Vous êtes ici', { direction: 'top', offset: [0,-10] });
     }, (err) => {
       console.warn('Géolocalisation indisponible :', err.message);
     }, { enableHighAccuracy: true, timeout: 8000 });
@@ -6096,7 +6097,7 @@ document.getElementById('agenda-optimize-btn').addEventListener('click', async (
   }
 
   const btn = document.getElementById('agenda-optimize-btn');
-  btn.disabled = true; btn.textContent = '⏳ Calcul…';
+  btn.disabled = true; btn.textContent = 'Calcul…';
 
   // Géocoder les RDV qui n'ont pas encore de coordonnées enregistrées
   for(const r of dayRdvs){
@@ -6121,7 +6122,7 @@ document.getElementById('agenda-optimize-btn').addEventListener('click', async (
   // Position de départ : GPS actuel, ou Lens si refusé/indisponible
   const start = await getStartPosition();
 
-  btn.disabled = false; btn.textContent = '🗺️ Tournée';
+  btn.disabled = false; btn.textContent = 'Tournée';
 
   const matinRdvs = dayRdvs.filter(r => r.creneau === 'matin');
   const amRdvs    = dayRdvs.filter(r => r.creneau !== 'matin');
@@ -6151,8 +6152,8 @@ document.getElementById('agenda-optimize-btn').addEventListener('click', async (
 
   const params = _agendaConfigCache || { matinDebut:'08:00', matinFin:'12:00', amDebut:'12:00', amFin:'18:00' };
   const orderHtml =
-    renderSection(`☀️ Matin · ${params.matinDebut}–${params.matinFin}`, sortedMatin) +
-    renderSection(`🌤 Après-midi · ${params.amDebut}–${params.amFin}`, sortedAM);
+    renderSection(`Matin · ${params.matinDebut}–${params.matinFin}`, sortedMatin) +
+    renderSection(`Après-midi · ${params.amDebut}–${params.amFin}`, sortedAM);
 
   // Afficher dans une modale simple
   let modal = document.getElementById('tournee-modal');
@@ -6162,7 +6163,7 @@ document.getElementById('agenda-optimize-btn').addEventListener('click', async (
     modal.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:10000;align-items:center;justify-content:center;padding:1.2rem;';
     modal.innerHTML = `<div style="background:var(--card-bg);border-radius:16px;padding:1.5rem;max-width:440px;width:100%;max-height:85vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,0.5);">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
-        <h3 style="margin:0;color:var(--orange);">🗺️ Ordre de tournée</h3>
+        <h3 style="margin:0;color:var(--orange);">Ordre de tournée</h3>
         <button id="tournee-modal-close" class="btn btn-outline" style="padding:0.3rem 0.7rem;">✕</button>
       </div>
       <p style="font-size:0.82rem;color:var(--text-muted);margin:0 0 0.8rem;">Chaque étape enchaîne sur la plus proche de la précédente.</p>
@@ -6188,7 +6189,7 @@ document.getElementById('agenda-optimize-btn').addEventListener('click', async (
   applyBtn.disabled = false;
   applyBtn.onclick = async () => {
     applyBtn.disabled = true;
-    applyBtn.textContent = '⏳ Application…';
+    applyBtn.textContent = 'Application…';
     const { sortedMatin, sortedAM } = window._tourneeApplyData;
     try{
       const updates = [];
@@ -6201,7 +6202,7 @@ document.getElementById('agenda-optimize-btn').addEventListener('click', async (
       }
       renderAgendaList();
       modal.style.display = 'none';
-      showToast('Ordre appliqué à l\'agenda ✓');
+      showToast('Ordre appliqué à l\'agenda');
     }catch(e){
       showToast('Erreur lors de l\'application', true);
     }
@@ -6220,19 +6221,19 @@ document.getElementById('agenda-lien-rdv-btn').addEventListener('click', () => {
     let ok = false;
     try{ ok = document.execCommand('copy'); }catch(e){}
     document.body.removeChild(ta);
-    showToast(ok ? 'Message avec le lien copié ✓' : 'Copie impossible', !ok);
+    showToast(ok ? 'Message avec le lien copié' : 'Copie impossible', !ok);
   };
   if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(message).then(() => showToast('Message avec le lien copié ✓')).catch(fallback);
+    navigator.clipboard.writeText(message).then(() => showToast('Message avec le lien copié')).catch(fallback);
   } else { fallback(); }
 });
 
 document.getElementById('depot-modalites-btn').addEventListener('click', () => {
   const message = "Bonjour, voici les modalités de dépôt :\n"
-    + "📍 Adresse : 165 rue Emile Zola, 62300 Lens\n"
-    + "🕓 Dépôt et retrait : du lundi au vendredi, entre 16h et 18h\n"
-    + "📞 Merci de me prévenir avant de venir, pour un dépôt comme pour un retrait : 07 59 70 54 97\n"
-    + "💶 Le diagnostic est payant : 35 €\n"
+    + "Adresse : 165 rue Emile Zola, 62300 Lens\n"
+    + "Dépôt et retrait : du lundi au vendredi, entre 16h et 18h\n"
+    + "Merci de me prévenir avant de venir, pour un dépôt comme pour un retrait : 07 59 70 54 97\n"
+    + "Le diagnostic est payant : 35 €\n"
     + "Jonathan – Technik-Home";
   const fallback = () => {
     const ta = document.createElement('textarea');
@@ -6241,10 +6242,10 @@ document.getElementById('depot-modalites-btn').addEventListener('click', () => {
     let ok = false;
     try{ ok = document.execCommand('copy'); }catch(err){}
     document.body.removeChild(ta);
-    showToast(ok ? 'Modalités de dépôt copiées ✓' : 'Copie impossible', !ok);
+    showToast(ok ? 'Modalités de dépôt copiées' : 'Copie impossible', !ok);
   };
   if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(message).then(() => showToast('Modalités de dépôt copiées ✓')).catch(fallback);
+    navigator.clipboard.writeText(message).then(() => showToast('Modalités de dépôt copiées')).catch(fallback);
   } else { fallback(); }
 });
 
@@ -6339,12 +6340,12 @@ document.getElementById('newrdv-save-btn').addEventListener('click', async () =>
   const dow = new Date(date + 'T00:00:00').getDay();
   if(dow === 0){
     // Dimanche : autorisé en saisie manuelle (tests / dépannage exceptionnel), avec confirmation
-    if(!confirm('⚠️ Ce rendez-vous tombe un dimanche (jour normalement non travaillé). Le créer quand même ?\n(Si l\'enregistrement échoue, exécute test-dimanche-ACTIVER.sql dans Supabase.)')) return;
+    if(!confirm('Ce rendez-vous tombe un dimanche (jour normalement non travaillé). Le créer quand même ?\n(Si l\'enregistrement échoue, exécute test-dimanche-ACTIVER.sql dans Supabase.)')) return;
   }
 
   // Vérifier si le jour est bloqué (vacances / formation)
   if(isDateBlocked(date)){
-    const ok = confirm(`⚠️ Cette date est marquée comme indisponible (vacances ou formation). Continuer quand même ?`);
+    const ok = confirm(`Cette date est marquée comme indisponible (vacances ou formation). Continuer quand même ?`);
     if(!ok) return;
   }
 
@@ -6873,7 +6874,7 @@ function goToStep(n, direction){
   prevBtn.disabled = (currentStep === 1);
   if(currentStep === TOTAL_STEPS){
     nextBtn.style.display = '';
-    nextBtn.textContent = '✓ Enregistrer';
+    nextBtn.textContent = 'Enregistrer';
   } else {
     nextBtn.style.display = '';
     nextBtn.textContent = 'Suivant';
@@ -7533,8 +7534,8 @@ function renderCommandePieceRows(){
 
         <label style="font-size:0.78rem;color:var(--text-muted);display:block;margin-top:0.7rem;margin-bottom:0.3rem;">Cette pièce est :</label>
         <div style="display:flex;gap:0.4rem;">
-          <button type="button" class="cp-row-statut-btn" data-statut="acceptee" style="flex:1;padding:0.4rem;border-radius:8px;border:1px solid ${row.statutClient==='acceptee'?'var(--green,#3fbf6f)':'var(--border)'};background:${row.statutClient==='acceptee'?'rgba(63,191,111,0.12)':'transparent'};color:${row.statutClient==='acceptee'?'var(--green,#3fbf6f)':'var(--text-muted)'};font-size:0.78rem;cursor:pointer;">✅ Acceptée</button>
-          <button type="button" class="cp-row-statut-btn" data-statut="refusee" style="flex:1;padding:0.4rem;border-radius:8px;border:1px solid ${row.statutClient==='refusee'?'#e05252':'var(--border)'};background:${row.statutClient==='refusee'?'rgba(224,82,82,0.12)':'transparent'};color:${row.statutClient==='refusee'?'#e05252':'var(--text-muted)'};font-size:0.78rem;cursor:pointer;">❌ Refusée par le client</button>
+          <button type="button" class="cp-row-statut-btn" data-statut="acceptee" style="flex:1;padding:0.4rem;border-radius:8px;border:1px solid ${row.statutClient==='acceptee'?'var(--green,#3fbf6f)':'var(--border)'};background:${row.statutClient==='acceptee'?'rgba(63,191,111,0.12)':'transparent'};color:${row.statutClient==='acceptee'?'var(--green,#3fbf6f)':'var(--text-muted)'};font-size:0.78rem;cursor:pointer;">Acceptée</button>
+          <button type="button" class="cp-row-statut-btn" data-statut="refusee" style="flex:1;padding:0.4rem;border-radius:8px;border:1px solid ${row.statutClient==='refusee'?'#e05252':'var(--border)'};background:${row.statutClient==='refusee'?'rgba(224,82,82,0.12)':'transparent'};color:${row.statutClient==='refusee'?'#e05252':'var(--text-muted)'};font-size:0.78rem;cursor:pointer;">Refusée par le client</button>
         </div>
         ${row.statutClient === 'refusee' ? `
           <input type="text" class="cp-row-motif" placeholder="Motif du refus (facultatif) : ex. trop cher…" value="${escapeHtml(row.motifRefus||'')}"
@@ -7778,7 +7779,7 @@ document.getElementById('validate-sig-fs').addEventListener('click', async () =>
       const idx = reports.findIndex(rep => rep.id === reportId);
       if(idx !== -1) reports[idx].signature = dataUrl;
       if(currentDetailReport && currentDetailReport.id === reportId) currentDetailReport.signature = dataUrl;
-      showToast('Signature enregistrée ✓');
+      showToast('Signature enregistrée');
       if(currentDetailReport && currentDetailReport.id === reportId) showDetail(currentDetailReport);
     }catch(e){
       console.error('Erreur enregistrement signature :', e);
@@ -7919,7 +7920,7 @@ document.getElementById('plaque-analyze-btn').addEventListener('click', async ()
   const btn = document.getElementById('plaque-analyze-btn');
   const status = document.getElementById('plaque-analyze-status');
   btn.disabled = true;
-  btn.textContent = '⏳ Analyse…';
+  btn.textContent = 'Analyse…';
   status.style.display = 'block';
   status.style.color = 'var(--text-muted)';
   status.textContent = 'Analyse de la plaque en cours…';
@@ -7937,17 +7938,17 @@ document.getElementById('plaque-analyze-btn').addEventListener('click', async ()
     if(data.numero_serie) document.getElementById('f-serie').value  = data.numero_serie;
 
     const filled = [data.marque, data.modele, data.numero_serie].filter(Boolean).length;
-    status.textContent = filled > 0 ? `✅ ${filled} champ${filled>1?'s':''} rempli${filled>1?'s':''}` : '⚠️ Aucune info détectée — vérifiez la photo';
+    status.textContent = filled > 0 ? `${filled} champ${filled>1?'s':''} rempli${filled>1?'s':''}` : 'Aucune info détectée — vérifiez la photo';
     status.style.color = filled > 0 ? '#4caf50' : 'var(--orange)';
-    showToast(filled > 0 ? 'Plaque analysée ✓' : 'Aucune info détectée', filled === 0);
+    showToast(filled > 0 ? 'Plaque analysée' : 'Aucune info détectée', filled === 0);
   }catch(e){
     console.error('Erreur analyse plaque :', e);
-    status.textContent = '❌ Erreur analyse — vérifiez la photo ou réessayez';
+    status.textContent = 'Erreur analyse — vérifiez la photo ou réessayez';
     status.style.color = '#e0584f';
     showToast('Erreur analyse plaque', true);
   }
   btn.disabled = false;
-  btn.textContent = '🔍 Analyser la plaque';
+  btn.textContent = 'Analyser la plaque';
 });
 
 
@@ -8251,7 +8252,7 @@ function avancerAppareilSuivantOuTerminer(){
     return true;
   }
   if(window._multiAppareilsDossierId){
-    showToast('Dossier multi-appareils complet ✓');
+    showToast('Dossier multi-appareils complet');
     window._multiAppareilsDossierId = null;
     window._multiAppareilsClientInfo = null;
     window._dossierMultiAppareilsTotal = null;
@@ -8337,7 +8338,7 @@ document.getElementById('email-btn').addEventListener('click', async () => {
 
   const data = await saveCurrentReport();
   btn.disabled = false;
-  btn.textContent = '✅ Terminer et envoyer (CR + facture)';
+  btn.textContent = 'Terminer et envoyer (CR + facture)';
   if(!data) return;
 
   showToast('Enregistré — envoi du compte-rendu et de la facture en arrière-plan');
@@ -8383,18 +8384,18 @@ function buildListItem(r){
 
   let statutBadge = '';
   if(r._isDraft){
-    statutBadge = '<span class="badge" style="background:rgba(245,166,35,0.18);color:#f5a623;border:1px solid #f5a623;">✏️ Brouillon</span>';
+    statutBadge = '<span class="badge" style="background:rgba(245,166,35,0.18);color:#f5a623;border:1px solid #f5a623;">Brouillon</span>';
   } else {
     switch(r.statut){
-      case 'Terminée':     statutBadge = '<span class="badge green">✅ Terminé</span>'; break;
-      case 'Non_reparable':statutBadge = '<span class="badge red">❌ Irréparable</span>'; break;
-      case 'Attente_piece':statutBadge = '<span class="badge orange">⏳ En attente</span>'; break;
+      case 'Terminée':     statutBadge = '<span class="badge green">Terminé</span>'; break;
+      case 'Non_reparable':statutBadge = '<span class="badge red">Irréparable</span>'; break;
+      case 'Attente_piece':statutBadge = '<span class="badge orange">En attente</span>'; break;
       case 'En_devis':     statutBadge = '<span class="badge" style="background:rgba(79,140,255,0.15);color:#4f8cff;border:1px solid #4f8cff;">En devis</span>'; break;
-      case 'archivé':      statutBadge = '<span class="badge" style="background:rgba(100,100,100,0.15);color:#888;border:1px solid #888;">📦 Archivé</span>'; break;
-      default: statutBadge = '<span class="badge orange">🔄 En cours</span>';
+      case 'archivé':      statutBadge = '<span class="badge" style="background:rgba(100,100,100,0.15);color:#888;border:1px solid #888;">Archivé</span>'; break;
+      default: statutBadge = '<span class="badge orange">En cours</span>';
     }
   }
-  const savBadge = (r.is_sav ? '<span class="badge red" style="font-size:0.7rem;">🛠️ SAV</span>' : '') + (devisAFaire(r) ? '<span class="badge" style="background:rgba(245,166,35,0.18);color:#f5a623;border:1px solid #f5a623;font-size:0.7rem;margin-left:4px;">📝 Devis à faire</span>' : '');
+  const savBadge = (r.is_sav ? '<span class="badge red" style="font-size:0.7rem;">SAV</span>' : '') + (devisAFaire(r) ? '<span class="badge" style="background:rgba(245,166,35,0.18);color:#f5a623;border:1px solid #f5a623;font-size:0.7rem;margin-left:4px;">Devis à faire</span>' : '');
   const archiveDateFmt = r.statut === 'archivé' && r.date_archivage
     ? `<span style="font-size:0.75rem;color:var(--text-muted);"> · Archivé le ${new Date(r.date_archivage).toLocaleDateString('fr-FR')}</span>`
     : '';
@@ -8446,7 +8447,7 @@ function renderList(){
     !r['facture-creee']
   ).length;
   const exportBtn = document.getElementById('export-non-factures-btn');
-  if(exportBtn) exportBtn.textContent = `📤 Export non facturés (${nbNonFactures})`;
+  if(exportBtn) exportBtn.textContent = `Export non facturés (${nbNonFactures})`;
 
   let filtered = reports;
   if(query){
@@ -8506,11 +8507,11 @@ function renderList(){
   dossiersArchives.sort((a,b) => (b.first.date_archivage||b.first.date||'').localeCompare(a.first.date_archivage||a.first.date||''));
 
   if(drafts.length > 0){
-    container.appendChild(renderSectionTitle('✏️ Brouillons (' + drafts.length + ')', '#f5a623'));
+    container.appendChild(renderSectionTitle('Brouillons (' + drafts.length + ')', '#f5a623'));
     drafts.forEach(r => container.appendChild(buildDossierItem([r])));
   }
   if(dossiersImpayes.length > 0){
-    const impayesTitle = renderSectionTitle(`⚠️ Impayés (${dossiersImpayes.length})`, '#e0584f', 'impayes-container');
+    const impayesTitle = renderSectionTitle(`Impayés (${dossiersImpayes.length})`, '#e0584f', 'impayes-container');
     container.appendChild(impayesTitle);
     const impayesContainer = document.createElement('div');
     impayesContainer.id = 'impayes-container';
@@ -8525,15 +8526,15 @@ function renderList(){
     }
   }
   if(dossiersEncours.length > 0){
-    container.appendChild(renderSectionTitle('🔄 En cours (' + dossiersEncours.length + ')', '#1a73c8'));
+    container.appendChild(renderSectionTitle('En cours (' + dossiersEncours.length + ')', '#1a73c8'));
     dossiersEncours.forEach(d => container.appendChild(buildDossierItem(d.rapports)));
   }
   if(dossiersTermines.length > 0){
-    container.appendChild(renderSectionTitle('✅ Terminés (' + dossiersTermines.length + ')', '#3fbf6f'));
+    container.appendChild(renderSectionTitle('Terminés (' + dossiersTermines.length + ')', '#3fbf6f'));
     dossiersTermines.forEach(d => container.appendChild(buildDossierItem(d.rapports)));
   }
   if(dossiersArchives.length > 0){
-    const archiveTitle = renderSectionTitle(`📦 Archivés (${dossiersArchives.length})`, '#888', 'archive-container');
+    const archiveTitle = renderSectionTitle(`Archivés (${dossiersArchives.length})`, '#888', 'archive-container');
     container.appendChild(archiveTitle);
     const archiveContainer = document.createElement('div');
     archiveContainer.id = 'archive-container';
@@ -8581,12 +8582,12 @@ function getScheduledPosePieceRdv(r){
 }
 
 const PIECE_SUIVI_LABELS = {
-  en_attente: { label: '⏳ En attente', color: '#888' },
-  en_commande: { label: '📦 En commande', color: '#f5a623' },
-  en_livraison: { label: '🚚 En livraison', color: '#1a73c8' },
-  recu: { label: '✅ Pièce reçue', color: '#3fbf6f' },
-  posee: { label: '🔧 Pièce posée', color: '#3fbf6f' },
-  annulee: { label: '🚫 Annulée (devis refusé/expiré)', color: '#8a97a8' }
+  en_attente: { label: 'En attente', color: '#888' },
+  en_commande: { label: 'En commande', color: '#f5a623' },
+  en_livraison: { label: 'En livraison', color: '#1a73c8' },
+  recu: { label: 'Pièce reçue', color: '#3fbf6f' },
+  posee: { label: 'Pièce posée', color: '#3fbf6f' },
+  annulee: { label: 'Annulée (devis refusé/expiré)', color: '#8a97a8' }
 };
 
 // Exclut toutes les pièces commandées du montant facturé (devis refusé par le client,
@@ -8628,31 +8629,33 @@ function buildDossierItem(rapports){
   const TERMINES = ['Terminée','Non_reparable'];
   let statutBadge = '';
   if(first._isDraft){
-    statutBadge = '<span class="badge" style="background:rgba(245,166,35,0.18);color:#f5a623;border:1px solid #f5a623;">✏️ Brouillon</span>';
+    statutBadge = '<span class="badge" style="background:rgba(245,166,35,0.18);color:#f5a623;border:1px solid #f5a623;">Brouillon</span>';
   } else if(rapports.every(r => r.statut === 'archivé')){
-    statutBadge = '<span class="badge" style="background:rgba(100,100,100,0.15);color:#888;border:1px solid #888;">📦 Archivé</span>';
+    statutBadge = '<span class="badge" style="background:rgba(100,100,100,0.15);color:#888;border:1px solid #888;">Archivé</span>';
     if(first.date_archivage){
       statutBadge += `<span style="font-size:0.72rem;color:var(--text-muted);margin-left:4px;">le ${new Date(first.date_archivage).toLocaleDateString('fr-FR')}</span>`;
     }
   } else if(rapports.some(r => r.statut === 'Attente_piece')){
-    statutBadge = '<span class="badge orange">⏳ En attente</span>';
+    statutBadge = '<span class="badge orange">En attente</span>';
+  } else if(rapports.some(r => r.statut === 'En_devis')){
+    statutBadge = '<span class="badge" style="background:rgba(79,140,255,0.15);color:#4f8cff;border:1px solid #4f8cff;">En devis</span>';
   } else if(rapports.every(r => TERMINES.includes(r.statut) || r.statut === 'archivé')){
-    statutBadge = '<span class="badge green">✅ Terminé</span>';
+    statutBadge = '<span class="badge green">Terminé</span>';
   } else if(rapports.some(r => r.statut === 'Non_reparable')){
-    statutBadge = '<span class="badge red">❌ Irréparable</span>';
+    statutBadge = '<span class="badge red">Irréparable</span>';
   } else {
-    statutBadge = '<span class="badge orange">🔄 En cours</span>';
+    statutBadge = '<span class="badge orange">En cours</span>';
   }
-  if(hasSAV) statutBadge += '<span class="badge red" style="font-size:0.7rem;margin-left:4px;">🛠️ SAV</span>';
-  if(rapports.some(r => estEnRetardPaiement(r))) statutBadge += '<span class="badge" style="background:rgba(224,88,79,0.2);color:#e0584f;border:1px solid #e0584f;font-size:0.7rem;margin-left:4px;">⚠️ Impayé</span>';
-  if(rapports.some(r => devisAFaire(r))) statutBadge += '<span class="badge" style="background:rgba(245,166,35,0.18);color:#f5a623;border:1px solid #f5a623;font-size:0.7rem;margin-left:4px;">📝 Devis à faire</span>';
-  if(rapports.some(r => r['dossier-assurance'])) statutBadge += '<span class="badge" style="background:rgba(26,115,200,0.15);color:#1a73c8;border:1px solid #1a73c8;font-size:0.7rem;margin-left:4px;">🛡️ Assurance</span>';
+  if(hasSAV) statutBadge += '<span class="badge red" style="font-size:0.7rem;margin-left:4px;">SAV</span>';
+  if(rapports.some(r => estEnRetardPaiement(r))) statutBadge += '<span class="badge" style="background:rgba(224,88,79,0.2);color:#e0584f;border:1px solid #e0584f;font-size:0.7rem;margin-left:4px;">Impayé</span>';
+  if(rapports.some(r => devisAFaire(r))) statutBadge += '<span class="badge" style="background:rgba(245,166,35,0.18);color:#f5a623;border:1px solid #f5a623;font-size:0.7rem;margin-left:4px;">Devis à faire</span>';
+  if(rapports.some(r => r['dossier-assurance'])) statutBadge += '<span class="badge" style="background:rgba(26,115,200,0.15);color:#1a73c8;border:1px solid #1a73c8;font-size:0.7rem;margin-left:4px;">Assurance</span>';
 
   // RDV de pose-pièce déjà programmé
   const rdvPosePiece = rapports.some(r => r.statut === 'Attente_piece') ? getScheduledPosePieceRdv(first) : null;
   if(rdvPosePiece){
     const dateRdv = rdvPosePiece.date ? new Date(rdvPosePiece.date + 'T00:00:00').toLocaleDateString('fr-FR', {day:'numeric', month:'short'}) : '';
-    statutBadge += `<span class="badge" style="background:rgba(26,115,200,0.18);color:#1a73c8;border:1px solid #1a73c8;font-size:0.7rem;margin-left:4px;">📅 Pose pièce le ${dateRdv}</span>`;
+    statutBadge += `<span class="badge" style="background:rgba(26,115,200,0.18);color:#1a73c8;border:1px solid #1a73c8;font-size:0.7rem;margin-left:4px;">Pose pièce le ${dateRdv}</span>`;
   }
 
   // Statut de suivi de la pièce commandée
@@ -8675,10 +8678,10 @@ function buildDossierItem(rapports){
   const allFacturees = rapports.every(r => r['facture-creee']);
   const someFacturees = rapports.some(r => r['facture-creee']);
   const factureBadge = allFacturees
-    ? '<span class="badge green" style="font-size:0.7rem;">✅ Facturé</span>'
+    ? '<span class="badge green" style="font-size:0.7rem;">Facturé</span>'
     : someFacturees
-      ? '<span class="badge orange" style="font-size:0.7rem;">⚡ Partiel</span>'
-      : '<span class="badge" style="font-size:0.7rem;background:rgba(224,88,79,0.12);color:#e0584f;border:1px solid rgba(224,88,79,0.3);">📄 Non facturé</span>';
+      ? '<span class="badge orange" style="font-size:0.7rem;">Partiel</span>'
+      : '<span class="badge" style="font-size:0.7rem;background:rgba(224,88,79,0.12);color:#e0584f;border:1px solid rgba(224,88,79,0.3);">Non facturé</span>';
 
   // Reste à payer (somme sur tous les rapports du dossier)
   const totalReste = rapports.reduce((s,r) => s + (parseFloat(r['reste-encaisser'])||0), 0);
@@ -8690,11 +8693,11 @@ function buildDossierItem(rapports){
   const devisLies = rapports.map(r => devisLight.find(d => d.rapport_app_id === r.id)).filter(Boolean);
   const devisRecent = devisLies.sort((a,b) => (b.sequence||0) - (a.sequence||0))[0];
   const devisBadge = devisRecent ? (
-    devisRecent.statut_client === 'accepte' ? '<span class="badge" style="font-size:0.7rem;background:rgba(63,191,111,0.12);color:var(--green,#3fbf6f);border:1px solid var(--green,#3fbf6f);">✅ Devis accepté</span>'
-    : devisRecent.statut_client === 'refuse' ? '<span class="badge" style="font-size:0.7rem;background:rgba(224,82,82,0.12);color:#e05252;border:1px solid #e05252;">❌ Devis refusé</span>'
-    : devisRecent.statut_client === 'expire' ? '<span class="badge" style="font-size:0.7rem;background:rgba(138,151,168,0.15);color:#8a97a8;border:1px solid #8a97a8;">⏰ Devis expiré</span>'
-    : devisRecent.statut === 'envoye' ? '<span class="badge" style="font-size:0.7rem;background:rgba(26,115,200,0.12);color:#1a73c8;border:1px solid #1a73c8;">📤 Devis envoyé</span>'
-    : '<span class="badge" style="font-size:0.7rem;background:rgba(255,255,255,0.06);color:var(--text-muted);border:1px solid var(--border);">📝 Devis généré</span>'
+    devisRecent.statut_client === 'accepte' ? '<span class="badge" style="font-size:0.7rem;background:rgba(63,191,111,0.12);color:var(--green,#3fbf6f);border:1px solid var(--green,#3fbf6f);">Devis accepté</span>'
+    : devisRecent.statut_client === 'refuse' ? '<span class="badge" style="font-size:0.7rem;background:rgba(224,82,82,0.12);color:#e05252;border:1px solid #e05252;">Devis refusé</span>'
+    : devisRecent.statut_client === 'expire' ? '<span class="badge" style="font-size:0.7rem;background:rgba(138,151,168,0.15);color:#8a97a8;border:1px solid #8a97a8;">Devis expiré</span>'
+    : devisRecent.statut === 'envoye' ? '<span class="badge" style="font-size:0.7rem;background:rgba(26,115,200,0.12);color:#1a73c8;border:1px solid #1a73c8;">Devis envoyé</span>'
+    : '<span class="badge" style="font-size:0.7rem;background:rgba(255,255,255,0.06);color:var(--text-muted);border:1px solid var(--border);">Devis généré</span>'
   ) : '';
 
   item.innerHTML = `
@@ -8702,7 +8705,7 @@ function buildDossierItem(rapports){
       <div style="flex:1;min-width:0;">
         <div class="name">${escapeHtml(first.prenom||'')} ${escapeHtml(first.nom||'')}</div>
         <div class="meta">${dateFmt}${first.ville ? ' · '+escapeHtml(first.ville) : ''}</div>
-        ${nbAppareils > 1 ? `<div style="font-size:0.8rem;color:var(--blue);margin-top:0.1rem;">📦 ${nbAppareils} appareils</div>` : ''}
+        ${nbAppareils > 1 ? `<div style="font-size:0.8rem;color:var(--blue);margin-top:0.1rem;">${nbAppareils} appareils</div>` : ''}
         <div style="display:flex;gap:0.3rem;flex-wrap:wrap;margin-top:0.3rem;">${appareilBadges}</div>
         <div style="display:flex;gap:0.3rem;flex-wrap:wrap;margin-top:0.3rem;">${statutBadge}</div>
       </div>
@@ -8756,7 +8759,7 @@ function ouvrirSms(tel, message){
 function refCopyBtn(ref){
   const clean = (ref || '').toString().trim();
   if(!clean) return '';
-  return ` <button class="copy-ref-btn" data-ref="${escapeHtml(clean)}" title="Copier la référence" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:0.95rem;padding:0 0.15rem;vertical-align:middle;">📋</button>`;
+  return ` <button class="copy-ref-btn" data-ref="${escapeHtml(clean)}" title="Copier la référence" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:0.95rem;padding:0 0.15rem;vertical-align:middle;">Copier</button>`;
 }
 document.addEventListener('click', (e) => {
   const btn = e.target.closest('.copy-ref-btn');
@@ -8770,12 +8773,12 @@ document.addEventListener('click', (e) => {
     ta.style.opacity = '0';
     document.body.appendChild(ta);
     ta.select();
-    try{ document.execCommand('copy'); showToast('Référence copiée ✓'); }
+    try{ document.execCommand('copy'); showToast('Référence copiée'); }
     catch(e){ showToast('Impossible de copier', true); }
     document.body.removeChild(ta);
   };
   if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(ref).then(() => showToast('Référence copiée ✓')).catch(fallbackCopy);
+    navigator.clipboard.writeText(ref).then(() => showToast('Référence copiée')).catch(fallbackCopy);
   } else {
     fallbackCopy();
   }
@@ -8813,7 +8816,7 @@ function renderDetailContent(r, container){
     const parentDateFmt = parent && parent.date ? new Date(parent.date).toLocaleDateString('fr-FR') : '';
     const sp = r.sav_piece || null;
     html += `<div style="background:rgba(224,88,79,0.08);border:1px solid #e0584f;border-radius:10px;padding:1rem;margin:0.8rem 0;">
-      <h3 style="margin:0 0 0.5rem;color:#e0584f;">🛠️ Fiche SAV${r.sav_raison ? ' — ' + escapeHtml(r.sav_raison) : ''}</h3>
+      <h3 style="margin:0 0 0.5rem;color:#e0584f;">Fiche SAV${r.sav_raison ? ' — ' + escapeHtml(r.sav_raison) : ''}</h3>
       <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.8rem;">
         ${parent ? `Suite de l'intervention du ${parentDateFmt}` : 'Intervention d\'origine introuvable'}
         ${parent ? `<button class="btn btn-outline voir-dossier-origine-btn" data-parent-id="${escapeHtml(r.parent_app_id)}" style="margin-left:0.6rem;padding:0.2rem 0.6rem;font-size:0.78rem;">Voir le dossier d'origine</button>` : ''}
@@ -8845,7 +8848,7 @@ function renderDetailContent(r, container){
       </div>
 
       <button class="btn btn-primary" id="sav-fiche-save-btn" style="width:100%;">Enregistrer la fiche SAV</button>
-      <button class="btn btn-outline" id="sav-planifier-pose-btn" style="width:100%;margin-top:0.5rem;">🔧 Planifier la pose de la pièce (nouveau RDV)</button>
+      <button class="btn btn-outline" id="sav-planifier-pose-btn" style="width:100%;margin-top:0.5rem;">Planifier la pose de la pièce (nouveau RDV)</button>
     </div>`;
   }
 
@@ -8853,10 +8856,10 @@ function renderDetailContent(r, container){
   const savEnfants = reports.filter(x => x.parent_app_id === (r.app_id || r.id)).sort((a,b) => String(a.date||'').localeCompare(String(b.date||'')));
   if(savEnfants.length){
     html += `<div style="background:rgba(224,88,79,0.06);border:1px solid rgba(224,88,79,0.4);border-radius:10px;padding:0.8rem 1rem;margin:0.8rem 0;font-size:0.85rem;">
-      <strong style="color:#e0584f;">🛠️ ${savEnfants.length} intervention${savEnfants.length>1?'s':''} SAV liée${savEnfants.length>1?'s':''}</strong>`;
+      <strong style="color:#e0584f;">${savEnfants.length} intervention${savEnfants.length>1?'s':''} SAV liée${savEnfants.length>1?'s':''}</strong>`;
     savEnfants.forEach(enfant => {
       const enfantDateFmt = enfant.date ? new Date(enfant.date).toLocaleDateString('fr-FR') : '';
-      const enfantPieceLabel = enfant.sav_piece ? ` · 🔧 ${escapeHtml(enfant.sav_piece.nom||'pièce')}${enfant.sav_piece.facturee ? ' (facturée)' : ' (garantie)'}` : '';
+      const enfantPieceLabel = enfant.sav_piece ? ` · ${escapeHtml(enfant.sav_piece.nom||'pièce')}${enfant.sav_piece.facturee ? ' (facturée)' : ' (garantie)'}` : '';
       html += `<div style="margin-top:0.5rem;padding-top:0.5rem;border-top:1px solid rgba(224,88,79,0.25);">
         <button class="btn btn-outline voir-sav-enfant-btn" data-enfant-id="${escapeHtml(enfant.app_id||enfant.id)}" style="padding:0.2rem 0.6rem;font-size:0.78rem;margin-bottom:0.35rem;">${enfantDateFmt} — ${escapeHtml(enfant.sav_raison||'SAV')}${enfant.statut && STATUT_LABELS[enfant.statut] ? ' · ' + escapeHtml(STATUT_LABELS[enfant.statut]) : ''}</button>
         ${enfant.sav_probleme ? `<div style="font-size:0.8rem;margin-top:0.2rem;"><span style="color:var(--text-muted);">Problème :</span> ${escapeHtml(enfant.sav_probleme)}</div>` : ''}
@@ -8872,9 +8875,9 @@ function renderDetailContent(r, container){
     const joursEcoules = joursDepuisIntervention(r);
     const reste = parseFloat(r['reste-encaisser']) || 0;
     html += `<div style="background:rgba(224,88,79,0.1);border:1px solid #e0584f;border-radius:10px;padding:1rem;margin-bottom:1rem;">
-      <div style="font-weight:700;color:#e0584f;margin-bottom:0.4rem;">⚠️ Impayé depuis ${joursEcoules} jours</div>
+      <div style="font-weight:700;color:#e0584f;margin-bottom:0.4rem;">Impayé depuis ${joursEcoules} jours</div>
       <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.8rem;">Reste à encaisser : ${reste.toFixed(2)} € — intervention du ${dateFrLong ? dateFrLong(r.date) : r.date}</div>
-      <button class="btn btn-danger" id="relance-impaye-btn" style="width:100%;">📧 Envoyer la relance (48h pour régulariser)</button>
+      <button class="btn btn-danger" id="relance-impaye-btn" style="width:100%;">Envoyer la relance (48h pour régulariser)</button>
     </div>`;
   }
 
@@ -8906,14 +8909,14 @@ function renderDetailContent(r, container){
     html += '</select></div>';
     const nbPiecesStock = piecesCommandeesPourAffichage(r).filter(p => p.statutClient !== 'refusee').length;
     if(nbPiecesStock && suiviActuel !== 'posee' && suiviActuel !== 'annulee'){
-      html += `<button type="button" class="btn btn-outline" id="quick-piece-recue-stock-btn" style="margin-top:0.5rem;width:100%;">📥 Pièce(s) reçue(s) — ajouter ${nbPiecesStock > 1 ? 'les ' + nbPiecesStock + ' pièces' : 'la pièce'} au stock</button>`;
+      html += `<button type="button" class="btn btn-outline" id="quick-piece-recue-stock-btn" style="margin-top:0.5rem;width:100%;">Pièce(s) reçue(s) — ajouter ${nbPiecesStock > 1 ? 'les ' + nbPiecesStock + ' pièces' : 'la pièce'} au stock</button>`;
     }
   }
   else {
     // Pièces du devis présentes même sans case « commande de pièce » cochée : bouton disponible aussi
     const nbPiecesStock2 = piecesCommandeesPourAffichage(r).filter(p => p.statutClient !== 'refusee').length;
     if(nbPiecesStock2 && r['piece-suivi-statut'] !== 'posee'){
-      html += `<button type="button" class="btn btn-outline" id="quick-piece-recue-stock-btn" style="margin-top:0.6rem;width:100%;">📥 Pièce(s) reçue(s) — ajouter ${nbPiecesStock2 > 1 ? 'les ' + nbPiecesStock2 + ' pièces' : 'la pièce'} au stock</button>`;
+      html += `<button type="button" class="btn btn-outline" id="quick-piece-recue-stock-btn" style="margin-top:0.6rem;width:100%;">Pièce(s) reçue(s) — ajouter ${nbPiecesStock2 > 1 ? 'les ' + nbPiecesStock2 + ' pièces' : 'la pièce'} au stock</button>`;
     }
   }
 
@@ -8921,7 +8924,7 @@ function renderDetailContent(r, container){
   const devisPourStock = devisLight.find(d => d.rapport_app_id === r.id && d.statut_client !== 'refuse' && d.statut_client !== 'expire');
   if(devisPourStock && !piecesCommandeesPourAffichage(r).filter(p => p.statutClient !== 'refusee').length
      && r['piece-suivi-statut'] !== 'posee'){
-    html += `<button type="button" class="btn btn-outline" id="quick-piece-devis-stock-btn" data-devis="${escapeHtml(devisPourStock.app_id)}" style="margin-top:0.6rem;width:100%;">📥 Pièce(s) reçue(s) — ajouter les pièces du devis ${escapeHtml(devisPourStock.numero || '')} au stock</button>`;
+    html += `<button type="button" class="btn btn-outline" id="quick-piece-devis-stock-btn" data-devis="${escapeHtml(devisPourStock.app_id)}" style="margin-top:0.6rem;width:100%;">Pièce(s) reçue(s) — ajouter les pièces du devis ${escapeHtml(devisPourStock.numero || '')} au stock</button>`;
   }
 
   html += '<div class="checkbox-row" style="margin-top:0.8rem;">';
@@ -8931,12 +8934,12 @@ function renderDetailContent(r, container){
 
   html += '<div class="checkbox-row" style="margin-top:0.4rem;">';
   html += `<input type="checkbox" id="quick-devis-a-faire" ${r['devis-a-faire'] ? 'checked' : ''}>`;
-  html += '<label for="quick-devis-a-faire">📝 Devis à faire <span style="font-weight:400;color:var(--text-muted);">(pense-bête, se décoche une fois le devis généré)</span></label>';
+  html += '<label for="quick-devis-a-faire">Devis à faire <span style="font-weight:400;color:var(--text-muted);">(pense-bête, se décoche une fois le devis généré)</span></label>';
   html += '</div>';
 
   html += '<div class="checkbox-row" style="margin-top:0.4rem;">';
   html += `<input type="checkbox" id="quick-dossier-assurance" ${r['dossier-assurance'] ? 'checked' : ''}>`;
-  html += '<label for="quick-dossier-assurance">🛡️ Dossier assurance <span style="font-weight:400;color:var(--text-muted);">(exclu automatiquement de l\'impayé à 15 jours)</span></label>';
+  html += '<label for="quick-dossier-assurance">Dossier assurance <span style="font-weight:400;color:var(--text-muted);">(exclu automatiquement de l\'impayé à 15 jours)</span></label>';
   html += '</div>';
 
   html += '<div class="field" style="margin-top:0.6rem;"><label>Téléphone interlocuteur <span style="font-weight:400;color:var(--text-muted);">(si différent — personne qui recevra le technicien)</span></label>';
@@ -8986,9 +8989,9 @@ function renderDetailContent(r, container){
   const addrCopie = `${r.adresse||''}${r.adresse2 ? ', ' + r.adresse2 : ''} ${r.cp||''} ${r.ville||''}`.trim();
   if(addrFull){
     html += '<div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.6rem;">';
-    const logoWazeHtml = (_agendaConfigCache && _agendaConfigCache.logoWaze) ? `<img src="${_agendaConfigCache.logoWaze}" style="width:16px;height:16px;object-fit:contain;vertical-align:-3px;margin-right:0.3rem;">` : '🗺️ ';
+    const logoWazeHtml = (_agendaConfigCache && _agendaConfigCache.logoWaze) ? `<img src="${_agendaConfigCache.logoWaze}" style="width:16px;height:16px;object-fit:contain;vertical-align:-3px;margin-right:0.3rem;">` : '';
     html += `<button class="btn btn-secondary" style="font-size:0.82rem;padding:0.35rem 0.8rem;" onclick="openWaze(decodeURIComponent('${encodeURIComponent(addrFull).replace(/'/g,'%27')}'))">${logoWazeHtml}Waze</button>`;
-    html += `<button class="btn btn-outline" style="font-size:0.82rem;padding:0.35rem 0.8rem;" onclick="copyAddr(decodeURIComponent('${encodeURIComponent(addrCopie).replace(/'/g,'%27')}'))">📋 Copier adresse</button>`;
+    html += `<button class="btn btn-outline" style="font-size:0.82rem;padding:0.35rem 0.8rem;" onclick="copyAddr(decodeURIComponent('${encodeURIComponent(addrCopie).replace(/'/g,'%27')}'))">Copier adresse</button>`;
 
     html += '</div>';
   }
@@ -9025,7 +9028,7 @@ function renderDetailContent(r, container){
   html += dRow('Diagnostic', escapeHtml(r.diagnostic), true);
   html += dRow('Travaux effectués', escapeHtml(r.travaux), true);
   if(r['evenement-exterieur']){
-    const labelsEvenementDetail = { climatique: '🌩️ Climatique', electrique: '⚡ Électrique', autre: 'Autre' };
+    const labelsEvenementDetail = { climatique: 'Climatique', electrique: 'Électrique', autre: 'Autre' };
     html += dRow('Événement extérieur', escapeHtml(labelsEvenementDetail[r['evenement-type']] || 'Oui') + (r['evenement-details'] ? ' — ' + escapeHtml(r['evenement-details']) : ''), true);
   }
   html += dRow('Statut', escapeHtml(STATUT_LABELS[r.statut] || r.statut || ''));
@@ -9048,7 +9051,7 @@ function renderDetailContent(r, container){
         const refClean = cleanRef(p.ref);
         const estRefusee = p.statutClient === 'refusee';
         const valeur = estRefusee
-          ? `<span style="color:#e05252;">❌ Refusée par le client${p.motifRefus ? ' — ' + escapeHtml(p.motifRefus) : ''}</span>`
+          ? `<span style="color:#e05252;">Refusée par le client${p.motifRefus ? ' — ' + escapeHtml(p.motifRefus) : ''}</span>`
           : [refClean ? `Réf. ${escapeHtml(refClean)}${refCopyBtn(refClean)}` : '', p.prixVente ? parseFloat(p.prixVente).toFixed(2) + ' €' : ''].filter(Boolean).join(' — ') || '—';
         html += dRow(cleanNom(p.nom) || 'Pièce', valeur);
       });
@@ -9100,27 +9103,27 @@ function renderDetailContent(r, container){
   html += `<div class="detail-row" style="border-bottom:none;"><span class="dlabel">Reste à encaisser</span><span class="dvalue" style="font-weight:700;color:${reste > 0 ? 'var(--orange)' : 'var(--green,#3fbf6f)'};">${reste.toFixed(2)} €</span></div>`;
   const devisLie = devisLight.find(d => d.rapport_app_id === r.id);
   if(devisLie){
-    const infoDevis = devisLie.statut_client === 'accepte' ? { label: '✅ Devis accepté', couleur: 'var(--green,#3fbf6f)' }
-      : devisLie.statut_client === 'refuse' ? { label: '❌ Devis refusé' + (devisLie.motif_refus ? ' — ' + escapeHtml(devisLie.motif_refus) : ''), couleur: '#e05252' }
-      : devisLie.statut_client === 'expire' ? { label: '⏰ Devis expiré (non répondu après 30 jours)', couleur: '#8a97a8' }
-      : devisLie.statut === 'envoye' ? { label: '📤 Devis envoyé', couleur: '#1a73c8' }
-      : { label: '📝 Devis généré', couleur: 'var(--text-muted)' };
+    const infoDevis = devisLie.statut_client === 'accepte' ? { label: 'Devis accepté', couleur: 'var(--green,#3fbf6f)' }
+      : devisLie.statut_client === 'refuse' ? { label: 'Devis refusé' + (devisLie.motif_refus ? ' — ' + escapeHtml(devisLie.motif_refus) : ''), couleur: '#e05252' }
+      : devisLie.statut_client === 'expire' ? { label: 'Devis expiré (non répondu après 30 jours)', couleur: '#8a97a8' }
+      : devisLie.statut === 'envoye' ? { label: 'Devis envoyé', couleur: '#1a73c8' }
+      : { label: 'Devis généré', couleur: 'var(--text-muted)' };
     html += `<div class="detail-row" style="border-bottom:none;"><span class="dlabel">Devis</span><span class="dvalue" style="font-weight:600;color:${infoDevis.couleur};">${infoDevis.label}</span></div>`;
     const piecesNonRefusees = Array.isArray(r.piecesCommandees) ? r.piecesCommandees.filter(p => p.statutClient !== 'refusee') : [];
     if(!devisLie.statut_client || devisLie.statut_client === 'en_attente'){
-      html += `<div style="margin-top:0.6rem;"><button class="btn btn-outline" id="cr-devis-refuse-btn" style="font-size:0.82rem;padding:0.4rem 0.8rem;color:#e05252;border-color:#e05252;">❌ Classer le devis en refus</button></div>`;
+      html += `<div style="margin-top:0.6rem;"><button class="btn btn-outline" id="cr-devis-refuse-btn" style="font-size:0.82rem;padding:0.4rem 0.8rem;color:#e05252;border-color:#e05252;">Classer le devis en refus</button></div>`;
     }
     if((devisLie.statut_client === 'refuse' || devisLie.statut_client === 'expire') && piecesNonRefusees.length){
-      html += `<div style="margin-top:0.6rem;"><button class="btn btn-outline" id="exclure-pieces-devis-refuse-btn" style="font-size:0.82rem;padding:0.4rem 0.8rem;color:#e05252;border-color:#e05252;">🚫 Exclure pièce(s) + déplacement du CR (devis refusé/expiré)</button></div>`;
+      html += `<div style="margin-top:0.6rem;"><button class="btn btn-outline" id="exclure-pieces-devis-refuse-btn" style="font-size:0.82rem;padding:0.4rem 0.8rem;color:#e05252;border-color:#e05252;">Exclure pièce(s) + déplacement du CR (devis refusé/expiré)</button></div>`;
     }
   }
   if(['Terminée','Non_reparable','archivé'].includes(r.statut)){
     const comps = Array.isArray(r.complements) ? r.complements : [];
     html += '<div class="detail-section"><h3>Complément (pièce ajoutée après coup)</h3>';
     comps.forEach((cp, i) => {
-      html += `<div class="detail-row"><span class="dlabel">${escapeHtml(cp.numero || 'Facture')} · ${escapeHtml(cp.nom || 'Complément')}</span><span class="dvalue">${(parseFloat(cp.total)||0).toFixed(2)} € <button class="btn btn-outline cr-complement-voir" data-i="${i}" style="font-size:0.75rem;padding:0.2rem 0.5rem;margin-left:0.4rem;">👁️ Voir</button> <button class="btn btn-outline cr-complement-dl" data-i="${i}" style="font-size:0.75rem;padding:0.2rem 0.5rem;">⬇️</button> <button class="btn btn-outline cr-complement-mail" data-i="${i}" style="font-size:0.75rem;padding:0.2rem 0.5rem;">📧</button></span></div>`;
+      html += `<div class="detail-row"><span class="dlabel">${escapeHtml(cp.numero || 'Facture')} · ${escapeHtml(cp.nom || 'Complément')}</span><span class="dvalue">${(parseFloat(cp.total)||0).toFixed(2)} € <button class="btn btn-outline cr-complement-voir" data-i="${i}" style="font-size:0.75rem;padding:0.2rem 0.5rem;margin-left:0.4rem;">Voir</button> <button class="btn btn-outline cr-complement-dl" data-i="${i}" style="font-size:0.75rem;padding:0.2rem 0.5rem;">Télécharger</button> <button class="btn btn-outline cr-complement-mail" data-i="${i}" style="font-size:0.75rem;padding:0.2rem 0.5rem;">Envoyer</button></span></div>`;
     });
-    html += '<button class="btn btn-outline" id="cr-complement-add-btn" style="font-size:0.85rem;padding:0.45rem 0.9rem;">➕ Ajouter une pièce / facture complémentaire</button></div>';
+    html += '<button class="btn btn-outline" id="cr-complement-add-btn" style="font-size:0.85rem;padding:0.45rem 0.9rem;">Ajouter une pièce / facture complémentaire</button></div>';
   }
   html += `<div class="detail-row" style="border-bottom:none;"><span class="dlabel">Facture créée</span><span class="dvalue" style="font-weight:600;color:${r['facture-creee'] ? 'var(--green,#3fbf6f)' : 'var(--orange)'};">${r['facture-creee'] ? 'Oui' : 'Non'}</span></div>`;
   html += '</div>';
@@ -9150,7 +9153,7 @@ function renderDetailContent(r, container){
     html += '</div>';
   } else if(!r._isDraft){
     html += '<div class="detail-section">';
-    html += '<button class="btn btn-primary quick-sign-btn" style="width:100%;">✍️ Faire signer le CR</button>';
+    html += '<button class="btn btn-primary quick-sign-btn" style="width:100%;">Faire signer le CR</button>';
     html += '</div>';
   }
 
@@ -9196,7 +9199,7 @@ function renderDetailContent(r, container){
     if(!confirm('Confirmer le refus ? Les pièces et le déplacement seront retirés du montant facturé et du coût réel (ce qui a déjà été encaissé est conservé).')) return;
     try{
       await classerDevisSansSuite(dv.app_id, dv.rapport_app_id, motif, 'refuse');
-      showToast('Devis classé en refus ✓');
+      showToast('Devis classé en refus');
       const maj = reports.find(x => x.id === r.id) || r;
       showDetail(maj);
     }catch(e){
@@ -9214,7 +9217,7 @@ function renderDetailContent(r, container){
 
     try{
       await saveReportToSupabase(r);
-      showToast('Pièce(s) et déplacement exclus du montant facturé ✓');
+      showToast('Pièce(s) et déplacement exclus du montant facturé');
       showDetail(r);
     }catch(e){
       console.error('Erreur exclusion pièce devis refusé :', e);
@@ -9289,7 +9292,7 @@ function renderDetailContent(r, container){
       r.sav_resolution = resolution;
       r.sav_piece = sav_piece;
       await saveReportToSupabase(reports[idx]);
-      showToast('Fiche SAV enregistrée ✓');
+      showToast('Fiche SAV enregistrée');
     });
   }
 
@@ -9344,13 +9347,13 @@ function renderDetailContent(r, container){
         rep['piece-suivi-statut'] = 'recu';
         rep['piece-recue'] = true;
         await saveReportToSupabase(rep);
-        showToast(`${rows.length} pièce${rows.length > 1 ? 's' : ''} ajoutée${rows.length > 1 ? 's' : ''} au stock ✓`);
+        showToast(`${rows.length} pièce${rows.length > 1 ? 's' : ''} ajoutée${rows.length > 1 ? 's' : ''} au stock`);
         renderDetailContent(rep, container);
       }catch(e){
         console.error('Erreur ajout pièces reçues au stock :', e);
         showToast('Échec de l\'ajout au stock', true);
         recueStockBtn.disabled = false;
-        recueStockBtn.textContent = '📥 Réessayer l\'ajout au stock';
+        recueStockBtn.textContent = 'Réessayer l\'ajout au stock';
       }
     });
   }
@@ -9544,7 +9547,7 @@ document.getElementById('detail-delete-btn').addEventListener('click', () => {
   if(currentId === currentDetailReport.id){ currentId = null; }
   resetForm();
   currentDetailReport = null;
-  showToast('Supprimé ✓');
+  showToast('Supprimé');
   goToList();
 });
 document.getElementById('detail-add-appareil-btn').addEventListener('click', () => {
@@ -9628,7 +9631,7 @@ function openWaze(addr){
 
 function copyAddr(addr){
   if(navigator.clipboard){
-    navigator.clipboard.writeText(addr).then(() => showToast('Adresse copiée ✓'));
+    navigator.clipboard.writeText(addr).then(() => showToast('Adresse copiée'));
   } else {
     // fallback
     const el = document.createElement('textarea');
@@ -9637,7 +9640,7 @@ function copyAddr(addr){
     el.select();
     document.execCommand('copy');
     document.body.removeChild(el);
-    showToast('Adresse copiée ✓');
+    showToast('Adresse copiée');
   }
 }
 
@@ -9654,8 +9657,8 @@ function showSmsArrival(tel, telInterlocuteur){
   const telClean = _smsArrivalTel.replace(/[^\d+]/g, '');
   if(telInterlocClean && telInterlocClean !== telClean){
     destSelect.innerHTML = `
-      <option value="interlocuteur">🙋 Interlocuteur — ${escapeHtml(_smsArrivalTelInterlocuteur)}</option>
-      <option value="client">👤 Client — ${escapeHtml(_smsArrivalTel)}</option>
+      <option value="interlocuteur">Interlocuteur — ${escapeHtml(_smsArrivalTelInterlocuteur)}</option>
+      <option value="client">Client — ${escapeHtml(_smsArrivalTel)}</option>
     `;
     destSelect.value = 'interlocuteur';
     destField.style.display = 'block';
@@ -10475,7 +10478,7 @@ document.getElementById('pose-piece-save-btn').addEventListener('click', async (
   if(validRows.some(r => r.stockAppId)){
     stockEmbarque = [];
     stockPieces = [];
-    showToast('Pièce(s) posée(s) et stock mis à jour ✓');
+    showToast('Pièce(s) posée(s) et stock mis à jour');
   } else {
     showToast('Pièce(s) posée(s) enregistrée(s)');
   }
@@ -10486,7 +10489,7 @@ document.getElementById('pose-piece-save-btn').addEventListener('click', async (
   currentDetailReport = reports[idx];
   document.getElementById('pose-piece-modal').style.display = 'none';
   btn.disabled = false;
-  btn.textContent = 'Valider ✓';
+  btn.textContent = 'Valider';
   if(window._posePieceReturnToDossier && currentDossierRapports.length){
     showView('dossier');
     renderDossierView();
@@ -10501,10 +10504,10 @@ document.getElementById('pose-piece-save-btn').addEventListener('click', async (
 
 // ---------- Thème du site : événements, dates automatiques ----------
 const THEME_EVENEMENTS = [
-  { slug: 'noel',      nom: '🎄 Noël',       msg: "🎄 La société Technik-Home vous souhaite de bonnes fêtes de fin d'année." },
-  { slug: 'nouvelan',  nom: '✨ Nouvel an',  msg: '✨ Bonne année ! Technik-Home vous souhaite le meilleur pour cette nouvelle année.' },
-  { slug: 'paques',    nom: '🐣 Pâques',     msg: '🐣 Joyeuses Pâques de la part de Technik-Home !' },
-  { slug: 'halloween', nom: '🎃 Halloween',  msg: '🎃 Joyeux Halloween de la part de Technik-Home !' }
+  { slug: 'noel',      nom: 'Noël',       msg: "La société Technik-Home vous souhaite de bonnes fêtes de fin d'année." },
+  { slug: 'nouvelan',  nom: 'Nouvel an',  msg: 'Bonne année ! Technik-Home vous souhaite le meilleur pour cette nouvelle année.' },
+  { slug: 'paques',    nom: 'Pâques',     msg: 'Joyeuses Pâques de la part de Technik-Home !' },
+  { slug: 'halloween', nom: 'Halloween',  msg: 'Joyeux Halloween de la part de Technik-Home !' }
 ];
 function themeIso(d){ return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function themePaquesDe(an){
@@ -10583,22 +10586,22 @@ function majThemeStatut(){
   const nom = actif ? THEME_EVENEMENTS.find(e => e.slug === actif).nom : null;
   el.textContent = nom ? `Actuellement sur le site : ${nom}` : 'Actuellement sur le site : aucun thème (site normal)';
 }
-document.getElementById('params-panel-theme')?.addEventListener('input', majThemeStatut);
-document.getElementById('params-panel-theme')?.addEventListener('change', majThemeStatut);
+document.getElementById('params-panel-site-avis')?.addEventListener('input', majThemeStatut);
+document.getElementById('params-panel-site-avis')?.addEventListener('change', majThemeStatut);
 
 // Accordéon des sections de Paramètres
 const PARAMS_SECTIONS = [
-  { slug: 'agenda', titre: 'Agenda', icone: '📅' },
-  { slug: 'site-avis', titre: 'Site et avis', icone: '🌐' },
-  { slug: 'tarifs-em', titre: 'Tarifs', icone: '🔧' },
-  { slug: 'gestion', titre: 'Gestion', icone: '🗂️' }
+  { slug: 'agenda', titre: 'Agenda', icone: '' },
+  { slug: 'site-avis', titre: 'Site et avis', icone: '' },
+  { slug: 'tarifs-em', titre: 'Tarifs', icone: '' },
+  { slug: 'gestion', titre: 'Gestion', icone: '' }
 ];
 
 function renderParamsGrid(){
   const grid = document.getElementById('params-grid');
   grid.innerHTML = PARAMS_SECTIONS.map(s => `
     <div class="params-tile" data-slug="${s.slug}" style="border:1px solid var(--border);border-radius:12px;padding:1rem 0.6rem;text-align:center;cursor:pointer;background:rgba(255,255,255,0.02);">
-      <div style="font-size:1.6rem;margin-bottom:0.3rem;">${s.icone}</div>
+      
       <div style="font-weight:600;font-size:0.82rem;">${s.titre}</div>
     </div>`).join('');
   grid.querySelectorAll('.params-tile').forEach(el => {
@@ -10711,7 +10714,7 @@ function renderPJoursBloques(params){
   el.innerHTML = blocs.map((b,i) => {
     const label = b.debut === b.fin ? dateFrLong(b.debut) : `${dateFrLong(b.debut)} → ${dateFrLong(b.fin)}`;
     return `<div style="display:flex;align-items:center;justify-content:space-between;background:rgba(224,88,79,0.1);border-radius:8px;padding:0.45rem 0.7rem;margin-bottom:0.35rem;">
-      <span style="font-size:0.83rem;">🔴 ${escapeHtml(label)}</span>
+      <span style="font-size:0.83rem;">${escapeHtml(label)}</span>
       <button onclick="removePBloc(${i})" style="background:none;border:none;color:#e0584f;cursor:pointer;font-size:0.95rem;">✕</button>
     </div>`;
   }).join('');
@@ -10748,7 +10751,7 @@ document.getElementById('p-save-btn') && document.getElementById('p-save-btn').a
       const { data } = await sb.from('factures').select('sequence').eq('annee', anneeCourante).order('sequence', { ascending: false }).limit(1);
       const maxExistant = (data && data.length) ? data[0].sequence : 0;
       if(parseInt(factureOverrideVal) <= maxExistant){
-        const ok = confirm(`⚠️ Attention : le numéro ${factureOverrideVal} est inférieur ou égal à des factures qui existent déjà cette année (jusqu'à ${maxExistant}). Continuer risque de créer un doublon ou un désordre dans la numérotation. Enregistrer quand même ?`);
+        const ok = confirm(`Attention : le numéro ${factureOverrideVal} est inférieur ou égal à des factures qui existent déjà cette année (jusqu'à ${maxExistant}). Continuer risque de créer un doublon ou un désordre dans la numérotation. Enregistrer quand même ?`);
         if(!ok){ return; }
       }
     }catch(e){ console.error('Erreur vérification numéro facture :', e); }
@@ -10758,7 +10761,7 @@ document.getElementById('p-save-btn') && document.getElementById('p-save-btn').a
       const { data } = await sb.from('devis').select('sequence').eq('annee', anneeCourante).order('sequence', { ascending: false }).limit(1);
       const maxExistant = (data && data.length) ? data[0].sequence : 0;
       if(parseInt(devisOverrideVal) <= maxExistant){
-        const ok = confirm(`⚠️ Attention : le numéro ${devisOverrideVal} est inférieur ou égal à des devis qui existent déjà cette année (jusqu'à ${maxExistant}). Continuer risque de créer un doublon ou un désordre dans la numérotation. Enregistrer quand même ?`);
+        const ok = confirm(`Attention : le numéro ${devisOverrideVal} est inférieur ou égal à des devis qui existent déjà cette année (jusqu'à ${maxExistant}). Continuer risque de créer un doublon ou un désordre dans la numérotation. Enregistrer quand même ?`);
         if(!ok){ return; }
       }
     }catch(e){ console.error('Erreur vérification numéro devis :', e); }
@@ -10809,13 +10812,13 @@ document.getElementById('p-save-btn') && document.getElementById('p-save-btn').a
   };
   try{
     await saveAgendaParams(params);
-    showToast('Paramètres enregistrés ✓');
+    showToast('Paramètres enregistrés');
     renderAgendaList();
   }catch(e){
     showToast('Erreur sauvegarde', true);
     console.error(e);
   }
-  btn.disabled = false; btn.textContent = 'Enregistrer tous les paramètres ✓';
+  btn.disabled = false; btn.textContent = 'Enregistrer tous les paramètres';
 });
 
 async function getAgendaParams(){
@@ -10983,7 +10986,7 @@ function isDateBlocked(dateISO){
       <div class="pp-stock-item" data-app-id="${escapeHtml(p.app_id)}" data-type="${p._type}"
         style="padding:0.55rem 0.8rem;cursor:pointer;border-bottom:1px solid var(--border);font-size:0.88rem;display:flex;justify-content:space-between;align-items:center;">
         <span><strong>${escapeHtml(p.nom||'')}</strong>${p.ref ? ' <span style="color:var(--text-muted);">· '+escapeHtml(p.ref)+'</span>' : ''}</span>
-        <span style="font-size:0.78rem;color:var(--text-muted);">${p._type === 'embarque' ? '🚐 Van' : '📦 Stock'}</span>
+        <span style="font-size:0.78rem;color:var(--text-muted);">${p._type === 'embarque' ? 'Van' : 'Stock'}</span>
       </div>`).join('');
     box.style.display = 'block';
 
@@ -11091,7 +11094,7 @@ function openNouveauDossier(){
         input.value = clientDisplayName(c);
         input.dataset.selectedClientId = c.app_id;
         box.style.display = 'none';
-        showToast('Infos client pré-remplies ✓');
+        showToast('Infos client pré-remplies');
       });
     });
   }
@@ -11220,15 +11223,15 @@ async function renderDossierAppareilContent(r){
   const actionsDiv = document.createElement('div');
   actionsDiv.style.cssText = 'display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.8rem;';
   actionsDiv.innerHTML = `
-    <button class="btn btn-primary doss-edit-btn" style="flex:1;min-width:120px;">✏️ Modifier</button>
-    <button class="btn btn-outline doss-documents-btn" style="flex:1;min-width:120px;">📄 Documents</button>
-    <button class="btn btn-outline doss-email-btn" style="flex:1;min-width:160px;">✅ Envoyer CR+Facture</button>
-    <button class="btn btn-secondary doss-sms-btn">💬 J'arrive</button>
-    <button class="btn btn-secondary doss-avis-btn">⭐ Avis</button>
-    ${r.statut === 'Non_reparable' ? '<button class="btn btn-outline doss-attestation-btn" style="flex:1;min-width:160px;border-color:#e0584f;color:#e0584f;">📋 Attestation</button>' : ''}
-    ${isTermine ? '<button class="btn btn-outline doss-archiver-btn" style="font-size:0.82rem;">📦 Archiver</button>' : ''}
-    ${r.statut === 'archivé' ? '<button class="btn btn-outline doss-sav-btn" style="border-color:#e0584f;color:#e0584f;">🛠️ Rouvrir SAV</button>' : ''}
-    <button class="btn btn-danger doss-delete-btn" style="width:100%;">🗑️ Supprimer cet appareil</button>
+    <button class="btn btn-primary doss-edit-btn" style="flex:1;min-width:120px;">Modifier</button>
+    <button class="btn btn-outline doss-documents-btn" style="flex:1;min-width:120px;">Documents</button>
+    <button class="btn btn-outline doss-email-btn" style="flex:1;min-width:160px;">Envoyer CR+Facture</button>
+    <button class="btn btn-secondary doss-sms-btn">J'arrive</button>
+    <button class="btn btn-secondary doss-avis-btn">Avis</button>
+    ${r.statut === 'Non_reparable' ? '<button class="btn btn-outline doss-attestation-btn" style="flex:1;min-width:160px;border-color:#e0584f;color:#e0584f;">Attestation</button>' : ''}
+    ${isTermine ? '<button class="btn btn-outline doss-archiver-btn" style="font-size:0.82rem;">Archiver</button>' : ''}
+    ${r.statut === 'archivé' ? '<button class="btn btn-outline doss-sav-btn" style="border-color:#e0584f;color:#e0584f;">Rouvrir SAV</button>' : ''}
+    <button class="btn btn-danger doss-delete-btn" style="width:100%;">Supprimer cet appareil</button>
   `;
   el.appendChild(actionsDiv);
 
@@ -11236,8 +11239,8 @@ async function renderDossierAppareilContent(r){
     const posePieceDiv = document.createElement('div');
     posePieceDiv.style.cssText = 'display:flex;flex-direction:column;gap:0.6rem;margin-bottom:0.8rem;';
     posePieceDiv.innerHTML = `
-      <button class="btn btn-secondary doss-pose-btn" style="width:100%;font-size:1rem;font-weight:700;padding:0.85rem 1rem;box-shadow:0 4px 14px rgba(26,115,200,0.35);letter-spacing:0.01em;">🔧 Poser la pièce</button>
-      ${!dejaProgrammePose ? '<button class="btn btn-outline doss-rdv-pose-btn" style="font-size:0.82rem;">📅 RDV pose pièce</button>' : ''}
+      <button class="btn btn-secondary doss-pose-btn" style="width:100%;font-size:1rem;font-weight:700;padding:0.85rem 1rem;box-shadow:0 4px 14px rgba(26,115,200,0.35);letter-spacing:0.01em;">Poser la pièce</button>
+      ${!dejaProgrammePose ? '<button class="btn btn-outline doss-rdv-pose-btn" style="font-size:0.82rem;">RDV pose pièce</button>' : ''}
     `;
     el.appendChild(posePieceDiv);
   }
@@ -11265,7 +11268,7 @@ async function renderDossierAppareilContent(r){
     reports = reports.filter(rep => rep.id !== r.id);
     deleteReportFromSupabase(r.id);
     currentDossierRapports = currentDossierRapports.filter(rep => rep.id !== r.id);
-    showToast('Appareil supprimé ✓');
+    showToast('Appareil supprimé');
 
     if(currentDossierRapports.length){
       if(activeDossierTabIdx >= currentDossierRapports.length) activeDossierTabIdx = currentDossierRapports.length - 1;
@@ -11340,7 +11343,7 @@ async function archiverCR(r){
   try{
     await sb.from(TABLE).update({ statue: 'archivé', date_archivage: dateArchivage }).eq('app_id', r.app_id||r.id);
     r.statut = 'archivé'; r.date_archivage = dateArchivage;
-    showToast('Archivé ✓');
+    showToast('Archivé');
     renderList();
   }catch(e){ showToast('Erreur archivage', true); }
 }
@@ -11396,7 +11399,7 @@ document.getElementById('detail-archiver-btn').addEventListener('click', async (
     if(error) throw error;
     const idx = reports.findIndex(r => (r.app_id||r.id) === (currentDetailReport.app_id||currentDetailReport.id));
     if(idx !== -1){ reports[idx].statut = 'archivé'; reports[idx].date_archivage = dateArchivage; }
-    showToast('Dossier archivé ✓');
+    showToast('Dossier archivé');
     showView('list');
     renderList();
   }catch(e){ console.error('Erreur archivage :', e); showToast('Erreur archivage', true); }
@@ -11719,19 +11722,19 @@ function afficherReponsesDevis(liste){
   }
   modal.style.display = 'flex';
   modal.innerHTML = `<div style="background:var(--card-bg);border-radius:16px;padding:1.5rem;max-width:420px;width:100%;max-height:85vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,0.5);">
-    <h3 style="margin:0 0 0.8rem;">🔔 Réponse${liste.length>1?'s':''} à vos devis</h3>
+    <h3 style="margin:0 0 0.8rem;">Réponse${liste.length>1?'s':''} à vos devis</h3>
     ${liste.map(d => {
       const ok = d.statut_client === 'accepte';
       const nom = `${d.client_prenom||''} ${d.client_nom||''}`.trim() || 'Un client';
       return `<div class="devis-reponse-item" data-app-id="${escapeHtml(d.app_id)}" style="cursor:pointer;padding:0.7rem 0.8rem;margin-bottom:0.5rem;border-radius:10px;border:1px solid ${ok ? '#3fbf6f' : '#e05252'};background:${ok ? 'rgba(63,191,111,0.1)' : 'rgba(224,82,82,0.1)'};">
-        <div style="font-weight:600;color:${ok ? '#3fbf6f' : '#e05252'};">${ok ? '✅ Devis accepté' : '❌ Devis refusé'} — ${escapeHtml(nom)}</div>
+        <div style="font-weight:600;color:${ok ? '#3fbf6f' : '#e05252'};">${ok ? 'Devis accepté' : 'Devis refusé'} — ${escapeHtml(nom)}</div>
         <div style="font-size:0.82rem;color:var(--text-muted);margin-top:0.2rem;">n° ${escapeHtml(d.numero||'')}${d.montant_total ? ' · ' + parseFloat(d.montant_total).toFixed(2) + ' €' : ''}</div>
         ${!ok && d.motif_refus ? `<div style="font-size:0.82rem;margin-top:0.3rem;">Motif : ${escapeHtml(d.motif_refus)}</div>` : ''}
       </div>`;
     }).join('')}
     <div style="display:flex;gap:0.6rem;margin-top:1rem;">
       <button class="btn btn-outline" id="devis-reponses-plus-tard" style="flex:1;">Plus tard</button>
-      <button class="btn btn-primary" id="devis-reponses-vu" style="flex:1;">✓ Marquer comme vu</button>
+      <button class="btn btn-primary" id="devis-reponses-vu" style="flex:1;">Marquer comme vu</button>
     </div>
   </div>`;
   document.getElementById('devis-reponses-plus-tard').onclick = () => { modal.style.display = 'none'; };
@@ -11759,7 +11762,7 @@ function afficherReponsesDevis(liste){
       }
     });
   });
-  if(typeof showToast === 'function') showToast('🔔 ' + liste.length + ' réponse' + (liste.length>1?'s':'') + ' à vos devis');
+  if(typeof showToast === 'function') showToast('' + liste.length + ' réponse' + (liste.length>1?'s':'') + ' à vos devis');
 }
 
 // ==================== BOUTON RDV POSE PIÈCE ====================
@@ -11906,10 +11909,10 @@ function renderClientsList(filter){
     <div class="list-item" data-client-id="${escapeHtml(c.app_id)}" style="cursor:pointer;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <strong style="display:flex;align-items:center;">${dot}${escapeHtml(clientDisplayName(c))}</strong>
-        <span style="font-size:0.82rem;color:var(--text-muted);">${nbAnnules ? `<span style="color:#e0584f;margin-right:0.5rem;">🚫 ${nbAnnules} annulé${nbAnnules>1?'s':''}</span>` : ''}${escapeHtml(c.ville||'')}</span>
+        <span style="font-size:0.82rem;color:var(--text-muted);">${nbAnnules ? `<span style="color:#e0584f;margin-right:0.5rem;">${nbAnnules} annulé${nbAnnules>1?'s':''}</span>` : ''}${escapeHtml(c.ville||'')}</span>
       </div>
       <div style="font-size:0.85rem;color:var(--text-muted);margin-top:0.2rem;">
-        ${(c.tel || c.tel_interlocuteur) ? '📞 ' + [c.tel, c.tel_interlocuteur ? c.tel_interlocuteur + ' (interlocuteur)' : ''].filter(Boolean).map(escapeHtml).join(' · ') : ''}${(c.tel || c.tel_interlocuteur) && c.email ? ' · ' : ''}${c.email ? escapeHtml(c.email) : ''}
+        ${(c.tel || c.tel_interlocuteur) ? '' + [c.tel, c.tel_interlocuteur ? c.tel_interlocuteur + ' (interlocuteur)' : ''].filter(Boolean).map(escapeHtml).join(' · ') : ''}${(c.tel || c.tel_interlocuteur) && c.email ? ' · ' : ''}${c.email ? escapeHtml(c.email) : ''}
       </div>
     </div>`;
   }).join('');
@@ -11928,11 +11931,11 @@ async function showClientDetail(appId){
   content.innerHTML = `
     <h2 style="margin:0 0 0.8rem;">${escapeHtml(clientDisplayName(c))}</h2>
     <div style="display:flex;gap:0.5rem;margin-bottom:1rem;">
-      <button class="client-couleur-btn" data-couleur="vert" style="flex:1;padding:0.5rem;border-radius:8px;border:2px solid ${c.couleur==='vert'?'#4ade80':'transparent'};background:rgba(74,222,128,0.15);color:#4ade80;font-size:0.82rem;cursor:pointer;">🟢</button>
-      <button class="client-couleur-btn" data-couleur="orange" style="flex:1;padding:0.5rem;border-radius:8px;border:2px solid ${c.couleur==='orange'?'#f5a623':'transparent'};background:rgba(245,166,35,0.15);color:#f5a623;font-size:0.82rem;cursor:pointer;">🟠</button>
-      <button class="client-couleur-btn" data-couleur="rouge" style="flex:1;padding:0.5rem;border-radius:8px;border:2px solid ${c.couleur==='rouge'?'#e05252':'transparent'};background:rgba(224,82,82,0.15);color:#e05252;font-size:0.82rem;cursor:pointer;">🔴</button>
+      <button class="client-couleur-btn" data-couleur="vert" style="flex:1;padding:0.5rem;border-radius:8px;border:2px solid ${c.couleur==='vert'?'#4ade80':'transparent'};background:rgba(74,222,128,0.15);color:#4ade80;font-size:0.82rem;cursor:pointer;">Vert</button>
+      <button class="client-couleur-btn" data-couleur="orange" style="flex:1;padding:0.5rem;border-radius:8px;border:2px solid ${c.couleur==='orange'?'#f5a623':'transparent'};background:rgba(245,166,35,0.15);color:#f5a623;font-size:0.82rem;cursor:pointer;">Orange</button>
+      <button class="client-couleur-btn" data-couleur="rouge" style="flex:1;padding:0.5rem;border-radius:8px;border:2px solid ${c.couleur==='rouge'?'#e05252':'transparent'};background:rgba(224,82,82,0.15);color:#e05252;font-size:0.82rem;cursor:pointer;">Rouge</button>
     </div>
-    ${c.couleur === 'rouge' ? `<button class="btn btn-outline" id="client-voir-motif-btn" style="width:100%;margin-bottom:1rem;font-size:0.82rem;">📄 Voir le motif</button>` : ''}
+    ${c.couleur === 'rouge' ? `<button class="btn btn-outline" id="client-voir-motif-btn" style="width:100%;margin-bottom:1rem;font-size:0.82rem;">Voir le motif</button>` : ''}
     <div id="client-rdv-annules"></div>
     <div class="detail-rows">
       ${true ? `<div class="detail-row"><span>Téléphone</span><span id="client-tel-cell">${blocTelephones(c.tel, c.tel_interlocuteur)}</span></div>` : ''}
@@ -11943,7 +11946,7 @@ async function showClientDetail(appId){
 
     <div class="detail-section" style="margin-top:1.2rem;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.6rem;">
-        <h3 style="margin:0;">📝 Devis</h3>
+        <h3 style="margin:0;">Devis</h3>
         <button class="btn btn-primary" id="client-nouveau-devis-btn" style="font-size:0.82rem;padding:0.4rem 0.8rem;">+ Créer un devis</button>
       </div>
       <div id="client-devis-list"></div>
@@ -11955,9 +11958,9 @@ async function showClientDetail(appId){
     const box = document.getElementById('client-rdv-annules');
     if(!box) return;
     const annules = rdvAnnulesDuClient(c);
-    if(!annules.length){ box.innerHTML = '<div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.8rem;">🚫 RDV annulés : 0</div>'; return; }
+    if(!annules.length){ box.innerHTML = '<div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.8rem;">RDV annulés : 0</div>'; return; }
     box.innerHTML = `<div style="margin-bottom:0.8rem;padding:0.6rem 0.8rem;border-radius:10px;background:rgba(224,88,79,0.1);border:1px solid rgba(224,88,79,0.4);">
-      <div style="font-weight:600;color:#e0584f;font-size:0.88rem;">🚫 RDV annulés : ${annules.length}</div>
+      <div style="font-weight:600;color:#e0584f;font-size:0.88rem;">RDV annulés : ${annules.length}</div>
       ${annules.map(r => `<div style="font-size:0.8rem;color:var(--text-muted);margin-top:0.2rem;">${r.date ? dateFrLong(r.date) : ''}${r.motif_annulation ? ' — ' + escapeHtml(r.motif_annulation) : ''}</div>`).join('')}
     </div>`;
   });
@@ -12030,13 +12033,15 @@ async function showClientDetail(appId){
       const archiveDateFmt = r.statut === 'archivé' && r.date_archivage
         ? ` · archivé le ${new Date(r.date_archivage).toLocaleDateString('fr-FR')}` : '';
       let badgeColor = '', badgeLabel = r.statut || '';
-      if(r.statut === 'Terminée')     { badgeColor = 'green'; badgeLabel = '✅ Terminé'; }
-      if(r.statut === 'Non_reparable'){ badgeColor = 'red';   badgeLabel = '❌ Irréparable'; }
-      if(r.statut === 'archivé')      { badgeLabel = '📦 Archivé'; }
-      if(r.statut === 'En cours')     { badgeColor = 'orange'; badgeLabel = '🔄 En cours'; }
-      const savBadge = r.is_sav ? '<span class="badge red" style="font-size:0.7rem;margin-left:4px;">🛠️ SAV</span>' : '';
+      if(r.statut === 'Terminée')     { badgeColor = 'green'; badgeLabel = 'Terminé'; }
+      if(r.statut === 'Non_reparable'){ badgeColor = 'red';   badgeLabel = 'Irréparable'; }
+      if(r.statut === 'archivé')      { badgeLabel = 'Archivé'; }
+      if(r.statut === 'En cours')     { badgeColor = 'orange'; badgeLabel = 'En cours'; }
+      if(r.statut === 'Attente_piece'){ badgeColor = 'orange'; badgeLabel = 'En attente'; }
+      if(r.statut === 'En_devis')     { badgeColor = ''; badgeLabel = 'En devis'; }
+      const savBadge = r.is_sav ? '<span class="badge red" style="font-size:0.7rem;margin-left:4px;">SAV</span>' : '';
       const rouvrirBtn = r.statut === 'archivé'
-        ? `<button class="btn btn-outline rouvrir-sav-btn" data-id="${escapeHtml(r.app_id||r.id)}" style="font-size:0.75rem;padding:0.2rem 0.5rem;border-color:#e0584f;color:#e0584f;margin-top:0.3rem;">🛠️ Rouvrir en SAV</button>`
+        ? `<button class="btn btn-outline rouvrir-sav-btn" data-id="${escapeHtml(r.app_id||r.id)}" style="font-size:0.75rem;padding:0.2rem 0.5rem;border-color:#e0584f;color:#e0584f;margin-top:0.3rem;">Rouvrir en SAV</button>`
         : '';
       return `<div class="list-item" data-report-id="${escapeHtml(r.app_id||r.id)}" style="cursor:pointer;">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;">
@@ -12073,10 +12078,10 @@ async function showClientDetail(appId){
 }
 
 const DEVIS_STATUT_INFO = {
-  en_attente: { label: '⏳ En attente', couleur: '#f5a623' },
-  accepte:    { label: '✅ Accepté', couleur: '#3fbf6f' },
-  refuse:     { label: '❌ Refusé', couleur: '#e05252' },
-  expire:     { label: '⏰ Expiré (non répondu)', couleur: '#8a97a8' }
+  en_attente: { label: 'En attente', couleur: '#f5a623' },
+  accepte:    { label: 'Accepté', couleur: '#3fbf6f' },
+  refuse:     { label: 'Refusé', couleur: '#e05252' },
+  expire:     { label: 'Expiré (non répondu)', couleur: '#8a97a8' }
 };
 
 async function renderClientDevisList(c){
@@ -12103,16 +12108,16 @@ async function renderClientDevisList(c){
           <span class="badge" style="background:${info.couleur}22;color:${info.couleur};border:1px solid ${info.couleur};font-size:0.75rem;white-space:nowrap;">${info.label}</span>
         </div>
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.6rem;">
-          <button class="btn btn-outline client-devis-voir-btn" data-app-id="${escapeHtml(d.app_id)}" style="font-size:0.78rem;padding:0.3rem 0.7rem;">📄 Voir le PDF</button>
-          <button class="btn btn-outline client-devis-envoyer-btn" data-app-id="${escapeHtml(d.app_id)}" style="font-size:0.78rem;padding:0.3rem 0.7rem;${d.statut==='envoye'?'color:var(--green,#3fbf6f);border-color:var(--green,#3fbf6f);':''}">${d.statut==='envoye'?'✅ Envoyé':'📧 Envoyer'}</button>
-          ${(d.statut_client !== 'refuse' && d.statut_client !== 'expire') ? `<button class="btn btn-outline client-devis-stock-btn" data-app-id="${escapeHtml(d.app_id)}" style="font-size:0.78rem;padding:0.3rem 0.7rem;">📥 Pièces → stock</button>` : ''}
-          ${(!d.statut_client || d.statut_client === 'en_attente') ? `<button class="btn btn-outline client-devis-accepte-btn" data-app-id="${escapeHtml(d.app_id)}" style="font-size:0.78rem;padding:0.3rem 0.7rem;color:var(--green,#3fbf6f);border-color:var(--green,#3fbf6f);">✅ Marquer accepté</button>` : ''}
-          ${(!d.statut_client || d.statut_client === 'en_attente') ? `<button class="btn btn-outline client-devis-refuse-btn" data-app-id="${escapeHtml(d.app_id)}" style="font-size:0.78rem;padding:0.3rem 0.7rem;color:var(--red,#e5534b);border-color:var(--red,#e5534b);">❌ Marquer refusé</button>` : ''}
-          ${(!d.statut_client || d.statut_client === 'en_attente') ? `<button class="btn btn-outline client-devis-sanssuite-btn" data-app-id="${escapeHtml(d.app_id)}" style="font-size:0.78rem;padding:0.3rem 0.7rem;color:#8a97a8;border-color:#8a97a8;">🚫 Classer sans suite</button>` : ''}
+          <button class="btn btn-outline client-devis-voir-btn" data-app-id="${escapeHtml(d.app_id)}" style="font-size:0.78rem;padding:0.3rem 0.7rem;">Voir le PDF</button>
+          <button class="btn btn-outline client-devis-envoyer-btn" data-app-id="${escapeHtml(d.app_id)}" style="font-size:0.78rem;padding:0.3rem 0.7rem;${d.statut==='envoye'?'color:var(--green,#3fbf6f);border-color:var(--green,#3fbf6f);':''}">${d.statut==='envoye'?'Envoyé':'Envoyer'}</button>
+          ${(d.statut_client !== 'refuse' && d.statut_client !== 'expire') ? `<button class="btn btn-outline client-devis-stock-btn" data-app-id="${escapeHtml(d.app_id)}" style="font-size:0.78rem;padding:0.3rem 0.7rem;">Pièces → stock</button>` : ''}
+          ${(!d.statut_client || d.statut_client === 'en_attente') ? `<button class="btn btn-outline client-devis-accepte-btn" data-app-id="${escapeHtml(d.app_id)}" style="font-size:0.78rem;padding:0.3rem 0.7rem;color:var(--green,#3fbf6f);border-color:var(--green,#3fbf6f);">Marquer accepté</button>` : ''}
+          ${(!d.statut_client || d.statut_client === 'en_attente') ? `<button class="btn btn-outline client-devis-refuse-btn" data-app-id="${escapeHtml(d.app_id)}" style="font-size:0.78rem;padding:0.3rem 0.7rem;color:var(--red,#e5534b);border-color:var(--red,#e5534b);">Marquer refusé</button>` : ''}
+          ${(!d.statut_client || d.statut_client === 'en_attente') ? `<button class="btn btn-outline client-devis-sanssuite-btn" data-app-id="${escapeHtml(d.app_id)}" style="font-size:0.78rem;padding:0.3rem 0.7rem;color:#8a97a8;border-color:#8a97a8;">Classer sans suite</button>` : ''}
           ${d.statut_client === 'accepte' ? (
             d.facture_app_id
-              ? `<span class="btn btn-outline" style="font-size:0.78rem;padding:0.3rem 0.7rem;color:var(--green,#3fbf6f);border-color:var(--green,#3fbf6f);">✅ Déjà transformé en facture</span>`
-              : `<button class="btn btn-primary client-devis-transformer-btn" data-app-id="${escapeHtml(d.app_id)}" style="font-size:0.78rem;padding:0.3rem 0.7rem;">🧾 Transformer en facture</button>`
+              ? `<span class="btn btn-outline" style="font-size:0.78rem;padding:0.3rem 0.7rem;color:var(--green,#3fbf6f);border-color:var(--green,#3fbf6f);">Déjà transformé en facture</span>`
+              : `<button class="btn btn-primary client-devis-transformer-btn" data-app-id="${escapeHtml(d.app_id)}" style="font-size:0.78rem;padding:0.3rem 0.7rem;">Transformer en facture</button>`
           ) : ''}
         </div>
       </div>`;
@@ -12133,11 +12138,11 @@ async function renderClientDevisList(c){
         const ok = await envoyerDevisClient(d, c);
         btn.disabled = false;
         if(ok){
-          btn.textContent = '✅ Envoyé';
+          btn.textContent = 'Envoyé';
           btn.style.color = 'var(--green,#3fbf6f)';
           btn.style.borderColor = 'var(--green,#3fbf6f)';
         } else {
-          btn.textContent = '📧 Envoyer';
+          btn.textContent = 'Envoyer';
         }
       });
     });
@@ -12154,7 +12159,7 @@ async function renderClientDevisList(c){
           const dv = devisLight.find(x => x.app_id === d.app_id);
           if(dv){ dv.statut_client = 'accepte'; dv.date_reponse_client = dateJour; }
           synchroStatutsEnDevis();
-          showToast('Devis marqué comme accepté ✓');
+          showToast('Devis marqué comme accepté');
           await renderClientDevisList(c);
         }catch(e){
           console.error('Erreur marquage devis accepté :', e);
@@ -12174,7 +12179,7 @@ async function renderClientDevisList(c){
         btn.disabled = true;
         try{
           await classerDevisSansSuite(d.app_id, d.rapport_app_id, motif, 'refuse');
-          showToast('Devis marqué comme refusé ✓');
+          showToast('Devis marqué comme refusé');
           await renderClientDevisList(c);
         }catch(e){
           console.error('Erreur marquage devis refusé :', e);
@@ -12200,7 +12205,7 @@ async function renderClientDevisList(c){
         btn.disabled = true;
         try{
           await classerDevisSansSuite(d.app_id, d.rapport_app_id, 'Sans suite — classé manuellement');
-          showToast('Devis classé sans suite ✓');
+          showToast('Devis classé sans suite');
           await renderClientDevisList(c);
         }catch(e){
           console.error('Erreur classement devis sans suite :', e);
@@ -12247,7 +12252,7 @@ async function envoyerDevisClient(d, c){
     if(error) throw error;
     await sb.from('devis').update({ statut: 'envoye' }).eq('app_id', d.app_id);
     d.statut = 'envoye';
-    showToast('Devis envoyé au client par email ✓');
+    showToast('Devis envoyé au client par email');
     return true;
   }catch(e){
     console.error('Erreur envoi devis client :', e);
@@ -12285,7 +12290,7 @@ async function transformerDevisEnFacture(d, c){
 
     await sb.from('devis').update({ facture_app_id: factureAppId }).eq('app_id', d.app_id);
 
-    showToast(`Facture ${numero} créée à partir du devis ✓`);
+    showToast(`Facture ${numero} créée à partir du devis`);
     telechargerPdfBase64(pdfBase64, `facture-${numero}.pdf`);
     await renderClientDevisList(c);
   }catch(e){
@@ -12376,7 +12381,7 @@ document.getElementById('client-form-save').addEventListener('click', async () =
       editingClientId = row.app_id;
     }
     await loadClients();
-    showToast('Client enregistré ✓');
+    showToast('Client enregistré');
     showClientDetail(editingClientId);
     showView('client-detail');
   }catch(e){
@@ -12387,7 +12392,7 @@ document.getElementById('client-form-save').addEventListener('click', async () =
       showToast('Erreur sauvegarde client', true);
     }
   }
-  btn.disabled = false; btn.textContent = 'Enregistrer ✓';
+  btn.disabled = false; btn.textContent = 'Enregistrer';
 });
 
 // --- Suppression ---
@@ -12435,7 +12440,7 @@ function majClientsMode(){
   bc.className = 'btn ' + (clientsModeDevis ? 'btn-outline' : 'btn-primary');
   bd.className = 'btn ' + (clientsModeDevis ? 'btn-primary' : 'btn-outline');
   document.getElementById('devis-filtre-statut').style.display = clientsModeDevis ? 'block' : 'none';
-  document.getElementById('client-search').placeholder = clientsModeDevis ? '🔍 Rechercher un devis (n°, nom du client)…' : '🔍 Rechercher un client (nom, tél, email)…';
+  document.getElementById('client-search').placeholder = clientsModeDevis ? 'Rechercher un devis (n°, nom du client)…' : 'Rechercher un client (nom, tél, email)…';
 }
 
 async function renderTousLesDevis(){
@@ -12476,7 +12481,7 @@ function filtrerAfficherDevis(){
         <span class="badge" style="background:${info.couleur}22;color:${info.couleur};border:1px solid ${info.couleur};font-size:0.72rem;white-space:nowrap;">${info.label}</span>
       </div>
       <div style="font-size:0.85rem;color:var(--text-muted);margin-top:0.2rem;">
-        ${d.montant_total ? parseFloat(d.montant_total).toFixed(2) + ' €' : ''}${d.date_emission ? ' · ' + dateFrLong(d.date_emission) : ''}${d.statut === 'envoye' ? ' · 📤 envoyé' : ''}
+        ${d.montant_total ? parseFloat(d.montant_total).toFixed(2) + ' €' : ''}${d.date_emission ? ' · ' + dateFrLong(d.date_emission) : ''}${d.statut === 'envoye' ? ' · envoyé' : ''}
       </div>
     </div>`;
   }).join('');
@@ -12548,7 +12553,7 @@ document.getElementById('client-search') && document.getElementById('client-sear
         input.value = clientDisplayName(c);
         input.dataset.selectedClientId = c.app_id;
         box.style.display = 'none';
-        showToast('Infos client pré-remplies ✓');
+        showToast('Infos client pré-remplies');
       });
     });
   }
@@ -12569,6 +12574,18 @@ document.getElementById('client-search') && document.getElementById('client-sear
     if(!box.contains(e.target) && e.target !== input) box.style.display = 'none';
   });
 })();
+
+// Client actuellement associé au compte-rendu (rappel sous le champ de recherche)
+function majClientActuelCR(){
+  const el = document.getElementById('f-client-actuel'); if(!el) return;
+  const nom = [document.getElementById('f-prenom')?.value, document.getElementById('f-nom')?.value].filter(Boolean).join(' ').trim();
+  el.textContent = nom ? 'Client actuel : ' + nom : '';
+}
+(function(){
+  const _gts = goToStep;
+  goToStep = function(n){ const r = _gts.apply(this, arguments); try{ if(n === 1) majClientActuelCR(); }catch(e){} return r; };
+})();
+document.getElementById('f-client-results')?.addEventListener('click', () => setTimeout(majClientActuelCR, 0));
 
 // --- Recherche client dans formulaire Nouveau RDV ---
 (function initNewRdvClientSearch(){
@@ -12616,7 +12633,7 @@ document.getElementById('client-search') && document.getElementById('client-sear
         input.value = clientDisplayName(c);
         input.dataset.selectedClientId = c.app_id;
         box.style.display = 'none';
-        showToast('Infos client pré-remplies ✓');
+        showToast('Infos client pré-remplies');
       });
     });
   }
@@ -12675,7 +12692,7 @@ document.getElementById('client-search') && document.getElementById('client-sear
         input.value = clientDisplayName(c);
         input.dataset.selectedClientId = c.app_id;
         box.style.display = 'none';
-        showToast('Infos client pré-remplies ✓');
+        showToast('Infos client pré-remplies');
       });
     });
   }
@@ -12819,7 +12836,7 @@ document.getElementById('signature-clear').addEventListener('click', () => {
 // --- Génération PDF ---
 document.getElementById('attestation-generate').addEventListener('click', async () => {
   const btn = document.getElementById('attestation-generate');
-  btn.disabled = true; btn.textContent = '⏳ Génération…';
+  btn.disabled = true; btn.textContent = 'Génération…';
 
   // Récupérer les données depuis currentDetailReport (plus depuis les champs du formulaire)
   const r = currentDetailReport || {};
@@ -12997,7 +13014,7 @@ document.getElementById('attestation-generate').addEventListener('click', async 
         })
       });
       if(brevoRes.ok){
-        showToast('Attestation envoyée par email ✓');
+        showToast('Attestation envoyée par email');
       } else {
         showToast('PDF généré — échec envoi email', true);
         doc.save(`attestation_${nom}_${prenom}.pdf`);
@@ -13120,7 +13137,7 @@ async function cdInit(root, opts){
   root.innerHTML =
     '<div style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:flex-start;margin-bottom:0.6rem;">' +
       '<div class="cd-chips-a" style="flex:1 1 190px;"></div><div class="cd-chips-m" style="flex:1 1 190px;"></div>' +
-      '<button type="button" class="btn btn-primary cd-add" style="flex:0 0 auto;">➕ Ajouter</button>' +
+      '<button type="button" class="btn btn-primary cd-add" style="flex:0 0 auto;">Ajouter</button>' +
     '</div>' +
     '<input type="search" class="cd-q" placeholder="Filtrer les codes (ex : E24, pompe…)" style="width:100%;display:none;margin-bottom:0.6rem;" autocomplete="off">' +
     '<div class="cd-form" style="display:none;border:1px solid var(--orange);border-radius:10px;padding:0.8rem;margin-bottom:0.8rem;"></div>' +
@@ -13203,9 +13220,9 @@ async function cdInit(root, opts){
             '<span style="font-size:0.8rem;color:var(--text-muted);">' + escapeHtml(c.m) + ' · ' + escapeHtml(c.a) + '</span>' +
             (c.p ? badge(c.o ? 'modifié' : 'perso', '#4a8fd6') : '') + (c.v ? badge('à confirmer', '#c9a227') : '') + '</div>' +
           '<div style="display:flex;gap:0.3rem;">' +
-            (opts.inserer ? '<button type="button" class="btn btn-outline cd-ins" data-i="' + i + '" style="padding:0.2rem 0.6rem;font-size:0.78rem;">➕ Insérer</button>' : '') +
-            '<button type="button" class="btn btn-outline cd-ed" data-i="' + i + '" style="padding:0.2rem 0.6rem;font-size:0.78rem;">✏️</button>' +
-            '<button type="button" class="btn btn-outline cd-del" data-i="' + i + '" title="' + (c.o ? 'Rétablir l\'original' : 'Supprimer') + '" style="padding:0.2rem 0.6rem;font-size:0.78rem;">' + (c.o ? '↩️' : '🗑️') + '</button>' +
+            (opts.inserer ? '<button type="button" class="btn btn-outline cd-ins" data-i="' + i + '" style="padding:0.2rem 0.6rem;font-size:0.78rem;">Insérer</button>' : '') +
+            '<button type="button" class="btn btn-outline cd-ed" data-i="' + i + '" style="padding:0.2rem 0.6rem;font-size:0.78rem;">Modifier</button>' +
+            '<button type="button" class="btn btn-outline cd-del" data-i="' + i + '" title="' + (c.o ? 'Rétablir l\'original' : 'Supprimer') + '" style="padding:0.2rem 0.6rem;font-size:0.78rem;">' + (c.o ? 'Rétablir' : 'Supprimer') + '</button>' +
           '</div>' +
         '</div>' +
         '<div style="margin-top:0.3rem;">' + escapeHtml(c.s) + '</div>' +
@@ -13226,11 +13243,11 @@ async function cdInit(root, opts){
       const ts = d.tests.filter(t => (!fa || t.a === fa) && (!fm || t.m === fm));
       const ns = d.notes.filter(n => (!fa || n.a === fa) && (!fm || n.m === fm));
       if(ts.length || ns.length){
-        h = '<details style="margin-bottom:0.8rem;"><summary style="cursor:pointer;color:var(--orange);font-weight:600;">🧪 Modes test et notes (' + (ts.length + ns.length) + ')</summary>' +
+        h = '<details style="margin-bottom:0.8rem;"><summary style="cursor:pointer;color:var(--orange);font-weight:600;">Modes test et notes (' + (ts.length + ns.length) + ')</summary>' +
           ts.map(t => '<div style="border:1px solid var(--border);border-radius:10px;padding:0.6rem 0.8rem;margin-top:0.5rem;"><strong>' + escapeHtml(t.m) + ' · ' + escapeHtml(t.a) + '</strong>' + (t.v ? badge('à confirmer', '#c9a227') : '') +
             ' <span style="font-size:0.8rem;color:var(--text-muted);">' + escapeHtml(t.p) + '</span>' +
             bloc('Entrée', t.e) + bloc('Détail', t.x) + bloc('Étapes', t.d) + bloc('Sortie', t.o) + bloc('Infos', t.i) + '</div>').join('') +
-          ns.map(n => '<div style="border:1px solid var(--border);border-radius:10px;padding:0.6rem 0.8rem;margin-top:0.5rem;"><strong>📝 ' + escapeHtml(n.m) + ' · ' + escapeHtml(n.a) + '</strong><div style="white-space:pre-wrap;">' + escapeHtml(n.n) + '</div></div>').join('') +
+          ns.map(n => '<div style="border:1px solid var(--border);border-radius:10px;padding:0.6rem 0.8rem;margin-top:0.5rem;"><strong>' + escapeHtml(n.m) + ' · ' + escapeHtml(n.a) + '</strong><div style="white-space:pre-wrap;">' + escapeHtml(n.n) + '</div></div>').join('') +
           '</details>';
       }
     }
@@ -13267,7 +13284,7 @@ async function cdInit(root, opts){
       form.style.display = 'none'; edit = null;
       fa = a; fm = m; q.value = '';
       await cdSauverPerso();
-      chips(); rendre(); showToast('Code enregistré ✓');
+      chips(); rendre(); showToast('Code enregistré');
     });
     form.querySelector(c ? '.cf-s' : '.cf-' + (fa ? (fm ? 'c' : 'm') : 'a')).focus();
   }
@@ -13343,7 +13360,7 @@ async function renderJournee(){
   const creneau = r => r.creneau === 'matin' ? 'Matin' : 'Après-midi';
   const jourTxt = new Date().toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'});
 
-  const nbPieces = (typeof reports !== 'undefined' ? reports : []).filter(r => r && r.piece_recue && !r.piece_posee && r.statue !== 'Terminée').length;
+  const nbPieces = (typeof reports !== 'undefined' ? reports : []).filter(r => r && r.piece_recue && !r.piece_posee && r.statut !== 'Terminée').length;
   const nbDepotsJ = deps.filter(d => d.statut !== 'recupere' && d.statut !== 'abandonne').length;
   const titreJ = document.getElementById('v2-head-sub');
   if(titreJ) titreJ.textContent = jourTxt.charAt(0).toUpperCase() + jourTxt.slice(1) + ' · ' + jour.length + ' RDV' + (nbDepotsJ ? ' · ' + nbDepotsJ + ' en dépôt' : '');
@@ -13463,7 +13480,7 @@ document.getElementById('tab-journee').addEventListener('click', () => { showVie
   if(plus){
     const b = document.createElement('button');
     b.className = 'btn btn-outline'; b.style.cssText = 'text-align:left;padding:1rem;grid-column:1 / -1;';
-    b.textContent = '🚪 Déconnexion';
+    b.textContent = 'Déconnexion';
     b.addEventListener('click', () => document.getElementById('logout-btn').click());
     plus.appendChild(b);
   }
@@ -13518,12 +13535,12 @@ document.getElementById('tab-journee').addEventListener('click', () => { showVie
   document.getElementById('v2-side-new').addEventListener('click', () => { const t = document.getElementById('tab-new'); if(t) t.click(); });
   document.getElementById('v2-side-out').addEventListener('click', () => document.getElementById('logout-btn').click());
   const th = document.getElementById('v2-side-theme');
-  const majTh = () => { th.textContent = document.documentElement.classList.contains('dk') ? '☀ Passer au thème clair' : '☾ Passer au thème sombre'; };
+  const majTh = () => { th.textContent = document.documentElement.classList.contains('dk') ? 'Passer au thème clair' : '☾ Passer au thème sombre'; };
   th.addEventListener('click', () => {
     const sombre = document.documentElement.classList.toggle('dk');
     try{ localStorage.setItem('crtech_theme3', sombre ? 'sombre' : 'clair'); }catch(e){}
     majTh();
-    const tb = document.getElementById('theme-toggle'); if(tb) tb.textContent = sombre ? '🎨 Thème : sombre (cliquer pour passer au clair)' : '🎨 Thème : clair (cliquer pour passer au sombre)';
+    const tb = document.getElementById('theme-toggle'); if(tb) tb.textContent = sombre ? 'Thème : sombre (cliquer pour passer au clair)' : 'Thème : clair (cliquer pour passer au sombre)';
   });
   majTh();
   function sync(){
@@ -13616,9 +13633,9 @@ function v2RelanceDevis(){
       '<div style="font-weight:700;">' + escapeHtml(nom) + ' <span style="font-weight:400;color:#4a5868;">· ' + escapeHtml(d.numero || '') + (dt ? ' · émis le ' + dt : '') + '</span></div>' +
       '<div style="font-size:13px;color:#4a5868;margin:2px 0 8px;">' + escapeHtml(r.appareil || '') + '</div>' +
       '<div style="display:flex;gap:8px;">' +
-      lien('💬 SMS', tel ? 'sms:' + tel + '?&body=' + encodeURIComponent(msg) : '') +
-      lien('✉️ E-mail', r.email ? 'mailto:' + r.email + '?subject=' + encodeURIComponent('Votre devis ' + (d.numero || '')) + '&body=' + encodeURIComponent(msg) : '') +
-      lien('📞 Appeler', tel ? 'tel:' + tel : '') +
+      lien('SMS', tel ? 'sms:' + tel + '?&body=' + encodeURIComponent(msg) : '') +
+      lien('E-mail', r.email ? 'mailto:' + r.email + '?subject=' + encodeURIComponent('Votre devis ' + (d.numero || '')) + '&body=' + encodeURIComponent(msg) : '') +
+      lien('Appeler', tel ? 'tel:' + tel : '') +
       '</div></div>';
   }).join('');
   m.innerHTML = '<div style="background:#fff;color:#0d1b2a;border-radius:20px;padding:20px;max-width:520px;width:100%;max-height:90vh;overflow:auto;">' +
@@ -13660,7 +13677,7 @@ function v2RelanceDevis(){
         const nouveaux = liste.filter(r => !dejaVus.has(r.app_id));
         if(nouveaux.length){
           const r = nouveaux[0];
-          showToast('🔔 Nouveau RDV : ' + (((r.prenom||'') + ' ' + (r.nom||'')).trim() || 'client') + (r.appareil ? ' — ' + r.appareil : '') + (nouveaux.length > 1 ? ' (+' + (nouveaux.length - 1) + ')' : ''));
+          showToast('Nouveau RDV : ' + (((r.prenom||'') + ' ' + (r.nom||'')).trim() || 'client') + (r.appareil ? ' — ' + r.appareil : '') + (nouveaux.length > 1 ? ' (+' + (nouveaux.length - 1) + ')' : ''));
           try{ if(document.getElementById('view-journee').classList.contains('active')) renderJournee(); }catch(e){}
           try{ if(document.getElementById('view-agenda').classList.contains('active')) renderAgenda(); }catch(e){}
         }
@@ -13680,7 +13697,7 @@ function v2RelanceDevis(){
   if(!b) return;
   function maj(){
     const clair = !document.documentElement.classList.contains('dk');
-    b.textContent = clair ? '🎨 Thème : clair (cliquer pour passer au sombre)' : '🎨 Thème : sombre (cliquer pour passer au clair)';
+    b.textContent = clair ? 'Thème : clair (cliquer pour passer au sombre)' : 'Thème : sombre (cliquer pour passer au clair)';
   }
   b.addEventListener('click', () => {
     const sombre = document.documentElement.classList.toggle('dk');
@@ -14435,7 +14452,7 @@ document.getElementById('generer-devis-btn')?.addEventListener('click', e => {
     const s4 = document.createElement('div'); s4.className = 'pp-step';
     s4.innerHTML = `<div style="font-weight:700;margin-bottom:0.5rem;">Signature du client</div>
       <div id="pp-sig-status" style="font-size:0.9rem;margin-bottom:0.8rem;"></div>
-      <button type="button" class="btn btn-secondary" id="pp-sig-btn" style="width:100%;min-height:48px;">✍️ Faire signer le client</button>
+      <button type="button" class="btn btn-secondary" id="pp-sig-btn" style="width:100%;min-height:48px;">Faire signer le client</button>
       <div style="font-size:0.78rem;color:var(--text-muted);margin-top:0.8rem;line-height:1.4;">Obligatoire pour terminer le dossier. La signature est enregistrée dans le dossier avant la validation.</div>`;
     const actions = kids[iAct];
     inner.insertBefore(s4, actions);
@@ -14457,8 +14474,8 @@ document.getElementById('generer-devis-btn')?.addEventListener('click', e => {
       const statut = (document.getElementById('pose-piece-statut') || {}).value;
       const need = statut === 'Terminée';
       const st = document.getElementById('pp-sig-status');
-      if(st) st.innerHTML = sigOk() ? '<span style="color:var(--green);font-weight:700;">✓ Signature enregistrée</span>' : (need ? '<span style="color:var(--red);font-weight:700;">Signature manquante : obligatoire pour terminer</span>' : '<span style="color:var(--text-muted);">Non obligatoire tant que le dossier n\'est pas terminé</span>');
-      const btn = document.getElementById('pp-sig-btn'); if(btn) btn.textContent = sigOk() ? '✍️ Refaire signer le client' : '✍️ Faire signer le client';
+      if(st) st.innerHTML = sigOk() ? '<span style="color:var(--green);font-weight:700;">Signature enregistrée</span>' : (need ? '<span style="color:var(--red);font-weight:700;">Signature manquante : obligatoire pour terminer</span>' : '<span style="color:var(--text-muted);">Non obligatoire tant que le dossier n\'est pas terminé</span>');
+      const btn = document.getElementById('pp-sig-btn'); if(btn) btn.textContent = sigOk() ? 'Refaire signer le client' : 'Faire signer le client';
       save.disabled = (cur === 4) && need && !sigOk();
       save.style.opacity = save.disabled ? '0.45' : '';
     }
