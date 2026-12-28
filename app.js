@@ -5930,7 +5930,7 @@ document.getElementById('agenda-carte-btn').addEventListener('click', async () =
   for(const r of dayRdvs){
     if((r.lat_rdv == null || r.lon_rdv == null) && r.cp && r.ville){
       try{
-        const q = [r.adresse, r.cp, r.ville].filter(Boolean).join(' ');
+        const q = [separerComplementAdresse(r.adresse).rue, r.cp, r.ville].filter(Boolean).join(' ');
         const res = await fetch(`https://data.geopf.fr/geocodage/completion/?text=${encodeURIComponent(q)}&maximumResponses=1&terr=METROPOLE`);
         const data = await res.json();
         const point = data.results && data.results[0];
@@ -6069,7 +6069,7 @@ document.getElementById('agenda-optimize-btn').addEventListener('click', async (
   for(const r of dayRdvs){
     if((r.lat_rdv == null || r.lon_rdv == null) && r.cp && r.ville){
       try{
-        const q = [r.adresse, r.cp, r.ville].filter(Boolean).join(' ');
+        const q = [separerComplementAdresse(r.adresse).rue, r.cp, r.ville].filter(Boolean).join(' ');
         const res = await fetch(`https://data.geopf.fr/geocodage/completion/?text=${encodeURIComponent(q)}&maximumResponses=1&terr=METROPOLE`);
         const data = await res.json();
         const point = data.results && data.results[0];
@@ -6628,7 +6628,7 @@ async function geocoderEtCalculerDistanceRDV(adresse, cp, ville, latConnu, lonCo
   }
   if(!adresse && !cp && !ville) return;
   try{
-    const q = [adresse, cp, ville].filter(Boolean).join(' ');
+    const q = [separerComplementAdresse(adresse).rue, cp, ville].filter(Boolean).join(' ');
     const res = await fetch(`https://data.geopf.fr/geocodage/completion/?text=${encodeURIComponent(q)}&maximumResponses=1&terr=METROPOLE`);
     const data = await res.json();
     const point = data.results && data.results[0];
@@ -9544,8 +9544,36 @@ document.getElementById('detail-email-btn').addEventListener('click', async () =
 // Brouillon auto-sauvegardé en local uniquement (localStorage), au départ du formulaire
 
 // ---------- Waze / Copier adresse / SMS arrivée ----------
+// ---------- Adresse pour le GPS : le complément (bât., étage, code…) saisi dans l'adresse est mis de côté ----------
+// Mots qui annoncent presque toujours un complément (coupe partout)
+const ADR_COMPL_FORT = /\b(b[âa]t(?:iment|\.)?\s*[a-z0-9]?|appt?\.?\s*\d|appartement|app\.?\s*\d|apt\.?\s*\d|[ée]tage|\d+\s*(?:er|e|[eè]me|ème)\s+(?:[ée]t\b|[ée]tage)|[ée]t\.?\s*\d|esc(?:alier|\.)?\s*[a-z0-9]|digicode|interphone|bo[iî]te\s+aux|sonn(?:er|ette)|rdc\b|rez[- ]de[- ]chauss[ée]e|code\s*[:\d]|porte\s+[a-z0-9]\b|porte\s*n)/i;
+// Mots qui peuvent faire partie d'un nom de rue : on ne coupe que s'ils suivent un séparateur
+const ADR_COMPL_FAIBLE = /[,;\/\-–(]\s*(r[ée]sidence|r[ée]s\.|cour|lot|entr[ée]e|chez|derri[èe]re|au fond|porte|portail|portillon|maison|logement)/i;
+function separerComplementAdresse(adresse){
+  const t = String(adresse || '').replace(/\s+/g, ' ').trim();
+  if(!t) return { rue: '', complement: '' };
+  let cut = -1;
+  const f = ADR_COMPL_FORT.exec(t); if(f) cut = f.index;
+  const w = ADR_COMPL_FAIBLE.exec(t); if(w && (cut === -1 || w.index < cut)) cut = w.index;
+  const p = t.indexOf('('); if(p > 0 && (cut === -1 || p < cut)) cut = p;
+  if(cut <= 0) return { rue: t, complement: '' };
+  const rue = t.slice(0, cut).replace(/[\s,;\/\-–(]+$/, '').trim();
+  const complement = t.slice(cut).replace(/^[\s,;\/\-–]+/, '').replace(/^\(|\)$/g, '').trim();
+  // Garde-fou : on ne coupe que s'il reste une vraie rue (au moins 4 lettres)
+  if(rue.replace(/[^a-zà-ÿ]/gi, '').length < 4) return { rue: t, complement: '' };
+  return { rue, complement };
+}
+// « 9 Rue X bât B 3e étage 59470 Ville » -> « 9 Rue X 59470 Ville »
+function adresseGps(addr){
+  const t = String(addr || '').replace(/\s+/g, ' ').trim();
+  const m = t.match(/\b\d{5}\b/);
+  if(!m) return separerComplementAdresse(t).rue;
+  const avant = t.slice(0, m.index), apres = t.slice(m.index);
+  return (separerComplementAdresse(avant).rue + ' ' + apres).replace(/\s+/g, ' ').trim();
+}
+
 function openWaze(addr){
-  const encoded = encodeURIComponent(addr);
+  const encoded = encodeURIComponent(adresseGps(addr));
   window.open('https://waze.com/ul?q=' + encoded + '&navigate=yes', '_blank');
 }
 
@@ -13232,7 +13260,7 @@ function v2IsoToday(){
   const d = new Date();
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 }
-function v2Adresse(r){ return [r.adresse, r.cp, r.ville].filter(Boolean).join(' '); }
+function v2Adresse(r){ return [separerComplementAdresse(r.adresse).rue, r.cp, r.ville].filter(Boolean).join(' '); }
 
 async function renderJournee(){
   const root = document.getElementById('journee-root');
@@ -13829,6 +13857,149 @@ document.getElementById('detail-copy-addr-btn')?.addEventListener('click', () =>
   const r = currentDetailReport; if(!r) return;
   copyAddr(`${r.adresse||''}${r.adresse2 ? ', ' + r.adresse2 : ''} ${r.cp||''} ${r.ville||''}`.trim());
 });
+
+// ==================== FICHE RDV : une action principale, menu « Plus », cartes (piste A) ====================
+// Les boutons existants sont conservés (mêmes identifiants et mêmes écouteurs) : on les range seulement ailleurs.
+(function(){
+  const v = document.getElementById('view-agenda-detail');
+  if(!v) return;
+  const card = v.querySelector('.card');
+  const topRow = card.children[0];
+  const row1 = card.children[1];
+  const row2 = card.children[2];
+  const g = id => document.getElementById(id);
+  const arrivee = g('agenda-detail-sms-arrival-btn');
+  if(!topRow || !row1 || !row2 || !arrivee) return;
+  topRow.style.position = 'relative';
+  const plus = document.createElement('button');
+  plus.type = 'button'; plus.id = 'v2-rdv-plus'; plus.className = 'btn btn-outline';
+  plus.style.cssText = 'padding:0.45rem 0.9rem;font-size:0.88rem;';
+  plus.textContent = 'Plus';
+  plus.setAttribute('aria-expanded', 'false');
+  const menu = document.createElement('div');
+  menu.id = 'v2-rdv-menu';
+  ['agenda-detail-edit-btn', 'agenda-detail-sms-avis', 'agenda-detail-done-btn', 'agenda-detail-absent-btn', 'agenda-detail-cancel-btn', 'agenda-detail-delete-btn']
+    .forEach(id => { const b = g(id); if(b) menu.appendChild(b); });
+  const copie = document.createElement('button');
+  copie.type = 'button'; copie.className = 'btn btn-outline'; copie.textContent = "Copier l'adresse";
+  copie.addEventListener('click', () => {
+    const r = currentAgendaRdv; if(!r) return;
+    copyAddr(`${r.adresse || ''}${r.adresse2 ? ', ' + r.adresse2 : ''} ${r.cp || ''} ${r.ville || ''}`.trim());
+  });
+  menu.insertBefore(copie, menu.firstChild);
+  topRow.appendChild(plus);
+  topRow.appendChild(menu);
+  plus.addEventListener('click', e => { e.stopPropagation(); const on = menu.classList.toggle('on'); plus.setAttribute('aria-expanded', on ? 'true' : 'false'); });
+  document.addEventListener('click', () => { menu.classList.remove('on'); plus.setAttribute('aria-expanded', 'false'); });
+  // En-tête (nom, statut, date) et bouton principal
+  const head = document.createElement('div');
+  head.id = 'v2-rdv-head';
+  card.insertBefore(head, row1);
+  row2.id = 'v2-rdv-main';
+  row2.insertBefore(arrivee, row2.firstChild);
+  arrivee.className = 'btn btn-primary';
+  arrivee.style.cssText = 'flex:1;min-width:200px;';
+  row1.remove();
+  const skip = document.createElement('button');
+  skip.type = 'button'; skip.id = 'v2-rdv-skip'; skip.className = 'v2-lien-btn';
+  skip.textContent = 'Passer directement au compte-rendu';
+  skip.addEventListener('click', () => g('agenda-detail-create-cr').click());
+  card.insertBefore(skip, g('agenda-detail-content'));
+  arrivee.addEventListener('click', () => {
+    const r = currentAgendaRdv; if(!r) return;
+    (window._v2Arrive = window._v2Arrive || {})[r.app_id] = true;
+    setTimeout(v2RdvAgencer, 0);
+  });
+})();
+
+function v2SansPicto(b){
+  if(b && !b.children.length) b.textContent = b.textContent.replace(/^[^\wÀ-ÿ]+/, '').trim();
+}
+function v2RdvAgencer(){
+  const r = currentAgendaRdv;
+  const g = id => document.getElementById(id);
+  if(!r || !g('v2-rdv-head')) return;
+  ['agenda-detail-sms-arrival-btn', 'agenda-detail-sms-avis', 'agenda-detail-edit-btn', 'agenda-detail-cancel-btn', 'agenda-detail-absent-btn', 'agenda-detail-done-btn', 'agenda-detail-create-cr', 'agenda-detail-resume-cr', 'agenda-detail-view-cr', 'agenda-detail-delete-btn'].forEach(id => v2SansPicto(g(id)));
+  // En-tête
+  const typeLab = { pose_piece: 'Pose pièce', diagnostic: 'Diagnostic', sav: 'SAV' }[r.type_rdv] || 'Diagnostic';
+  const st = r.statut === 'effectue' ? ['green', 'Effectué'] : r.statut === 'annule' ? ['red', 'Annulé'] : r.statut === 'absent' ? ['red', 'Client absent'] : ['orange', 'En attente'];
+  g('v2-rdv-head').innerHTML =
+    `<div class="detail-title" style="margin:0;">${escapeHtml(`${r.prenom || ''} ${r.nom || ''}`.trim() || 'Client')}</div>` +
+    `<div class="detail-sub">${escapeHtml([dateFrLong(r.date), RDV_SLOT_LABELS[r.creneau] || r.creneau, typeLab].filter(Boolean).join(' · '))}</div>` +
+    `<span class="badge ${st[0]}" style="margin-top:0.4rem;display:inline-block;">${st[1]}</span>`;
+  // Bouton principal selon l'avancement
+  const linked = !!r._linkedReportFound;
+  const arrivee = g('agenda-detail-sms-arrival-btn'), creer = g('agenda-detail-create-cr'), voir = g('agenda-detail-view-cr');
+  const arrive = !!(window._v2Arrive && window._v2Arrive[r.app_id]);
+  const clos = r.statut === 'annule' || r.statut === 'absent';
+  const montrerArrivee = !clos && !linked && r.statut !== 'effectue' && !arrive;
+  arrivee.style.display = montrerArrivee ? 'inline-flex' : 'none';
+  if(clos || linked) creer.style.display = 'none';
+  else creer.style.display = montrerArrivee ? 'none' : 'inline-flex';
+  if(clos) voir.style.display = linked ? 'inline-flex' : 'none';
+  g('v2-rdv-skip').style.display = montrerArrivee ? 'block' : 'none';
+  // Cartes
+  const cont = g('agenda-detail-content');
+  if(!cont || cont.querySelector('.v2-rdv-card')) return;
+  const lignes = {};
+  [...cont.children].forEach(el => {
+    if(el.querySelector('.btn[onclick*="openWaze"], .btn[onclick*="copyAddr"]')){ el.remove(); return; }
+    const lab = el.firstElementChild && el.firstElementChild.textContent.trim();
+    if(lab && el.children.length === 2) lignes[lab] = el;
+  });
+  ['Statut', 'Date', 'Créneau', 'Type', 'Client'].forEach(k => { if(lignes[k]) lignes[k].remove(); });
+  // Adresse : lien Waze sur l'adresse « propre », complément affiché à part
+  const sep = separerComplementAdresse(r.adresse);
+  const compl = [sep.complement, r.adresse2].filter(Boolean).join(' — ');
+  const adrLigne = lignes['Adresse'];
+  if(adrLigne){
+    const val = adrLigne.children[1];
+    const propre = [sep.rue, [r.cp, r.ville].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+    val.innerHTML = '<a href="#" class="v2-lien-adresse" role="link">' + escapeHtml(propre) + '</a>';
+    val.firstChild.addEventListener('click', e => { e.preventDefault(); openWaze(`${r.adresse || ''} ${r.cp || ''} ${r.ville || ''}`); });
+  }
+  let complLigne = null;
+  if(compl){
+    complLigne = document.createElement('div');
+    complLigne.style.cssText = 'margin-bottom:0.7rem;';
+    complLigne.innerHTML = '<div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted,#778);">Accès / complément</div><div class="v2-compl">' + escapeHtml(compl) + '</div>';
+  }
+  function carte(titre, noms, extra){
+    const els = noms.map(n => lignes[n]).filter(Boolean);
+    if(extra) els.splice(extra.apres, 0, extra.el);
+    if(!els.length) return null;
+    const c = document.createElement('div');
+    c.className = 'v2-rdv-card';
+    if(titre) c.innerHTML = '<div class="v2-pose-titre">' + titre + '</div>';
+    els.forEach(e => c.appendChild(e));
+    return c;
+  }
+  const idxAdr = ['Téléphone', 'Email', 'Adresse'].filter(n => lignes[n]).length;
+  const cartes = [
+    carte('Client', ['Téléphone', 'Email', 'Adresse', 'Distance depuis Lens'], complLigne ? { apres: idxAdr, el: complLigne } : null),
+    carte('Appareil', ['Appareils']),
+    carte('Notes', ['Note pour le technicien', "Preuve d'absence", 'Photo de la plaque signalétique']),
+    carte('Confirmation par email', ['Confirmation email'])
+  ].filter(Boolean);
+  // Ce qui reste (lignes inattendues) est conservé à la suite
+  const reste = [...cont.children];
+  cont.innerHTML = '';
+  cartes.forEach(c => cont.appendChild(c));
+  reste.forEach(el => { if(!el.isConnected && !el.closest('.v2-rdv-card')) cont.appendChild(el); });
+  const lab = cont.querySelector('.v2-rdv-card [style*="uppercase"]');
+  const appCard = [...cont.querySelectorAll('.v2-rdv-card')].find(c => c.firstElementChild && c.firstElementChild.textContent === 'Appareil');
+  if(appCard){ const l = appCard.children[1] && appCard.children[1].firstElementChild; if(l && l.textContent.trim() === 'Appareils') l.style.display = 'none'; }
+  const confCard = [...cont.querySelectorAll('.v2-rdv-card')].find(c => c.firstElementChild && /Confirmation/.test(c.firstElementChild.textContent));
+  if(confCard){ const l = confCard.children[1] && confCard.children[1].firstElementChild; if(l) l.style.display = 'none'; const rb = confCard.querySelector('#renvoyer-confirmation-btn'); if(rb){ rb.classList.add('v2-lien-btn'); rb.style.cssText = ''; v2SansPicto(rb); } }
+}
+(function(){
+  const _sad = showAgendaDetail;
+  showAgendaDetail = async function(){
+    const res = await _sad.apply(this, arguments);
+    try{ v2RdvAgencer(); }catch(e){ console.error('Fiche RDV :', e); }
+    return res;
+  };
+})();
 
 // ==================== PHRASES RAPIDES POUR LE RAPPORT ====================
 (function(){
