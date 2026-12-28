@@ -2130,7 +2130,7 @@ function renderStockPlate(type, arr, listEl, emptyEl){
       const n = qte(p);
       const cls = n <= 0 ? 'red' : (n === 1 ? 'orange' : 'green');
       return `
-      <div class="list-item" data-stock-id="${escapeHtml(p.app_id)}" data-stock-type="${type}" style="cursor:pointer;${col}">
+      <div class="list-item stock-row" data-stock-id="${escapeHtml(p.app_id)}" data-stock-type="${type}" style="cursor:pointer;${col}">
         <div style="min-width:0;">
           <strong style="display:block;">${escapeHtml(p.nom || '')}</strong>
           ${p.ref ? `<div style="color:var(--text-muted);font-size:0.8rem;margin-top:0.15rem;">Réf. ${escapeHtml(String(p.ref).replace(/^#/, ''))}</div>` : ''}
