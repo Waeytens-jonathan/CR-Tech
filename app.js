@@ -13644,6 +13644,125 @@ function v2Historique(r, c){
   };
 })();
 
+// ==================== FICHE DOSSIER EN ONGLETS (Suivi / Client / Appareil / Facture) ====================
+// Couche additive : les blocs existants sont simplement regroupés (leurs champs, identifiants et écouteurs sont conservés).
+function v2DetailChipsDepuisSelect(sel){
+  if(!sel || sel.dataset.v2chips) return;
+  if(sel.options.length > 7) return;
+  sel.dataset.v2chips = '1';
+  const box = document.createElement('div');
+  box.className = 'v2-chips v2-chipsel';
+  const emo = /[\u{1F300}-\u{1FAFF}\u2300-\u23FF\u2600-\u27BF\u2B00-\u2BFF]\uFE0F?\s*/gu;
+  function maj(){
+    box.innerHTML = [...sel.options].map(o => `<button type="button" class="v2-chip${o.value === sel.value ? ' on' : ''}" data-v="${escapeHtml(o.value)}">${escapeHtml(o.textContent.replace(emo, '').trim())}</button>`).join('');
+  }
+  box.addEventListener('click', e => {
+    const b = e.target.closest('[data-v]'); if(!b) return;
+    sel.value = b.dataset.v;
+    sel.dispatchEvent(new Event('input', { bubbles: true }));
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+    maj();
+  });
+  sel.addEventListener('change', maj);
+  sel.style.display = 'none';
+  sel.insertAdjacentElement('afterend', box);
+  maj();
+}
+function v2DetailOptions(c){
+  const premiere = c.querySelector('#quick-exclu-impaye')?.closest('.checkbox-row');
+  const actions = c.querySelector('#quick-update-btn')?.closest('.actions');
+  if(!premiere || !actions || premiere.parentNode !== actions.parentNode) return;
+  const corps = document.createElement('div');
+  corps.className = 'v2-opts-body';
+  corps.style.display = 'none';
+  const lot = [];
+  for(let n = premiere; n && n !== actions; n = n.nextElementSibling) lot.push(n);
+  const tog = document.createElement('button');
+  tog.type = 'button';
+  tog.className = 'v2-opts-toggle';
+  premiere.parentNode.insertBefore(tog, premiere);
+  premiere.parentNode.insertBefore(corps, premiere);
+  lot.forEach(n => corps.appendChild(n));
+  function maj(){
+    const nb = corps.querySelectorAll('input[type=checkbox]:checked').length;
+    const ouvert = corps.style.display !== 'none';
+    tog.innerHTML = `<span>Options du dossier${nb ? ' · ' + nb + ' active' + (nb > 1 ? 's' : '') : ''}</span><span>${ouvert ? 'Fermer' : 'Ouvrir'}</span>`;
+    tog.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+  }
+  tog.addEventListener('click', () => { corps.style.display = corps.style.display === 'none' ? '' : 'none'; maj(); });
+  corps.addEventListener('change', maj);
+  maj();
+}
+function v2DetailOnglets(r, container){
+  if(container) return;
+  const c = document.getElementById('detail-content');
+  if(!c || !r || c.querySelector('.v2-dtabs')) return;
+  const kids = [...c.children];
+  const panes = { suivi: [], client: [], appareil: [], facture: [] };
+  let apresClient = false;
+  kids.forEach(el => {
+    const h3 = el.matches('.detail-section') ? el.querySelector(':scope > h3') : null;
+    const t = h3 ? h3.textContent.trim() : '';
+    let k;
+    if(el.classList.contains('v2-hist') || t === 'Client') k = 'client';
+    else if(t === 'Appareil' || t === 'Plaque signalétique' || t === 'Diagnostic & intervention' || /^Pièce/.test(t) || /^Photos/.test(t)) k = 'appareil';
+    else if(t === 'Facturation' || t === 'Notes' || t === 'Signature client' || /^Complément/.test(t)) k = 'facture';
+    else if(t === 'Suivi du dossier') k = 'suivi';
+    else k = apresClient ? 'facture' : 'suivi';
+    if(t === 'Client') apresClient = true;
+    panes[k].push(el);
+  });
+  const defs = [['suivi', 'Suivi'], ['client', 'Client'], ['appareil', 'Appareil'], ['facture', 'Facture']];
+  const id = r.app_id || r.id;
+  const tabs = document.createElement('div');
+  tabs.className = 'v2-dtabs';
+  tabs.setAttribute('role', 'tablist');
+  tabs.innerHTML = defs.map(d => `<button type="button" class="v2-dtab" role="tab" data-t="${d[0]}">${d[1]}</button>`).join('');
+  const addr = `${r.adresse||''} ${r.cp||''} ${r.ville||''}`.trim();
+  const tel = String(r.tel || r['tel-interlocuteur'] || '').replace(/[^\d+]/g, '');
+  const contact = document.createElement('div');
+  contact.className = 'v2-contact';
+  contact.innerHTML =
+    (tel ? `<a class="btn btn-outline" href="tel:${escapeHtml(tel)}">Appeler</a><a class="btn btn-outline" href="sms:${escapeHtml(tel)}">Message</a>` : '') +
+    (addr ? `<button type="button" class="btn btn-outline v2-contact-waze">Waze</button>` : '');
+  if(!contact.children.length) contact.style.display = 'none';
+  contact.style.gridTemplateColumns = 'repeat(' + Math.max(1, contact.children.length) + ',1fr)';
+  contact.querySelector('.v2-contact-waze')?.addEventListener('click', () => openWaze(addr));
+  c.appendChild(contact);
+  c.appendChild(tabs);
+  const elems = {};
+  defs.forEach(d => {
+    const p = document.createElement('div');
+    p.className = 'v2-dpane';
+    p.dataset.p = d[0];
+    panes[d[0]].forEach(el => p.appendChild(el));
+    c.appendChild(p);
+    elems[d[0]] = p;
+  });
+  function montrer(n){
+    window._v2DetTab = { id, tab: n };
+    defs.forEach(d => {
+      elems[d[0]].style.display = d[0] === n ? '' : 'none';
+      const b = tabs.querySelector(`[data-t="${d[0]}"]`);
+      b.classList.toggle('on', d[0] === n);
+      b.setAttribute('aria-selected', d[0] === n ? 'true' : 'false');
+    });
+  }
+  tabs.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if(b) montrer(b.dataset.t); });
+  ['quick-statut', 'quick-paiement', 'quick-piece-suivi', 'quick-type-client'].forEach(i => v2DetailChipsDepuisSelect(c.querySelector('#' + i)));
+  v2DetailOptions(c);
+  const memo = window._v2DetTab;
+  montrer(memo && memo.id === id && elems[memo.tab] ? memo.tab : 'suivi');
+}
+(function(){
+  const _rdc2 = renderDetailContent;
+  renderDetailContent = function(r, container){
+    const res = _rdc2.apply(this, arguments);
+    try{ v2DetailOnglets(r, container); }catch(e){ console.error('Fiche en onglets :', e); }
+    return res;
+  };
+})();
+
 // ==================== PHRASES RAPIDES POUR LE RAPPORT ====================
 (function(){
   const ta = document.getElementById('f-travaux');
