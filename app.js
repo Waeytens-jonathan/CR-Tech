@@ -13318,6 +13318,31 @@ document.getElementById('tab-journee').addEventListener('click', () => { showVie
   }).observe(document.body, {subtree:true, attributes:true, attributeFilter:['class']});
 })();
 
+// ==================== DOSSIER OUVERT SURLIGNÉ DANS LA LISTE (ordinateur) ====================
+(function(){
+  const LISTES = ['view-list','view-depot','view-clients'];
+  let sel = null; // {vue, sig}
+  const sigDe = el => (el.innerText || '').split('\n').map(t => t.trim()).filter(Boolean).slice(0, 2).join('|');
+  function marquer(){
+    LISTES.forEach(id => {
+      const v = document.getElementById(id); if(!v) return;
+      v.querySelectorAll('.list-item.v2-sel').forEach(e => { if(!sel || sel.vue !== id || sigDe(e) !== sel.sig || !document.body.classList.contains('v2-split')) e.classList.remove('v2-sel'); });
+    });
+    if(!sel || !document.body.classList.contains('v2-split')) return;
+    const v = document.getElementById(sel.vue); if(!v) return;
+    v.querySelectorAll('.list-item').forEach(e => { if(!e.classList.contains('v2-sel') && sigDe(e) === sel.sig) e.classList.add('v2-sel'); });
+  }
+  document.addEventListener('click', ev => {
+    const it = ev.target.closest && ev.target.closest('.list-item');
+    if(!it) return;
+    const v = it.closest('.view'); if(!v || LISTES.indexOf(v.id) < 0) return;
+    sel = {vue: v.id, sig: sigDe(it)};
+    setTimeout(marquer, 60);
+  }, true);
+  let t = null;
+  new MutationObserver(() => { clearTimeout(t); t = setTimeout(marquer, 40); }).observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:['class']});
+})();
+
 // ==================== RELANCE DES DEVIS SANS RÉPONSE (message prêt à envoyer) ====================
 function v2RelanceDevis(){
   const enAttente = (typeof devisLight !== 'undefined' ? devisLight : []).filter(d => d.statut_client === 'en_attente');
