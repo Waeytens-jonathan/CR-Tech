@@ -8256,6 +8256,14 @@ document.getElementById('save-btn').addEventListener('click', async () => {
   const data = await saveCurrentReport();
   if(!data) return;
   showToast('Compte-rendu enregistré');
+  // Statut « En devis » sans devis : on propose le devis rapide, avec la pièce et les montants saisis
+  try{
+    const rd = reports.find(x => x.id === data.id) || data;
+    if(data.statut === 'En_devis' && typeof ouvrirDevisRapide === 'function' && !devisLight.find(d => d.rapport_app_id === rd.id)){
+      ouvrirDevisRapide(rd, avancerAppareilSuivantOuTerminer);
+      return;
+    }
+  }catch(e){ console.error('Devis rapide :', e); }
   avancerAppareilSuivantOuTerminer();
 });
 
@@ -14190,18 +14198,6 @@ function ouvrirDevisRapide(r, apres){
   ecranEdition();
 }
 
-// Étape 3 du compte-rendu : « Enregistrer et préparer le devis »
-document.getElementById('v2-dq-start')?.addEventListener('click', async () => {
-  const b = document.getElementById('v2-dq-start');
-  b.disabled = true;
-  try{
-    const data = await saveCurrentReport();
-    if(!data) return;
-    showToast('Compte-rendu enregistré');
-    const r = reports.find(x => x.id === data.id) || data;
-    ouvrirDevisRapide(r, avancerAppareilSuivantOuTerminer);
-  }finally{ b.disabled = false; }
-});
 // Fiche dossier « En devis » sans devis : le bouton habituel ouvre le devis rapide (l'ancien reste via « Modifier en détail »)
 document.getElementById('generer-devis-btn')?.addEventListener('click', e => {
   if(window._v2DqAncien || !currentDetailReport) return;
