@@ -3596,7 +3596,7 @@ function generateFacturePdf(r, numero, lignes, montantTotal, dateEmission, remis
   doc.text('Garanties', margin, y);
   y += 5;
   doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(90,90,90);
-  const garLines = doc.splitTextToSize("Main d'œuvre garantie 15 jours à compter de la date d'intervention. Pièces posées : garantie légale de conformité et garantie des vices cachés applicables selon les conditions du fabricant. Conditions générales de vente complètes disponibles sur technikhome.fr/cgv.html", W-margin*2);
+  const garLines = doc.splitTextToSize("Main d'œuvre garantie 15 jours à compter de la date d'intervention. Pièces posées : garanties 3 mois à compter de la date d'intervention, sans préjudice de la garantie légale de conformité et de la garantie des vices cachés. Conditions générales de vente complètes disponibles sur technikhome.fr/cgv.html", W-margin*2);
   doc.text(garLines, margin, y);
   y += garLines.length*4 + 6;
 
