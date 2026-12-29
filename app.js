@@ -13755,6 +13755,7 @@ function v2RelanceDevis(){
 // ==================== ALERTE NOUVEAUX RDV (pris depuis le site) ====================
 (function(){
   let dejaVus = null;
+  let dejaAttente = null;
   function badges(n){
     const cibles = [document.querySelector('#v2-side [data-k="agenda"]'), document.querySelector('#v2-nav [data-nav="agenda"]')];
     cibles.forEach(c => {
@@ -13768,15 +13769,28 @@ function v2RelanceDevis(){
   async function verifier(){
     if(document.hidden || typeof sb === 'undefined' || typeof RDV_TABLE === 'undefined') return;
     try{
-      let { data, error } = await sb.from(RDV_TABLE).select('app_id,nom,prenom,appareil,statut,vu,a_confirmer,confirme_le').eq('vu', false);
-      if(error && /a_confirmer|confirme_le/.test(error.message || '')){
+      let { data, error } = await sb.from(RDV_TABLE).select('app_id,nom,prenom,appareil,statut,vu,a_confirmer,confirme_le,confirmation_expire').eq('vu', false);
+      if(error && /a_confirmer|confirme_le|confirmation_expire/.test(error.message || '')){
         // Script SQL de confirmation pas encore lancé : requête comme avant
         ({ data, error } = await sb.from(RDV_TABLE).select('app_id,nom,prenom,appareil,statut,vu').eq('vu', false));
       }
       if(error || !data) return;
-      // Les demandes du site non confirmées ne déclenchent ni badge ni notification
+      // Les demandes du site non confirmées restent hors de l'agenda ; tant que le délai court, elles sont signalées à part
       const liste = data.filter(r => r.statut !== 'annule' && r.statut !== 'effectue' && !rdvNonConfirme(r));
-      badges(liste.length);
+      const maintenant = Date.now();
+      const attente = data.filter(r => r.statut !== 'annule' && rdvNonConfirme(r) &&
+        (!r.confirmation_expire || new Date(r.confirmation_expire).getTime() > maintenant));
+      badges(liste.length + attente.length);
+      const idsAttente = new Set(attente.map(r => r.app_id));
+      if(dejaAttente){
+        const nvAttente = attente.filter(r => !dejaAttente.has(r.app_id));
+        if(nvAttente.length){
+          const r = nvAttente[0];
+          showToast('Client en attente de confirmation : ' + (((r.prenom||'') + ' ' + (r.nom||'')).trim() || 'client') + (r.appareil ? ' — ' + r.appareil : '') + (nvAttente.length > 1 ? ' (+' + (nvAttente.length - 1) + ')' : ''));
+          try{ if(document.getElementById('view-agenda').classList.contains('active')) renderAgenda(); }catch(e){}
+        }
+      }
+      dejaAttente = idsAttente;
       const ids = new Set(liste.map(r => r.app_id));
       if(dejaVus){
         const nouveaux = liste.filter(r => !dejaVus.has(r.app_id));
