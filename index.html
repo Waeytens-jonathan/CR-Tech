@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-<link rel="stylesheet" href="styles.css?v=20261229a">
+<link rel="stylesheet" href="styles.css?v=20261229b">
 <style>
 #v2-nav{display:none}
 @media (max-width:760px){
@@ -573,6 +573,9 @@ div:has(>input[type=date]),div:has(>input[type=time]){min-width:0}
         <button id="agenda-next-week" class="btn btn-outline" style="padding:0.5rem 1rem;font-size:1.1rem;">›</button>
       </div>
       <button id="agenda-today-btn" class="btn btn-outline" style="width:100%;margin-bottom:0.7rem;font-size:0.85rem;padding:0.4rem;">Aujourd'hui</button>
+
+      <!-- Demandes du site à confirmer par email -->
+      <div id="agenda-a-confirmer" style="display:none;margin-bottom:0.7rem;padding:0.7rem 0.8rem;border:1px solid var(--border);border-radius:10px;"></div>
 
       <!-- Mémo dépôts du jour -->
       <div id="agenda-memo-widget" style="margin-bottom:0.7rem;"></div>
@@ -1838,6 +1841,27 @@ div:has(>input[type=date]),div:has(>input[type=time]){min-width:0}
           </div>
           <p style="font-size:0.75rem;color:var(--text-muted);margin:0;">Laissez vide pour une fermeture sans date de fin connue.</p>
           </div>
+          <div style="margin-top:1.1rem;padding-top:0.9rem;border-top:1px solid var(--border);">
+            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.6rem;">Confirmation des rendez-vous du site</div>
+            <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.8rem;">
+              <input type="checkbox" id="p-confirm-active" style="width:1.1rem;height:1.1rem;">
+              <label for="p-confirm-active" style="font-size:0.85rem;">Demander la confirmation par email au client</label>
+            </div>
+            <div style="margin-bottom:0.6rem;">
+              <label style="font-size:0.8rem;display:block;margin-bottom:0.3rem;">Délai avant libération du créneau</label>
+              <select id="p-confirm-delai" style="width:100%;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);box-sizing:border-box;">
+                <option value="15">15 minutes</option>
+                <option value="30">30 minutes</option>
+                <option value="60">1 heure</option>
+                <option value="120">2 heures</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.6rem;">
+              <input type="checkbox" id="p-confirm-connus" style="width:1.1rem;height:1.1rem;">
+              <label for="p-confirm-connus" style="font-size:0.85rem;">Confirmer d'office les clients déjà connus</label>
+            </div>
+            <p style="font-size:0.75rem;color:var(--text-muted);margin:0;">Concerne uniquement les demandes faites sur technikhome.fr. Les rendez-vous que vous créez vous-même dans CR-Tech ne demandent jamais de confirmation. Désactivé, le site fonctionne comme avant.</p>
+          </div>
         </div>
       </div>
 
@@ -2356,7 +2380,7 @@ div:has(>input[type=date]),div:has(>input[type=time]){min-width:0}
   <button data-nav="depot"><span class="ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v10M8 9.5l4 4 4-4"/><path d="M3.5 14.5h5l1.2 2.5h4.6l1.2-2.5h5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 3.5 19z"/></svg></span>Dépôts</button>
   <button data-nav="plus"><span class="ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg></span>Plus</button>
 </nav>
-<script src="app.js?v=20261229a"></script>
+<script src="app.js?v=20261229b"></script>
 
 <!-- ===================== MODALE SMS ARRIVÉE ===================== -->
 <div id="sms-arrival-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;">

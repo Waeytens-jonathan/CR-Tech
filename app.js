@@ -791,15 +791,29 @@ async function ensureFullRdvLoaded(r){
   }
 }
 
+let _colsConfirmationOk = true;
+let rdvsAConfirmer = [];
+const RDV_CONFIRM_COLUMNS = ',a_confirmer,confirme_le,confirmation_expire';
+// Un RDV pris sur le site tant que le client n'a pas cliqué sur le lien reçu par email
+function rdvNonConfirme(r){ return r && r.a_confirmer === true && !r.confirme_le; }
+
 async function loadAgendaFromSupabase(){
   for(let tentative = 1; tentative <= 2; tentative++){
     try{
-      const { data, error } = await sb
+      let res = await sb
         .from(RDV_TABLE)
-        .select(LIGHT_RDV_COLUMNS)
+        .select(LIGHT_RDV_COLUMNS + (_colsConfirmationOk ? RDV_CONFIRM_COLUMNS : ''))
         .order('date', { ascending: true });
-      if(error) throw error;
-      return data || [];
+      if(res.error && _colsConfirmationOk && /a_confirmer|confirme_le|confirmation_expire/.test(res.error.message || '')){
+        // Script SQL de confirmation pas encore lancé : on charge comme avant
+        _colsConfirmationOk = false;
+        res = await sb.from(RDV_TABLE).select(LIGHT_RDV_COLUMNS).order('date', { ascending: true });
+      }
+      if(res.error) throw res.error;
+      const tous = res.data || [];
+      // Les demandes non confirmées restent hors de l'agenda (et ne créent pas de fiche client)
+      rdvsAConfirmer = tous.filter(rdvNonConfirme);
+      return tous.filter(r => !rdvNonConfirme(r));
     }catch(e){
       console.error(`Erreur chargement agenda (tentative ${tentative}) :`, e, JSON.stringify(e, Object.getOwnPropertyNames(e)));
       if(tentative === 1){
@@ -811,6 +825,63 @@ async function loadAgendaFromSupabase(){
         return [];
       }
     }
+  }
+}
+
+
+// Demandes du site en attente de confirmation par email (hors agenda)
+function renderRdvsAConfirmer(){
+  const box = document.getElementById('agenda-a-confirmer');
+  if(!box) return;
+  const limite = Date.now() - 4 * 24 * 3600 * 1000; // on n'affiche que les 4 derniers jours
+  const liste = (rdvsAConfirmer || []).filter(r => !r.created_at || new Date(r.created_at).getTime() > limite)
+    .sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+  if(!liste.length){ box.style.display = 'none'; box.innerHTML = ''; return; }
+  const maintenant = Date.now();
+  const hh = iso => new Date(iso).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+  const lignes = liste.map(r => {
+    const exp = r.confirmation_expire ? new Date(r.confirmation_expire).getTime() : 0;
+    const enCours = exp > maintenant;
+    const statut = enCours ? 'En attente du client, jusqu\'à ' + hh(r.confirmation_expire)
+                           : 'Non confirmé, créneau libéré';
+    const nom = [r.prenom, r.nom].filter(Boolean).join(' ') || 'Sans nom';
+    const quand = (r.date ? dateFrLong(r.date) : '') + (r.creneau ? ' · ' + (r.creneau === 'matin' ? 'matin' : 'après-midi') : '');
+    return '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;padding:0.5rem 0;border-top:1px solid var(--border);">'
+      + '<div style="min-width:0;flex:1 1 auto;">'
+      + '<div style="font-size:0.88rem;font-weight:700;overflow-wrap:anywhere;">' + escapeHtml(nom) + (r.appareil ? ' <span style="font-weight:400;color:var(--text-muted);">· ' + escapeHtml(r.appareil) + '</span>' : '') + '</div>'
+      + '<div style="font-size:0.78rem;color:var(--text-muted);">' + escapeHtml(quand) + '</div>'
+      + '<div style="font-size:0.78rem;color:' + (enCours ? 'var(--accent,#f5a623)' : 'var(--text-muted)') + ';">' + statut + '</div>'
+      + '</div>'
+      + '<button type="button" class="btn btn-outline" data-confirmer-rdv="' + escapeHtml(r.app_id) + '" style="flex:0 0 auto;padding:0.4rem 0.8rem;font-size:0.8rem;">Confirmer</button>'
+      + '</div>';
+  }).join('');
+  box.innerHTML = '<div style="font-weight:700;font-size:0.88rem;margin-bottom:0.2rem;">Demandes à confirmer (' + liste.length + ')</div>'
+    + '<div style="font-size:0.76rem;color:var(--text-muted);margin-bottom:0.2rem;">Le client doit cliquer sur le lien reçu par email. Elles n\'apparaissent pas dans l\'agenda tant qu\'elles ne sont pas confirmées.</div>'
+    + lignes;
+  box.style.display = 'block';
+  box.querySelectorAll('[data-confirmer-rdv]').forEach(btn => btn.addEventListener('click', () => confirmerRdvManuellement(btn.getAttribute('data-confirmer-rdv'), btn)));
+}
+
+// Confirmation à la main (par exemple le client a appelé) : le RDV rejoint l'agenda et le client reçoit l'email habituel
+async function confirmerRdvManuellement(appId, btn){
+  const r = (rdvsAConfirmer || []).find(x => x.app_id === appId);
+  if(!r) return;
+  if(btn){ btn.disabled = true; btn.textContent = 'Confirmation…'; }
+  try{
+    const { error } = await sb.from(RDV_TABLE).update({ confirme_le: new Date().toISOString() }).eq('app_id', appId);
+    if(error) throw error;
+    try{
+      await sb.functions.invoke('send-rdv-confirmation', { body: {
+        app_id: r.app_id, nom: r.nom, prenom: r.prenom, email: r.email, tel: r.tel,
+        date: r.date, creneau: r.creneau, adresse: r.adresse, cp: r.cp, ville: r.ville,
+        appareil: r.appareil, panne: r.panne } });
+    }catch(e){ console.error('Email après confirmation manuelle :', e); }
+    showToast('Rendez-vous confirmé');
+    await renderAgenda();
+  }catch(e){
+    console.error('Erreur confirmation manuelle :', e);
+    showToast('Confirmation impossible', true);
+    if(btn){ btn.disabled = false; btn.textContent = 'Confirmer'; }
   }
 }
 
@@ -839,6 +910,7 @@ async function renderAgenda(){
   ]);
   updateAgendaBadge();
   renderAgendaList();
+  renderRdvsAConfirmer();
   rattacherRdvsAuxClients();
 }
 
@@ -10662,6 +10734,11 @@ document.getElementById('tab-parametres') && document.getElementById('tab-parame
   document.getElementById('p-alerte-avis-active').checked = params.alerteFauxAvisActive || false;
   document.getElementById('p-alerte-avis-texte').value    = params.alerteFauxAvisTexte || '';
   document.getElementById('p-urssaf-taux').value = params.urssafTaux ?? 20;
+  { const ca = document.getElementById('p-confirm-active'); if(ca){
+    ca.checked = params.confirmationActive ?? false;
+    document.getElementById('p-confirm-delai').value = String(params.confirmationDelaiMin ?? 30);
+    document.getElementById('p-confirm-connus').checked = params.confirmationClientsConnus ?? true;
+  } }
   document.getElementById('p-archivage-delai').value = params.archivageDelaiHeures ?? 48;
   document.getElementById('p-message-avis').value = params.messageAvis ?? "Bonjour, j'espère que votre appareil fonctionne parfaitement suite à mon intervention. Si vous êtes satisfait(e), un avis Google me ferait vraiment plaisir, cela ne prend que 30 secondes et me booste pour avoir des interventions toujours plus qualitatives. Bonne journée, Jonathan – Technik-Home https://g.page/r/CZNr2KMTWf7qEBM/review";
   tarifsLivraisonRows = (params.tarifsLivraison && params.tarifsLivraison.length) ? params.tarifsLivraison.map(t => ({...t})) : defaultTarifsLivraison();
@@ -10810,9 +10887,25 @@ document.getElementById('p-save-btn') && document.getElementById('p-save-btn').a
     tarifPcFixe:       parseInt(document.getElementById('p-tarif-pc-fixe').value)      || 45,
     tarifRecupInfo:    parseInt(document.getElementById('p-tarif-recup-info').value)   || 25,
   };
+  // Confirmation par email : enregistrée à part, pour ne jamais bloquer les autres paramètres
+  const confActive = document.getElementById('p-confirm-active');
+  let confErreur = false;
+  if(confActive){
+    params.confirmationActive = confActive.checked;
+    params.confirmationDelaiMin = parseInt(document.getElementById('p-confirm-delai').value) || 30;
+    params.confirmationClientsConnus = document.getElementById('p-confirm-connus').checked;
+  }
   try{
     await saveAgendaParams(params);
-    showToast('Paramètres enregistrés');
+    if(confActive){
+      const { error: errConf } = await sb.from('agenda_config').update({
+        confirmation_email_active: params.confirmationActive,
+        confirmation_delai_min: params.confirmationDelaiMin,
+        confirmation_clients_connus: params.confirmationClientsConnus
+      }).eq('id', 1);
+      if(errConf){ confErreur = true; console.error('Erreur enregistrement confirmation email :', errConf); }
+    }
+    showToast(confErreur ? 'Paramètres enregistrés, mais pas la confirmation par email (script SQL à lancer ?)' : 'Paramètres enregistrés', confErreur);
     renderAgendaList();
   }catch(e){
     showToast('Erreur sauvegarde', true);
@@ -10849,6 +10942,9 @@ async function getAgendaParams(){
       tarifsLivraison: data.tarifs_livraison || null,
       numeroFactureOverride: data.numero_facture_override ?? null,
       logoWaze: data.logo_waze ?? null,
+      confirmationActive: data.confirmation_email_active ?? false,
+      confirmationDelaiMin: data.confirmation_delai_min ?? 30,
+      confirmationClientsConnus: data.confirmation_clients_connus ?? true,
       numeroDevisOverride: data.numero_devis_override ?? null,
       ribTitulaire: data.rib_titulaire ?? '',
       ribIban: data.rib_iban ?? '',
@@ -13668,9 +13764,14 @@ function v2RelanceDevis(){
   async function verifier(){
     if(document.hidden || typeof sb === 'undefined' || typeof RDV_TABLE === 'undefined') return;
     try{
-      const { data, error } = await sb.from(RDV_TABLE).select('app_id,nom,prenom,appareil,statut,vu').eq('vu', false);
+      let { data, error } = await sb.from(RDV_TABLE).select('app_id,nom,prenom,appareil,statut,vu,a_confirmer,confirme_le').eq('vu', false);
+      if(error && /a_confirmer|confirme_le/.test(error.message || '')){
+        // Script SQL de confirmation pas encore lancé : requête comme avant
+        ({ data, error } = await sb.from(RDV_TABLE).select('app_id,nom,prenom,appareil,statut,vu').eq('vu', false));
+      }
       if(error || !data) return;
-      const liste = data.filter(r => r.statut !== 'annule' && r.statut !== 'effectue');
+      // Les demandes du site non confirmées ne déclenchent ni badge ni notification
+      const liste = data.filter(r => r.statut !== 'annule' && r.statut !== 'effectue' && !rdvNonConfirme(r));
       badges(liste.length);
       const ids = new Set(liste.map(r => r.app_id));
       if(dejaVus){
