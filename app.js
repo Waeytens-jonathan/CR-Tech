@@ -845,11 +845,15 @@ function renderRdvsAConfirmer(){
     const statut = enCours ? 'En attente du client, jusqu\'à ' + hh(r.confirmation_expire)
                            : 'Non confirmé, créneau libéré';
     const nom = [r.prenom, r.nom].filter(Boolean).join(' ') || 'Sans nom';
+    const adr = [r.adresse, [r.cp, r.ville].filter(Boolean).join(' ')].filter(Boolean).join(', ');
     const quand = (r.date ? dateFrLong(r.date) : '') + (r.creneau ? ' · ' + (r.creneau === 'matin' ? 'matin' : 'après-midi') : '');
     return '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;padding:0.5rem 0;border-top:1px solid var(--border);">'
       + '<div style="min-width:0;flex:1 1 auto;">'
       + '<div style="font-size:0.88rem;font-weight:700;overflow-wrap:anywhere;">' + escapeHtml(nom) + (r.appareil ? ' <span style="font-weight:400;color:var(--text-muted);">· ' + escapeHtml(r.appareil) + '</span>' : '') + '</div>'
       + '<div style="font-size:0.78rem;color:var(--text-muted);">' + escapeHtml(quand) + '</div>'
+      + (r.tel ? '<div style="font-size:0.8rem;margin-top:0.15rem;">Tél : <a href="tel:' + escapeHtml(String(r.tel).replace(/[^0-9+]/g,'')) + '" style="color:inherit;font-weight:600;">' + escapeHtml(r.tel) + '</a></div>' : '')
+      + (r.email ? '<div style="font-size:0.8rem;overflow-wrap:anywhere;">Email : ' + escapeHtml(r.email) + '</div>' : '')
+      + (adr ? '<div style="font-size:0.8rem;overflow-wrap:anywhere;">Adresse : ' + escapeHtml(adr) + '</div>' : '')
       + '<div style="font-size:0.78rem;color:' + (enCours ? 'var(--accent,#f5a623)' : 'var(--text-muted)') + ';">' + statut + '</div>'
       + '</div>'
       + '<button type="button" class="btn btn-outline" data-confirmer-rdv="' + escapeHtml(r.app_id) + '" style="flex:0 0 auto;padding:0.4rem 0.8rem;font-size:0.8rem;">Confirmer</button>'
