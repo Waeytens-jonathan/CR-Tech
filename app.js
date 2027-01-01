@@ -1,4 +1,41 @@
 
+// ---------- Chargement à la demande des bibliothèques lourdes (PDF fusion, ZIP, cartes) ----------
+const _LIBS = {
+  pdflib: { css:[], js:['https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js'], ok:() => !!window.PDFLib },
+  zip:    { css:[], js:['https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'], ok:() => !!window.JSZip },
+  carte:  { css:['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'],
+            js:['https://unpkg.com/leaflet@1.9.4/dist/leaflet.js','https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js'],
+            ok:() => !!(window.L && window.L.heatLayer) }
+};
+const _libsPromises = {};
+function _chargerScript(src){
+  return new Promise((resolve, reject) => {
+    const el = document.createElement('script');
+    el.src = src; el.onload = () => resolve(); el.onerror = () => reject(new Error('Chargement impossible : ' + src));
+    document.head.appendChild(el);
+  });
+}
+function _chargerCss(href){
+  return new Promise(resolve => {
+    const el = document.createElement('link');
+    el.rel = 'stylesheet'; el.href = href; el.onload = () => resolve(); el.onerror = () => resolve();
+    document.head.appendChild(el);
+  });
+}
+function chargerLib(nom){
+  const def = _LIBS[nom];
+  if(!def) return Promise.reject(new Error('Bibliothèque inconnue : ' + nom));
+  if(def.ok()) return Promise.resolve();
+  if(!_libsPromises[nom]){
+    _libsPromises[nom] = (async () => {
+      await Promise.all(def.css.map(_chargerCss));
+      for(const src of def.js){ await _chargerScript(src); }  // dans l'ordre (leaflet avant leaflet.heat)
+      if(!def.ok()) throw new Error('Bibliothèque non disponible : ' + nom);
+    })().catch(e => { delete _libsPromises[nom]; throw e; });
+  }
+  return _libsPromises[nom];
+}
+
 // ---------- Zoom photo global (clic = agrandir, reclic = réduire) ----------
 // S'applique à toute photo affichée dans l'app : compte-rendu, plaque signalétique,
 // dépôt, pose de pièce, reçu de remise... peu importe où elle apparaît.
@@ -1495,7 +1532,9 @@ async function geocodeVille(ville){
 
 async function renderStatsHeatmap(filtered){
   const container = document.getElementById('stats-heatmap-container');
-  if(!container || typeof L === 'undefined') return;
+  if(!container) return;
+  try{ await chargerLib('carte'); }catch(e){ return; }
+  if(typeof L === 'undefined') return;
 
   if(!statsHeatMap){
     statsHeatMap = L.map(container, { attributionControl: false }).setView([LENS_COORDS.lat, LENS_COORDS.lon], 10);
@@ -3949,6 +3988,10 @@ document.getElementById('export-cr-archives-local-btn').addEventListener('click'
 
   btn.disabled = true;
   btn.textContent = 'Génération en cours…';
+  try{ await chargerLib('zip'); }catch(e){
+    btn.disabled = false; btn.textContent = 'Télécharger tous les CR archivés (ZIP)';
+    showToast('Bibliothèque ZIP indisponible (connexion ?)', true); return;
+  }
   const zip = new JSZip();
   const nomsUtilises = {};
   let done = 0;
@@ -6066,8 +6109,9 @@ document.getElementById('agenda-carte-btn').addEventListener('click', async () =
   setTimeout(() => renderCarteJour(dayRdvs), 50);
 });
 
-function renderCarteJour(dayRdvs){
+async function renderCarteJour(dayRdvs){
   const container = document.getElementById('carte-jour-map');
+  try{ await chargerLib('carte'); }catch(e){ showToast('Carte indisponible (connexion ?)', true); return; }
   if(typeof L === 'undefined') return;
 
   if(!carteJourMap){
@@ -10168,6 +10212,7 @@ async function generatePdfFor(data, mode){
   // pour l'envoi par email, c'est la fonction Edge qui joint les conseils séparément)
   if(data['conseils-entretien'] && mode !== 'email'){
     try{
+      await chargerLib('pdflib');
       const { PDFDocument } = window.PDFLib;
       const mainBytes = doc.output('arraybuffer');
       const mergedPdf = await PDFDocument.create();
