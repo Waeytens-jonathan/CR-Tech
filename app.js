@@ -5255,6 +5255,7 @@ async function showAgendaDetail(appId){
   const telValue = (r.tel || r.tel_interlocuteur) ? blocTelephones(r.tel, r.tel_interlocuteur) : '';
   const rows = [
     ['Statut', statutLabel],
+    ['Motif d\'annulation', r.statut === 'annule' ? (r.motif_annulation ? '__HTML__<span style="color:var(--red,#e0584f);">' + escapeHtml(r.motif_annulation) + '</span>' : null) : null],
     ['Confirmation email', (() => {
       const statutHtml = r.email_confirmation_envoye === true
         ? '<span style="color:var(--green,#3fbf6f);">Envoyée avec succès</span>'
